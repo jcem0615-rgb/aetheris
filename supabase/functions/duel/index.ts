@@ -30,7 +30,13 @@ const PLATFORM_FEE = 0.10;
 
 // One place, so the pot maths cannot be written two different ways.
 const payoutFor = (stake: number) => stake * (2 - PLATFORM_FEE);
-const ALLOWED_STAKES = [50, 100, 200, 500, 1000];
+// Small stakes exist so a new player can learn the game for the price of a
+// text message rather than a day's lunch. The fee is a rate, so it scales
+// down with them: a 5 AC duel pays the winner 9.5 AC and the house 0.5 AC.
+// Note the 100 AC withdrawal minimum - someone playing only 5 AC duels needs
+// a run of wins before they can take anything out, which is worth saying on
+// the page rather than letting them discover it.
+const ALLOWED_STAKES = [5, 10, 20, 50, 100, 200, 500, 1000];
 const MAX_HP = 150;
 const AP_PER_TURN = 3;
 const HAND_SIZE = 4;
