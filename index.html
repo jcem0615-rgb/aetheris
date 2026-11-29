@@ -1283,6 +1283,49 @@
             <button onclick="window.closeModal()" class="w-full py-2 bg-slate-800 text-slate-300 text-xs rounded-xl mt-1">Cancel</button>
         </div>
 
+        <!-- Crediting a top-up is the one irreversible thing the owner does by
+             hand, and the one mistake that costs real money is approving a
+             figure the receipt does not show. The receipt and the amount are
+             put side by side here so the check is unavoidable rather than
+             remembered. -->
+        <div id="modal-confirm-topup" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 w-full max-w-md space-y-3 hidden">
+            <h3 class="font-cinzel text-base font-bold text-amber-400 text-center">CONFIRM THIS TOP-UP</h3>
+
+            <div class="bg-slate-950 border border-amber-600/40 rounded-xl p-3 text-center">
+                <p class="text-[10px] uppercase tracking-widest text-slate-500">About to credit</p>
+                <p id="ct-amount" class="font-cinzel text-3xl font-bold text-amber-400 my-1">&mdash;</p>
+                <p id="ct-who" class="text-[11px] text-slate-400">&mdash;</p>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-500">Their reference</span>
+                    <span id="ct-ref" class="text-slate-200 font-mono">&mdash;</span>
+                </div>
+                <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-500">Look in GCash for</span>
+                    <span id="ct-code" class="text-slate-200 font-mono">&mdash;</span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Their receipt</p>
+                <div id="ct-receipt" class="bg-slate-950 border border-slate-800 rounded-xl min-h-[120px] flex items-center justify-center overflow-hidden">
+                    <p class="text-[11px] text-slate-500 py-6">Loading&hellip;</p>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-amber-300 bg-amber-900/20 border border-amber-700/40 rounded-lg p-2">
+                Only approve if that money is actually in your GCash, for exactly this amount.
+                There is no partial approval &mdash; if they sent less, reject it and ask them to resubmit.
+            </p>
+
+            <div class="flex gap-2">
+                <button onclick="window.closeModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl">Cancel</button>
+                <button id="ct-go" onclick="window.confirmApproveTopup()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">Credit it</button>
+            </div>
+        </div>
+
         <!-- Matchmaking Loading Modal -->
         <div id="modal-matchmaking" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 w-full max-w-md space-y-4 hidden text-center">
             <h3 class="font-cinzel text-base font-bold text-amber-400">SEARCHING FOR OPPONENT</h3>
@@ -3604,7 +3647,7 @@
         function openModal(type) {
             const backdrop = document.getElementById('modal-backdrop');
             if (backdrop) backdrop.classList.remove('hidden');
-            const modals = ['modal-receipt-viewer', 'modal-topup', 'modal-withdraw', 'modal-bet', 'modal-matchmaking', 'modal-support-chat', 'modal-inspect-player', 'modal-terms', 'modal-privacy', 'modal-player-profile', 'modal-leaderboard'];
+            const modals = ['modal-receipt-viewer', 'modal-topup', 'modal-withdraw', 'modal-bet', 'modal-matchmaking', 'modal-support-chat', 'modal-inspect-player', 'modal-terms', 'modal-privacy', 'modal-player-profile', 'modal-leaderboard', 'modal-confirm-topup'];
             modals.forEach(m => {
                 const el = document.getElementById(m);
                 if (el) el.classList.add('hidden');
@@ -5879,13 +5922,49 @@
             return true;
         }
 
+        // Which request the confirm dialog is holding. Kept by id, not by
+        // index: the queue refreshes on its own and an index would drift onto
+        // somebody else's request between opening this and pressing the button.
+        let pendingTopupConfirm = null;
+
         async function approveTopup(idx) {
             const t = ownerQueueCache.topups[idx];
             if (!t) return;
+            pendingTopupConfirm = t;
+
+            document.getElementById('ct-amount').textContent = coins(t.amount);
+            document.getElementById('ct-who').textContent =
+                `${t.nickname || t.email}  \u00b7  ${t.email}`;
+            document.getElementById('ct-ref').textContent  = t.ref || '\u2014';
+            document.getElementById('ct-code').textContent = t.pay_code || 'no code quoted';
+            const go = document.getElementById('ct-go');
+            if (go) go.textContent = `Credit ${coins(t.amount)}`;
+
+            const box = document.getElementById('ct-receipt');
+            box.innerHTML = '<p class="text-[11px] text-slate-500 py-6">Loading\u2026</p>';
+            openModal('confirm-topup');
+
+            const path = t.receipt_path || t.receipt;
+            if (!path) {
+                box.innerHTML = '<p class="text-[11px] text-red-400 py-6">No receipt was uploaded. Do not approve this.</p>';
+                return;
+            }
+            const url = await receiptSignedUrl(path);
+            box.innerHTML = url
+                ? `<img src="${escapeAttr(url)}" alt="Uploaded receipt" class="w-full object-contain max-h-72">`
+                : '<p class="text-[11px] text-red-400 py-6">The receipt could not be loaded. Do not approve until you have seen it.</p>';
+        }
+        window.approveTopup = approveTopup;
+
+        async function confirmApproveTopup() {
+            const t = pendingTopupConfirm;
+            if (!t) return;
+            pendingTopupConfirm = null;
+            closeModal();
             await adminAction({ action: 'approveTopup', id: t.id },
                 `Approved ${coins(t.amount)} top-up for ${t.email}`);
         }
-        window.approveTopup = approveTopup;
+        window.confirmApproveTopup = confirmApproveTopup;
 
         async function rejectTopup(idx) {
             const t = ownerQueueCache.topups[idx];
