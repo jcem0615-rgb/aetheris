@@ -5728,7 +5728,7 @@
                                     : 'No code — match by amount and time in GCash'}</span>
                             </div>
                             <div class="flex space-x-1 items-center shrink-0">
-                                ${(t.receipt_path || t.receipt) ? `<button onclick="window.openReceiptModal('${t.receipt_path || t.receipt}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px]">View Receipt</button>` : ''}
+                                ${(t.receipt_path || t.receipt) ? `<button onclick="window.openReceiptModal('${escapeAttr(t.receipt_path || t.receipt)}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[10px]">View Receipt</button>` : ''}
                                 <button onclick="window.approveTopup(${idx})" class="px-2 py-1 bg-emerald-600 text-white rounded text-[10px]">Approve</button>
                                 <button onclick="window.rejectTopup(${idx})" class="px-2 py-1 bg-red-600 text-white rounded text-[10px]">Reject</button>
                             </div>
@@ -5810,7 +5810,7 @@
                                 <span class="text-[10px] text-slate-400 block">${escapeHtml(r.email)} • Ref: ${escapeHtml(r.registration_ref || r.registrationRef || 'N/A')}</span>
                             </div>
                             <div class="flex items-center space-x-1.5 flex-wrap">
-                                ${(r.receipt_path || r.registration_receipt || r.registrationReceipt) ? `<button onclick="window.openReceiptModal('${r.receipt_path || r.registration_receipt || r.registrationReceipt}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-[10px]">View Receipt</button>` : '<span class="text-[10px] text-slate-500">No Receipt</span>'}
+                                ${(r.receipt_path || r.registration_receipt || r.registrationReceipt) ? `<button onclick="window.openReceiptModal('${escapeAttr(r.receipt_path || r.registration_receipt || r.registrationReceipt)}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-[10px]">View Receipt</button>` : '<span class="text-[10px] text-slate-500">No Receipt</span>'}
                                 <button onclick="window.approveRegistrationByEmail('${escapeAttr(r.email)}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-[10px]">Approve</button>
                                 <button onclick="window.rejectRegistrationByEmail('${escapeAttr(r.email)}')" class="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white font-bold rounded text-[10px]">Reject</button>
                             </div>
@@ -5843,12 +5843,12 @@
                     filteredLedger.map(tx => `
                         <div class="bg-slate-900 p-2 rounded-lg border border-slate-800 text-[11px] flex items-center justify-between">
                             <div>
-                                <span class="font-bold text-white">${tx.nickname || tx.email}</span>
-                                <span class="text-[10px] text-slate-400 block">${acText(tx.reason)} \u2022 ${coins(tx.preBalance)} \u279c ${coins(tx.postBalance)}</span>
+                                <span class="font-bold text-white">${escapeHtml(tx.nickname || tx.email)}</span>
+                                <span class="text-[10px] text-slate-400 block">${escapeHtml(acText(tx.reason))} \u2022 ${coins(tx.preBalance)} \u279c ${coins(tx.postBalance)}</span>
                             </div>
                             <div class="text-right">
                                 <span class="${tx.type === 'CREDIT' ? 'text-emerald-400' : 'text-amber-400'} font-bold">${tx.type === 'CREDIT' ? '+' : '-'}${coins(tx.amount)}</span>
-                                <span class="text-[9px] text-slate-500 block">${tx.date} ${tx.time}</span>
+                                <span class="text-[9px] text-slate-500 block">${escapeHtml(tx.date)} ${escapeHtml(tx.time)}</span>
                             </div>
                         </div>
                     `).join('');
@@ -5859,10 +5859,10 @@
                     filteredAudit.map(log => `
                         <div class="bg-slate-900 p-2 rounded-lg border border-slate-800 text-[11px] space-y-0.5">
                             <div class="flex justify-between text-amber-400 font-bold">
-                                <span>${log.action}</span>
-                                <span class="text-[10px] text-slate-400">${log.timestamp}</span>
+                                <span>${escapeHtml(log.action)}</span>
+                                <span class="text-[10px] text-slate-400">${escapeHtml(log.timestamp)}</span>
                             </div>
-                            <p class="text-slate-300 text-[10px]">${acText(log.details)}</p>
+                            <p class="text-slate-300 text-[10px]">${escapeHtml(acText(log.details))}</p>
                         </div>
                     `).join('');
             }
