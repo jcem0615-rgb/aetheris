@@ -421,14 +421,6 @@
                 <div class="flex items-center justify-between text-xs pt-1">
                     <button onclick="window.showAuthMode('login')" class="text-blue-400 hover:underline">Back to Sign In</button>
                 </div>
-                <!-- Only rendered once a Turnstile site key is saved in the
-                     owner portal. Until then registration works exactly as
-                     before, rather than being blocked by a widget that cannot
-                     load. -->
-                <div id="reg-captcha-wrap" class="hidden flex-col items-center gap-1 pt-1">
-                    <div id="reg-captcha"></div>
-                    <span id="reg-captcha-note" class="text-[10px] text-slate-500">Tick the box above to prove you are a person.</span>
-                </div>
                 <button onclick="window.handleRegister()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg transition">Register Account</button>
             </div>
 
@@ -912,38 +904,6 @@
                     </div>
                 </div>
 
-                <!-- Turnstile keeps scripted sign-ups out. Two halves: the site
-                     key here, and the secret key in the Supabase dashboard,
-                     which is what actually verifies the token. One without the
-                     other does nothing. -->
-                <div class="space-y-1.5 pb-2">
-                    <h3 class="font-cinzel text-xs font-bold text-white">Human Check On Registration</h3>
-                    <p class="text-[10px] text-slate-500 leading-snug">
-                        Free from Cloudflare Turnstile. Do these <b>in this order</b> &mdash; the
-                        secret key first would reject every sign-up before the box exists to tick.
-                    </p>
-                    <ol class="text-[10px] text-slate-400 leading-snug list-decimal pl-4 space-y-0.5">
-                        <li>At Cloudflare, add a Turnstile widget whose hostname is exactly
-                            <b class="text-slate-200" id="owner-captcha-host">this site</b>.</li>
-                        <li>Paste its <b>site key</b> below and press Test &amp; Save. It saves only
-                            if Cloudflare accepts the key on this hostname, so a typo cannot lock
-                            players out.</li>
-                        <li><b>Then</b> put the <b>secret key</b> in Supabase under Authentication
-                            &rarr; Attack Protection &rarr; enable CAPTCHA, provider Turnstile.
-                            Never paste the secret key into this page.</li>
-                    </ol>
-                    <div id="owner-captcha-state" class="text-[10px] font-bold"></div>
-                    <div class="flex gap-2">
-                        <input type="text" id="input-turnstile-key" placeholder="Turnstile site key (0x4AAA...)"
-                               autocomplete="off" spellcheck="false"
-                               class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                        <button id="btn-save-turnstile" onclick="window.saveTurnstileKey()" class="shrink-0 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">Test &amp; Save</button>
-                    </div>
-                    <!-- The key is proved here, on this hostname, before it is
-                         allowed anywhere near the registration form. -->
-                    <div id="owner-captcha-test" class="hidden pt-1"></div>
-                    <div id="owner-captcha-test-note" class="text-[10px] leading-snug"></div>
-                </div>
 
                 <!-- Two detectors over duels that have already settled. Loaded
                      on demand rather than with the queues: they scan every
@@ -2190,8 +2150,7 @@
         // player needs to pay. The account number and legal name live in
         // merchant_private, which RLS gives to admins alone - a non-admin just
         // gets no row back for it, which is the point.
-        const REMOTE_SETTING_KEYS = ['merchant_config', 'merchant_private', 'auth_config'];
-        let authConfig = { turnstileSiteKey: '' };
+        const REMOTE_SETTING_KEYS = ['merchant_config', 'merchant_private'];
 
         async function cloudSet(key, value) {
             try {
@@ -2230,10 +2189,6 @@
                 } catch (e) {}
                 if (row.key === 'merchant_config' || row.key === 'merchant_private') {
                     merchantConfig = Object.assign({}, merchantConfig, row.value);
-                }
-                if (row.key === 'auth_config') {
-                    authConfig = Object.assign({}, authConfig, row.value);
-                    mountRegistrationCaptcha();
                 }
             });
         }
@@ -3409,70 +3364,6 @@
         }
         window.handleLogin = handleLogin;
 
-        // ================= REGISTRATION CAPTCHA =================
-        // Cloudflare Turnstile. The SITE key is public and lives in
-        // app_settings; the SECRET key is never in this file - it goes in the
-        // Supabase dashboard, and Supabase Auth verifies the token server-side
-        // when signUp carries one. A token minted here and checked there is
-        // what makes this worth anything; a widget alone would be decoration.
-        const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        let turnstileWidgetId = null;
-        let captchaToken = null;
-
-        function captchaConfigured() {
-            return typeof authConfig.turnstileSiteKey === 'string'
-                && authConfig.turnstileSiteKey.trim().length > 0;
-        }
-
-        async function mountRegistrationCaptcha() {
-            const wrap = document.getElementById('reg-captcha-wrap');
-            const box = document.getElementById('reg-captcha');
-            if (!wrap || !box) return;
-
-            if (!captchaConfigured()) {
-                // No key set: leave registration exactly as it was.
-                wrap.classList.add('hidden');
-                wrap.classList.remove('flex');
-                return;
-            }
-            if (turnstileWidgetId !== null) return;      // already mounted
-
-            wrap.classList.remove('hidden');
-            wrap.classList.add('flex');
-            try {
-                await loadScriptOnce(TURNSTILE_SCRIPT);
-                // The script sets window.turnstile asynchronously after load.
-                for (let i = 0; i < 40 && !window.turnstile; i++) {
-                    await new Promise((r) => setTimeout(r, 100));
-                }
-                if (!window.turnstile) throw new Error('turnstile did not initialise');
-
-                turnstileWidgetId = window.turnstile.render(box, {
-                    sitekey: authConfig.turnstileSiteKey.trim(),
-                    theme: 'dark',
-                    callback: (token) => { captchaToken = token; },
-                    'expired-callback': () => { captchaToken = null; },
-                    'error-callback': () => { captchaToken = null; },
-                });
-            } catch (e) {
-                // If Cloudflare is unreachable, say so rather than silently
-                // letting everyone through or blocking everyone out.
-                const note = document.getElementById('reg-captcha-note');
-                if (note) {
-                    note.innerText = 'The human check could not load. Refresh, or contact support if it keeps happening.';
-                    note.className = 'text-[10px] text-amber-400';
-                }
-            }
-        }
-        window.mountRegistrationCaptcha = mountRegistrationCaptcha;
-
-        function resetRegistrationCaptcha() {
-            captchaToken = null;
-            if (turnstileWidgetId !== null && window.turnstile) {
-                try { window.turnstile.reset(turnstileWidgetId); } catch (e) {}
-            }
-        }
-
         async function handleRegister() {
             const name = document.getElementById('reg-name').value.trim();
             const nickname = document.getElementById('reg-nickname').value.trim();
@@ -3540,21 +3431,12 @@
                 return;
             }
 
-            // A widget nobody checks is decoration. The token goes to Supabase
-            // Auth, which verifies it against the secret key held in the
-            // dashboard and rejects the signup if it does not hold up.
-            if (captchaConfigured() && !captchaToken) {
-                alert('Please complete the "I am a person" check before registering.');
-                return;
-            }
-
             // Everything travels as signUp metadata; a database trigger turns it
             // into the pending profile row.
             const { data, error } = await supabaseClient.auth.signUp({
                 email,
                 password: pass,
                 options: {
-                    captchaToken: captchaToken || undefined,
                     data: {
                         name, nickname, phone,
                         birthday: bday,
@@ -3565,18 +3447,10 @@
                 }
             });
 
-            // A Turnstile token may only be redeemed once, so the widget has to
-            // be reset whether the signup succeeded or failed - otherwise a
-            // second attempt sends a spent token and is rejected for the wrong
-            // reason.
-            resetRegistrationCaptcha();
-
             if (error) {
                 const raw = error.message || '';
                 let msg = raw;
-                if (raw.includes('captcha') || raw.includes('Captcha')) {
-                    msg = 'The human check did not pass. Please tick the box again and retry.';
-                } else if (raw.includes('already registered') || raw.includes('already been registered')) {
+                if (raw.includes('already registered') || raw.includes('already been registered')) {
                     msg = 'That email address is already registered.\n\nEach player may hold one account only. Sign in instead, or use Forgot Password.';
                 } else if (raw.includes('rate limit')) {
                     // Supabase throttles confirmation emails on the shared mail
@@ -5805,7 +5679,7 @@
 
             // Once per session: it rarely changes and renderOwnerQueues runs
             // on every realtime event.
-            if (!adminListLoaded) { adminListLoaded = true; loadAdminList(); paintCaptchaState(); }
+            if (!adminListLoaded) { adminListLoaded = true; loadAdminList(); }
 
             let pendingRegs = await fetchPendingRegistrations();
             const profilePending = registeredPlayersList.filter(p => p.status === 'pending_registration');
@@ -6033,157 +5907,6 @@
         window.refundWithdrawalToPlayer = refundWithdrawalToPlayer;
 
         // ---- who can approve things -----------------------------------------
-        // A bad site key here is not a cosmetic mistake: captchaConfigured()
-        // would go true, the widget would fail to render for every visitor, and
-        // handleRegister would refuse a sign-up that can never produce a token.
-        // So the key has to survive a real Turnstile challenge, on this
-        // hostname, before it is written anywhere. A mistyped key, a widget
-        // registered for the wrong domain, and a secret key pasted in by
-        // accident all fail that test and are never saved.
-        let ownerTestWidgetId = null;
-
-        function setCaptchaTestNote(msg, cls) {
-            const note = document.getElementById('owner-captcha-test-note');
-            if (!note) return;
-            note.className = 'text-[10px] leading-snug ' + cls;
-            note.innerText = msg;
-        }
-
-        function proveTurnstileKey(key) {
-            return new Promise(async (resolve) => {
-                const box = document.getElementById('owner-captcha-test');
-                if (!box) { resolve(false); return; }
-
-                box.classList.remove('hidden');
-                box.innerHTML = '';
-                setCaptchaTestNote('Loading the widget from Cloudflare\u2026', 'text-slate-400');
-
-                try {
-                    await loadScriptOnce(TURNSTILE_SCRIPT);
-                    for (let i = 0; i < 40 && !window.turnstile; i++) {
-                        await new Promise((r) => setTimeout(r, 100));
-                    }
-                    if (!window.turnstile) throw new Error('turnstile did not initialise');
-                } catch (e) {
-                    setCaptchaTestNote('Could not reach Cloudflare to test the key, so nothing was '
-                        + 'saved. Check this device is online and try again.', 'text-amber-400');
-                    resolve(false);
-                    return;
-                }
-
-                // A previous test leaves a live widget behind; a second render
-                // into the same node would otherwise stack on top of it.
-                if (ownerTestWidgetId !== null) {
-                    try { window.turnstile.remove(ownerTestWidgetId); } catch (e) {}
-                    ownerTestWidgetId = null;
-                }
-
-                let settled = false;
-                let timer = null;
-                const finish = (ok, msg, cls) => {
-                    if (settled) return;
-                    settled = true;
-                    if (timer) clearTimeout(timer);
-                    setCaptchaTestNote(msg, cls);
-                    resolve(ok);
-                };
-
-                timer = setTimeout(() => finish(false,
-                    'The check was not completed, so nothing was saved. Press Test & Save to try again.',
-                    'text-amber-400'), 120000);
-
-                try {
-                    ownerTestWidgetId = window.turnstile.render(box, {
-                        sitekey: key,
-                        theme: 'dark',
-                        callback: () => finish(true,
-                            'Cloudflare accepted this key on ' + location.hostname + '. Saving\u2026',
-                            'text-emerald-400'),
-                        'error-callback': () => finish(false,
-                            'Cloudflare rejected this key on ' + location.hostname + ', so nothing was '
-                            + 'saved. Either the key is mistyped, or the widget at Cloudflare does not '
-                            + 'list this hostname. A secret key fails here too \u2014 only the site key works.',
-                            'text-red-400'),
-                        'expired-callback': () => finish(false,
-                            'The check expired before it was finished, so nothing was saved.',
-                            'text-amber-400'),
-                    });
-                    setCaptchaTestNote('Complete the check below to prove the key. Nothing is saved until it passes.',
-                        'text-slate-300');
-                } catch (e) {
-                    finish(false, 'Turnstile would not accept that as a site key, so nothing was saved.',
-                        'text-red-400');
-                }
-            });
-        }
-
-        async function saveTurnstileKey() {
-            const el = document.getElementById('input-turnstile-key');
-            const btn = document.getElementById('btn-save-turnstile');
-            if (!el) return;
-            const key = el.value.trim();
-
-            // Clearing is always safe: it only ever removes a requirement.
-            if (!key) {
-                if (!confirm('Clear the site key?\n\nRegistration will stop showing the human check. '
-                    + 'If CAPTCHA is still enabled in Supabase, every sign-up will fail \u2014 turn it '
-                    + 'off there as well.')) return;
-                authConfig = Object.assign({}, authConfig, { turnstileSiteKey: '' });
-                await cloudSet('auth_config', authConfig);
-                paintCaptchaState();
-                setCaptchaTestNote('Cleared. Registration no longer shows a human check.', 'text-amber-400');
-                return;
-            }
-
-            // Only obvious paste accidents are caught here - a whole URL, a key
-            // with the surrounding quotes still on it. Whether the key is real
-            // is decided by Cloudflare a moment later, not by a pattern that
-            // would start rejecting valid keys the day the format changes.
-            if (!/^[A-Za-z0-9_-]{8,80}$/.test(key)) {
-                setCaptchaTestNote('That is not a site key. It is a single run of letters, digits, '
-                    + 'dashes or underscores with no spaces, and usually starts with 0x. '
-                    + 'Nothing was saved.', 'text-red-400');
-                return;
-            }
-
-            if (btn) { btn.disabled = true; btn.classList.add('opacity-50'); }
-            try {
-                const proved = await proveTurnstileKey(key);
-                if (!proved) return;          // proveTurnstileKey has already said why
-
-                authConfig = Object.assign({}, authConfig, { turnstileSiteKey: key });
-                await cloudSet('auth_config', authConfig);
-                paintCaptchaState();
-                mountRegistrationCaptcha();
-                alert('Saved, and proved to work on this site.\n\n'
-                    + 'New visitors now see the human check on the registration form. It still lets '
-                    + 'everyone through until you set the SECRET key in Supabase under Authentication '
-                    + '\u2192 Attack Protection \u2192 enable CAPTCHA, provider Turnstile. That is the '
-                    + 'half that actually rejects a bot.');
-            } finally {
-                if (btn) { btn.disabled = false; btn.classList.remove('opacity-50'); }
-            }
-        }
-        window.saveTurnstileKey = saveTurnstileKey;
-
-        function paintCaptchaState() {
-            const el = document.getElementById('owner-captcha-state');
-            const input = document.getElementById('input-turnstile-key');
-            const host = document.getElementById('owner-captcha-host');
-            if (host) host.innerText = location.hostname;
-            if (input && document.activeElement !== input) {
-                input.value = authConfig.turnstileSiteKey || '';
-            }
-            if (!el) return;
-            if (captchaConfigured()) {
-                el.className = 'text-[10px] font-bold text-emerald-400';
-                el.innerText = 'Site key saved \u2014 the box shows on registration. Check the secret key is set in Supabase too.';
-            } else {
-                el.className = 'text-[10px] font-bold text-amber-400';
-                el.innerText = 'Not set \u2014 anyone can script a sign-up.';
-            }
-        }
-
         async function loadAdminList() {
             const box = document.getElementById('owner-admin-list');
             const warn = document.getElementById('owner-admin-warning');
