@@ -3664,6 +3664,79 @@
         }
         window.openLegalModal = openLegalModal;
 
+        // ---- the balance chain -------------------------------------------
+        // Every wallet movement already records the balance before and after
+        // it, so the rows form a chain: each one should start where the last
+        // one finished. Showing that to the player turns "trust us" into
+        // something they can follow with a finger, and the links are checked
+        // rather than assumed - a gap is called out rather than smoothed over.
+        async function loadMyLedger() {
+            if (!authSession) return [];
+            const rows = await remote(c => c.from('wallet_ledger')
+                .select('type, amount, pre_balance, post_balance, reason, date, time, created_at')
+                .eq('user_id', authSession.user.id)
+                .order('created_at', { ascending: true })
+                .limit(200));
+            return rows || [];
+        }
+
+        function renderBalanceChain(rows, currentBalance) {
+            if (!rows.length) {
+                return '<p class="text-slate-500 text-[11px]">Nothing has moved in or out yet. Your first top-up will appear here.</p>';
+            }
+            const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
+
+            // Walk oldest to newest: every row must start where the last ended.
+            const breaks = [];
+            for (let i = 1; i < rows.length; i++) {
+                if (!near(rows[i].pre_balance, rows[i - 1].post_balance)) breaks.push(i);
+            }
+            const first = rows[0], last = rows[rows.length - 1];
+            const endsRight = near(last.post_balance, currentBalance);
+            const intact = breaks.length === 0 && endsRight;
+
+            const head = `
+                <div class="bg-slate-950 border ${intact ? 'border-emerald-700/50' : 'border-red-700/60'} rounded-xl p-2.5 mb-2">
+                    <p class="text-[11px] ${intact ? 'text-emerald-400' : 'text-red-400'} font-bold">
+                        ${intact ? '\u2713 Every coin accounted for' : '\u26a0 This chain does not add up'}
+                    </p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">
+                        Started at ${coins(first.pre_balance)} \u00b7 ${rows.length} movement${rows.length === 1 ? '' : 's'} \u00b7 now ${coins(last.post_balance)}
+                    </p>
+                    ${intact ? '' : `<p class="text-[10px] text-red-300 mt-1">${
+                        breaks.length ? 'A movement does not start where the one before it finished.'
+                                      : 'The last movement does not match your current balance.'
+                    } Screenshot this and send it to support.</p>`}
+                </div>`;
+
+            // Newest first for reading, but the arrows still describe the real order.
+            const body = rows.slice().reverse().map((r, idx) => {
+                const i = rows.length - 1 - idx;          // index in chronological order
+                const credit = String(r.type).toUpperCase() === 'CREDIT';
+                const linkBroken = breaks.includes(i);
+                return `
+                <div class="relative pl-3">
+                    ${idx < rows.length - 1 ? `<div class="absolute left-0 top-4 bottom-0 w-px ${linkBroken ? 'bg-red-500' : 'bg-slate-700'}"></div>` : ''}
+                    <div class="absolute left-[-3px] top-3 w-[7px] h-[7px] rounded-full ${credit ? 'bg-emerald-500' : 'bg-red-500'}"></div>
+                    <div class="bg-slate-950 p-2 rounded-lg border ${linkBroken ? 'border-red-600' : 'border-slate-800'} text-[11px] mb-1.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-slate-300">${escapeHtml(acText(r.reason || 'Adjustment'))}</span>
+                            <span class="${credit ? 'text-emerald-400' : 'text-red-400'} font-bold whitespace-nowrap">
+                                ${credit ? '+' : '\u2212'}${coins(r.amount)}
+                            </span>
+                        </div>
+                        <div class="text-slate-500 text-[10px] mt-0.5">
+                            ${coins(r.pre_balance)} \u279c <span class="text-slate-300 font-semibold">${coins(r.post_balance)}</span>
+                            &nbsp;\u00b7&nbsp; ${escapeHtml(r.date || '')} ${escapeHtml(r.time || '')}
+                        </div>
+                        ${linkBroken ? '<p class="text-[10px] text-red-400 mt-1">\u26a0 This does not start where the previous movement finished.</p>' : ''}
+                    </div>
+                </div>`;
+            }).join('');
+
+            return head + body;
+        }
+
         function openPlayerProfileModal() {
             openModal('player-profile');
             updateRankAndExpBadges();
@@ -3679,6 +3752,11 @@
                         <p><strong>Phone:</strong> ${escapeHtml(currentUser.phone)}</p>
                         <p><strong>Wins:</strong> ${currentUser.wins || 0}</p>
                         <p><strong>EXP:</strong> ${currentUser.xp || 0}</p>
+                    </div>
+                    <div class="border-t border-slate-800 pt-2 space-y-1.5">
+                        <h4 class="font-cinzel text-amber-400 font-bold">Where Your Balance Came From</h4>
+                        <p class="text-[10px] text-slate-500">Every movement, newest first. Each one starts where the one before it finished.</p>
+                        <div id="player-balance-chain"><p class="text-slate-500 text-[11px]">Loading\u2026</p></div>
                     </div>
                     <div class="border-t border-slate-800 pt-2 space-y-1.5">
                         <h4 class="font-cinzel text-amber-400 font-bold">Your Battle History (${playerBattles.length})</h4>
@@ -3698,6 +3776,14 @@
                     </div>
                 </div>
             `;
+
+            // The modal is already up; fill the chain when the ledger lands.
+            // Read under the player's own token, so RLS - not this code - is
+            // what limits it to their rows.
+            loadMyLedger().then((rows) => {
+                const host = document.getElementById('player-balance-chain');
+                if (host) host.innerHTML = renderBalanceChain(rows, Number(currentUser.wallet) || 0);
+            });
         }
         window.openPlayerProfileModal = openPlayerProfileModal;
 
