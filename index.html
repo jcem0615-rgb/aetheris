@@ -932,6 +932,21 @@
                     </div>
                 </div>
 
+                <!-- A password alone is one factor. With this on, a stolen
+                     password is not enough to reach the money. -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <h3 class="font-cinzel text-xs font-bold text-white">Two-Factor Sign In</h3>
+                    <p class="text-[10px] text-slate-500 leading-snug">
+                        Asks for a 6-digit code from an authenticator app every time you sign in.
+                        Works with Google Authenticator, Authy, 1Password &mdash; anything that scans a QR code.
+                    </p>
+                    <div id="mfa-state" class="text-[10px] font-bold text-slate-400">Checking&hellip;</div>
+                    <div class="flex gap-2">
+                        <button id="mfa-on"  onclick="window.startMfaEnrollment()" class="hidden flex-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">Turn on</button>
+                        <button id="mfa-off" onclick="window.disableMfa()"         class="hidden flex-1 px-3 py-1.5 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 text-xs font-bold rounded-lg">Turn off</button>
+                    </div>
+                </div>
+
                 <!-- Two detectors over duels that have already settled. Loaded
                      on demand rather than with the queues: they scan every
                      duel ever played and are not something to look at hourly. -->
@@ -1323,6 +1338,44 @@
             <div class="flex gap-2">
                 <button onclick="window.closeModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl">Cancel</button>
                 <button id="ct-go" onclick="window.confirmApproveTopup()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">Credit it</button>
+            </div>
+        </div>
+
+        <!-- Enrolment. The factor is created the moment this opens, so every
+             exit from here must unenrol it - an enrolled-but-unverified factor
+             locks the account out of its own portal at the next sign in. -->
+        <div id="modal-mfa-setup" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 w-full max-w-sm space-y-3 hidden text-center">
+            <h3 class="font-cinzel text-base font-bold text-amber-400">TURN ON TWO-FACTOR</h3>
+            <p class="text-[11px] text-slate-400">Scan this with your authenticator app.</p>
+            <div id="mfa-qr" class="bg-white rounded-xl p-3 mx-auto w-48 h-48 flex items-center justify-center">
+                <span class="text-[11px] text-slate-500">Loading&hellip;</span>
+            </div>
+            <div>
+                <p class="text-[9px] uppercase tracking-widest text-slate-500">Or type this in by hand</p>
+                <p id="mfa-secret" class="text-[10px] font-mono text-slate-300 break-all mt-0.5">&mdash;</p>
+            </div>
+            <input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                   placeholder="6-digit code"
+                   class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-white">
+            <p id="mfa-setup-note" class="text-[11px] text-red-400 min-h-[16px]"></p>
+            <div class="flex gap-2">
+                <button onclick="window.cancelMfaEnrollment()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl">Cancel</button>
+                <button onclick="window.finishMfaEnrollment()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">Confirm</button>
+            </div>
+        </div>
+
+        <!-- The challenge at sign in. There is no way past it but the code or
+             signing out: a half-authenticated session must not reach the app. -->
+        <div id="modal-mfa-challenge" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 w-full max-w-sm space-y-3 hidden text-center">
+            <h3 class="font-cinzel text-base font-bold text-amber-400">TWO-FACTOR CODE</h3>
+            <p class="text-[11px] text-slate-400">Enter the 6-digit code from your authenticator app.</p>
+            <input type="text" id="mfa-challenge-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                   placeholder="000000"
+                   class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.4em] text-white">
+            <p id="mfa-challenge-note" class="text-[11px] text-red-400 min-h-[16px]"></p>
+            <div class="flex gap-2">
+                <button onclick="window.abandonMfaChallenge()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl">Sign out</button>
+                <button onclick="window.submitMfaChallenge()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">Verify</button>
             </div>
         </div>
 
@@ -3392,9 +3445,189 @@
                     : error.message);
                 return;
             }
+            // One factor is not necessarily enough. If this account has an
+            // authenticator, the app is not entered until the code is right.
+            if (!(await mfaGateAfterLogin(data.session))) return;
             await enterAppWithSession(data.session);
         }
         window.handleLogin = handleLogin;
+
+        // ================= TWO-FACTOR SIGN IN =================
+        // Supabase Auth does the cryptography; this is the flow around it.
+        //
+        // The sharp edge is in the docs and worth stating here: enrolling a
+        // factor WITHOUT verifying it leaves the account at aal1 with a next
+        // level of aal2 - which means the next sign in demands a code that no
+        // authenticator can produce. Every exit from enrolment therefore
+        // unenrols the half-made factor, and sign in sweeps away any stale
+        // unverified ones before deciding whether to challenge.
+        let mfaPendingFactorId = null;     // mid-enrolment, not yet verified
+        let mfaPendingSession = null;      // signed in on one factor, awaiting the code
+
+        async function mfaListFactors() {
+            if (!supabaseClient) return { totp: [], phone: [] };
+            const { data, error } = await supabaseClient.auth.mfa.listFactors();
+            if (error) return { totp: [], phone: [] };
+            return data || { totp: [], phone: [] };
+        }
+
+        const mfaVerified = (f) => (f.totp || []).filter((x) => x.status === 'verified');
+
+        async function refreshMfaState() {
+            const state = document.getElementById('mfa-state');
+            const on  = document.getElementById('mfa-on');
+            const off = document.getElementById('mfa-off');
+            if (!state) return;
+            const factors = await mfaListFactors();
+            const live = mfaVerified(factors);
+            if (live.length) {
+                state.textContent = '\u2713 On \u2014 a code is required every time you sign in';
+                state.className = 'text-[10px] font-bold text-emerald-400';
+                if (on) on.classList.add('hidden');
+                if (off) off.classList.remove('hidden');
+            } else {
+                state.textContent = '\u26a0 Off \u2014 your password is the only thing protecting this portal';
+                state.className = 'text-[10px] font-bold text-amber-400';
+                if (on) on.classList.remove('hidden');
+                if (off) off.classList.add('hidden');
+            }
+        }
+        window.refreshMfaState = refreshMfaState;
+
+        async function startMfaEnrollment() {
+            const note = document.getElementById('mfa-setup-note');
+            const qr   = document.getElementById('mfa-qr');
+            const sec  = document.getElementById('mfa-secret');
+            const code = document.getElementById('mfa-code');
+            if (note) note.textContent = '';
+            if (code) code.value = '';
+            if (qr)  qr.innerHTML = '<span class="text-[11px] text-slate-500">Loading\u2026</span>';
+            if (sec) sec.textContent = '\u2014';
+            openModal('mfa-setup');
+
+            const { data, error } = await supabaseClient.auth.mfa.enroll({ factorType: 'totp' });
+            if (error) {
+                if (note) note.textContent = error.message;
+                return;
+            }
+            mfaPendingFactorId = data.id;
+            // Supabase hands back the QR as an SVG data URL.
+            if (qr)  qr.innerHTML = `<img src="${escapeAttr(data.totp.qr_code)}" alt="Authenticator QR code" class="w-full h-full object-contain">`;
+            if (sec) sec.textContent = data.totp.secret || '\u2014';
+        }
+        window.startMfaEnrollment = startMfaEnrollment;
+
+        async function finishMfaEnrollment() {
+            const note = document.getElementById('mfa-setup-note');
+            const code = (document.getElementById('mfa-code').value || '').replace(/\D/g, '');
+            if (!mfaPendingFactorId) { if (note) note.textContent = 'Start again - no factor is being set up.'; return; }
+            if (code.length !== 6) { if (note) note.textContent = 'Enter the 6 digits from your app.'; return; }
+            if (note) note.textContent = '';
+
+            const ch = await supabaseClient.auth.mfa.challenge({ factorId: mfaPendingFactorId });
+            if (ch.error) { if (note) note.textContent = ch.error.message; return; }
+
+            const v = await supabaseClient.auth.mfa.verify({
+                factorId: mfaPendingFactorId, challengeId: ch.data.id, code,
+            });
+            if (v.error) {
+                // Wrong code is the common case and must not destroy the factor -
+                // they can simply try again. Codes last 30 seconds.
+                if (note) note.textContent = 'That code was not accepted. Wait for the next one and try again.';
+                return;
+            }
+            mfaPendingFactorId = null;
+            closeModal();
+            await refreshMfaState();
+            alert('Two-factor is on. From now on signing in asks for a code from your app.\n\nIf you lose that phone you lose this account - keep the recovery of your authenticator app in mind.');
+        }
+        window.finishMfaEnrollment = finishMfaEnrollment;
+
+        // Leaving half way MUST remove the factor, or the next sign in asks for
+        // a code that does not exist anywhere.
+        async function cancelMfaEnrollment() {
+            const id = mfaPendingFactorId;
+            mfaPendingFactorId = null;
+            closeModal();
+            if (id) await supabaseClient.auth.mfa.unenroll({ factorId: id });
+            await refreshMfaState();
+        }
+        window.cancelMfaEnrollment = cancelMfaEnrollment;
+
+        async function disableMfa() {
+            if (!confirm('Turn two-factor off?\n\nYour password alone will then be enough to reach the owner portal and approve cash-outs.')) return;
+            const factors = await mfaListFactors();
+            for (const f of (factors.totp || [])) {
+                await supabaseClient.auth.mfa.unenroll({ factorId: f.id });
+            }
+            // The aal2 claim lingers in the old token until it is refreshed.
+            await supabaseClient.auth.refreshSession();
+            await refreshMfaState();
+        }
+        window.disableMfa = disableMfa;
+
+        // ---- the gate at sign in -------------------------------------------
+        // Returns true when the caller may proceed into the app.
+        async function mfaGateAfterLogin(session) {
+            if (!supabaseClient) return true;
+
+            // Sweep abandoned enrolments first, so a factor nobody can answer
+            // never blocks a sign in.
+            const factors = await mfaListFactors();
+            for (const f of (factors.totp || [])) {
+                if (f.status !== 'verified') {
+                    await supabaseClient.auth.mfa.unenroll({ factorId: f.id });
+                }
+            }
+            if (!mfaVerified(factors).length) return true;
+
+            const { data, error } = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+            if (error) return true;                       // never lock anyone out on a read failure
+            if (data.currentLevel === data.nextLevel) return true;
+
+            mfaPendingSession = session;
+            const note = document.getElementById('mfa-challenge-note');
+            const code = document.getElementById('mfa-challenge-code');
+            if (note) note.textContent = '';
+            if (code) code.value = '';
+            openModal('mfa-challenge');
+            return false;
+        }
+
+        async function submitMfaChallenge() {
+            const note = document.getElementById('mfa-challenge-note');
+            const code = (document.getElementById('mfa-challenge-code').value || '').replace(/\D/g, '');
+            if (code.length !== 6) { if (note) note.textContent = 'Enter the 6 digits from your app.'; return; }
+            if (note) note.textContent = '';
+
+            const factors = await mfaListFactors();
+            const factor = mfaVerified(factors)[0];
+            if (!factor) { if (note) note.textContent = 'No authenticator is set up on this account.'; return; }
+
+            const ch = await supabaseClient.auth.mfa.challenge({ factorId: factor.id });
+            if (ch.error) { if (note) note.textContent = ch.error.message; return; }
+
+            const v = await supabaseClient.auth.mfa.verify({
+                factorId: factor.id, challengeId: ch.data.id, code,
+            });
+            if (v.error) { if (note) note.textContent = 'That code was not accepted. Try the next one.'; return; }
+
+            const session = (v.data && v.data.session) || mfaPendingSession;
+            mfaPendingSession = null;
+            closeModal();
+            await enterAppWithSession(session);
+        }
+        window.submitMfaChallenge = submitMfaChallenge;
+
+        // No way past this dialog but the code or out. A session that stopped
+        // at one factor must not reach the app.
+        async function abandonMfaChallenge() {
+            mfaPendingSession = null;
+            closeModal();
+            await supabaseClient.auth.signOut();
+            location.reload();
+        }
+        window.abandonMfaChallenge = abandonMfaChallenge;
 
         // ================= REGISTRATION CAPTCHA =================
         // Cloudflare Turnstile. The SITE key is public and lives in
@@ -3647,7 +3880,7 @@
         function openModal(type) {
             const backdrop = document.getElementById('modal-backdrop');
             if (backdrop) backdrop.classList.remove('hidden');
-            const modals = ['modal-receipt-viewer', 'modal-topup', 'modal-withdraw', 'modal-bet', 'modal-matchmaking', 'modal-support-chat', 'modal-inspect-player', 'modal-terms', 'modal-privacy', 'modal-player-profile', 'modal-leaderboard', 'modal-confirm-topup'];
+            const modals = ['modal-receipt-viewer', 'modal-topup', 'modal-withdraw', 'modal-bet', 'modal-matchmaking', 'modal-support-chat', 'modal-inspect-player', 'modal-terms', 'modal-privacy', 'modal-player-profile', 'modal-leaderboard', 'modal-confirm-topup', 'modal-mfa-setup', 'modal-mfa-challenge'];
             modals.forEach(m => {
                 const el = document.getElementById(m);
                 if (el) el.classList.add('hidden');
@@ -5792,7 +6025,7 @@
 
             // Once per session: it rarely changes and renderOwnerQueues runs
             // on every realtime event.
-            if (!adminListLoaded) { adminListLoaded = true; loadAdminList(); paintCaptchaState(); }
+            if (!adminListLoaded) { adminListLoaded = true; loadAdminList(); paintCaptchaState(); refreshMfaState(); }
 
             let pendingRegs = await fetchPendingRegistrations();
             const profilePending = registeredPlayersList.filter(p => p.status === 'pending_registration');
