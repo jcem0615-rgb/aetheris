@@ -2942,6 +2942,7 @@
         function setHeroArt(img, hero) {
             if (!img || !hero) return;
             // The prototype draws the figure instead of loading art for it.
+            FXR.setHero(img.id === 'fs-player-img-el', hero.id);
             if (STICK.on) { STICK.mount(img, hero, img.id === 'fs-player-img-el'); return; }
             img.onerror = null;
             img.classList.remove('hero-body-fallback');
@@ -5160,6 +5161,17 @@
             const layer = document.getElementById('fx-layer');
             const p = fxCenter(targetEl, layer);
             if (!p) return;
+            if (FXR.on) {
+                // the element that landed is the caster's, not the target's
+                FXR.impact(p, FXR.elemFor(!(targetEl && targetEl.id === 'fs-player-sprite')), ultimate);
+                if (targetEl) {
+                    targetEl.classList.remove('fx-hurt');
+                    void targetEl.offsetWidth;
+                    targetEl.classList.add('fx-hurt');
+                    setTimeout(() => targetEl.classList.remove('fx-hurt'), 440);
+                }
+                return;
+            }
             fxSpawn('fx-ring' + (ultimate ? ' is-ult' : ''),
                 { left: p.x + 'px', top: p.y + 'px', '--fx-color': color }, 520);
             fxBurst(p, color, ultimate ? 14 : 9, ultimate ? 104 : 66, 'fx-shard');
@@ -5171,11 +5183,446 @@
             }
         }
 
+        /* ===== ELEMENTAL SKILL EFFECTS (prototype, off unless switched on) =
+           Every skill currently looks the same: fx-bolt is one coloured dot
+           that slides from caster to target, so Pyra's FLAME DART and Sylph's
+           GALE SLASH differ only in hue. This gives each hero's element its
+           own physics instead.
+
+           Particles on a canvas rather than CSS divs, because fire needs
+           hundreds of short-lived embers with drag and buoyancy, and the DOM
+           is the wrong tool for that. Lightning is not a particle at all - it
+           is a jagged path redrawn every frame, and it does not travel, it is
+           simply there.
+
+           OFF by default: ?fx=1 enables, ?fx=0 disables, the choice persists. */
+        const FXR = (function () {
+            let on = false;
+            try {
+                const q = new URLSearchParams(location.search).get('fx');
+                if (q === '1') localStorage.setItem('aetheris_fx', '1');
+                if (q === '0') localStorage.removeItem('aetheris_fx');
+                on = localStorage.getItem('aetheris_fx') === '1';
+            } catch (e) { on = false; }
+
+            const ELEM = {
+                'pyra':             'fire',
+                'sylph':            'wind',
+                'valen':            'holy',
+                'nyx':              'shadow',
+                'storm-knight':     'spark',
+                'ironclad-titan':   'earth',
+                'chrono-warden':    'time',
+                'sky-valkyrie':     'light',
+                'void-necromancer': 'void',
+                'blood-berserker':  'blood',
+                'astral-archmage':  'cosmic',
+            };
+            // caster element per side, recorded when the figure is set up
+            const side = { player: 'fire', enemy: 'shadow' };
+            let lastElem = 'fire';
+
+            // --- the canvas ------------------------------------------------
+            let cv = null, ctx = null, raf = null;
+            const parts = [];
+            const bolts = [];      // lightning paths, not particles
+            const beams = [];      // columns of light
+            const holes = [];      // void singularities, drawn as absence
+
+            function canvas() {
+                const layer = document.getElementById('fx-layer');
+                if (!layer) return null;
+                if (!cv || !cv.isConnected) {
+                    cv = document.createElement('canvas');
+                    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+                    layer.appendChild(cv);
+                    ctx = cv.getContext('2d');
+                }
+                const r = layer.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+                if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return ctx;
+            }
+
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            const pick = arr => arr[(Math.random() * arr.length) | 0];
+
+            function emit(n, f) {
+                for (let i = 0; i < n; i++) {
+                    const p = f(i, n);
+                    if (!p) continue;
+                    p.age = 0;
+                    p.grav = p.grav || 0;
+                    p.drag = p.drag == null ? 0.97 : p.drag;
+                    p.shape = p.shape || 'dot';
+                    p.rot = p.rot || 0;
+                    p.spin = p.spin || 0;
+                    parts.push(p);
+                }
+                start();
+            }
+
+            // --- per-element palettes and behaviour ------------------------
+            const PAL = {
+                fire:   ['#fff3c4', '#ffb347', '#ff6a1f', '#c2410c'],
+                wind:   ['#ecfeff', '#99f6e4', '#5eead4', '#14b8a6'],
+                holy:   ['#ffffff', '#dbeafe', '#93c5fd', '#3b82f6'],
+                shadow: ['#e9d5ff', '#a855f7', '#6b21a8', '#1e1b2e'],
+                spark:  ['#ffffff', '#bae6fd', '#38bdf8', '#0284c7'],
+                earth:  ['#e7e5e4', '#a8a29e', '#78716c', '#44403c'],
+                time:   ['#fef9c3', '#fde047', '#eab308', '#a16207'],
+                light:  ['#ffffff', '#fef3c7', '#fdba74', '#f59e0b'],
+                void:   ['#ddd6fe', '#a78bfa', '#6d28d9', '#2e1065'],
+                blood:  ['#fecdd3', '#fb7185', '#e11d48', '#881337'],
+                cosmic: ['#ffffff', '#c7d2fe', '#818cf8', '#4338ca'],
+            };
+            const pal = e => PAL[e] || PAL.fire;
+
+            // trail shed along a projectile's flight
+            function trail(e, x, y, vx, vy, ult) {
+                const c = pal(e), k = ult ? 2 : 1;
+                if (e === 'fire') {
+                    emit(3 * k, () => ({ x: x + rnd(-4, 4), y: y + rnd(-4, 4),
+                        vx: -vx * 0.06 + rnd(-14, 14), vy: -vy * 0.06 + rnd(-40, -10),
+                        size: rnd(3, 8), col: pick(c), life: rnd(260, 520), drag: 0.94, shape: 'glow' }));
+                } else if (e === 'wind') {
+                    emit(2 * k, () => ({ x: x + rnd(-10, 10), y: y + rnd(-10, 10),
+                        vx: -vx * 0.1 + rnd(-30, 30), vy: -vy * 0.1 + rnd(-30, 30),
+                        size: rnd(10, 20), col: pick(c), life: rnd(180, 340), drag: 0.9, shape: 'arc',
+                        rot: Math.atan2(vy, vx), spin: rnd(-0.3, 0.3) }));
+                } else if (e === 'shadow') {
+                    emit(3 * k, () => ({ x: x + rnd(-6, 6), y: y + rnd(-6, 6),
+                        vx: -vx * 0.12, vy: -vy * 0.12 + rnd(-8, 8),
+                        size: rnd(6, 16), col: pick(c), life: rnd(220, 420), drag: 0.9, shape: 'smoke' }));
+                } else if (e === 'earth') {
+                    emit(1 * k, () => ({ x: x + rnd(-6, 6), y: y + rnd(-6, 6),
+                        vx: rnd(-20, 20), vy: rnd(-10, 20), grav: 900,
+                        size: rnd(3, 7), col: pick(c), life: rnd(300, 600), shape: 'rock',
+                        rot: rnd(0, 6.28), spin: rnd(-6, 6) }));
+                } else if (e === 'void') {
+                    emit(3 * k, () => ({ x: x + rnd(-26, 26), y: y + rnd(-26, 26),
+                        vx: 0, vy: 0, toward: { x: x, y: y }, pull: 900,
+                        size: rnd(2, 5), col: pick(c), life: rnd(200, 360), shape: 'dot' }));
+                } else if (e === 'blood') {
+                    emit(2 * k, () => ({ x: x + rnd(-5, 5), y: y + rnd(-5, 5),
+                        vx: rnd(-25, 25), vy: rnd(-10, 30), grav: 1100,
+                        size: rnd(2, 6), col: pick(c), life: rnd(300, 650), shape: 'drop' }));
+                } else if (e === 'time' || e === 'cosmic') {
+                    emit(2 * k, () => ({ x: x + rnd(-12, 12), y: y + rnd(-12, 12),
+                        vx: rnd(-18, 18), vy: rnd(-18, 18),
+                        size: rnd(2, 5), col: pick(c), life: rnd(260, 520), shape: 'star',
+                        rot: rnd(0, 6.28), spin: rnd(-4, 4) }));
+                } else {        // holy, light, anything else
+                    emit(2 * k, () => ({ x: x + rnd(-5, 5), y: y + rnd(-5, 5),
+                        vx: rnd(-18, 18), vy: rnd(-26, -4),
+                        size: rnd(3, 7), col: pick(c), life: rnd(220, 420), shape: 'glow' }));
+                }
+            }
+
+            // --- projectiles ------------------------------------------------
+            const flights = [];
+
+            function projectile(a, b, e, ult) {
+                lastElem = e;
+                const c = pal(e);
+
+                // Lightning does not fly. It is drawn between the two points,
+                // re-forked each frame, and gone - which is what a bolt does.
+                if (e === 'spark') {
+                    bolts.push({ a: a, b: b, age: 0, life: ult ? 320 : 220, ult: ult, col: c });
+                    start();
+                    return ult ? 150 : 110;
+                }
+                // A column of light falls on the target rather than crossing to it.
+                if (e === 'light') {
+                    beams.push({ x: b.x, y: b.y, age: 0, life: ult ? 420 : 300, ult: ult, col: c });
+                    start();
+                    return ult ? 240 : 180;
+                }
+
+                const dur = e === 'earth' ? (ult ? 520 : 420) : (ult ? 340 : 240);
+                flights.push({ a: a, b: b, e: e, ult: ult, age: 0, life: dur,
+                               arc: e === 'earth' ? rnd(-120, -70) : (e === 'wind' ? rnd(-40, 40) : 0) });
+                start();
+                return dur;
+            }
+
+            // --- impacts -----------------------------------------------------
+            function impact(p, e, ult) {
+                e = e || lastElem;
+                const c = pal(e), k = ult ? 2.2 : 1;
+
+                if (e === 'fire') {
+                    emit(Math.round(34 * k), () => { const a = rnd(0, 6.28), s = rnd(60, 260) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60,
+                            size: rnd(4, 11), col: pick(c), life: rnd(320, 680), drag: 0.93, shape: 'glow' }; });
+                    emit(Math.round(10 * k), () => ({ x: p.x + rnd(-18, 18), y: p.y + rnd(-10, 10),
+                        vx: rnd(-20, 20), vy: rnd(-70, -30), size: rnd(14, 30),
+                        col: '#4b3a2c', life: rnd(500, 900), drag: 0.95, shape: 'smoke' }));
+                } else if (e === 'wind') {
+                    emit(Math.round(9 * k), (i, n) => { const a = (6.28 * i) / n;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * rnd(90, 230) * k, vy: Math.sin(a) * rnd(90, 230) * k,
+                            size: rnd(16, 34), col: pick(c), life: rnd(240, 420), drag: 0.9, shape: 'arc',
+                            rot: a, spin: rnd(-3, 3) }; });
+                } else if (e === 'spark') {
+                    emit(Math.round(26 * k), () => { const a = rnd(0, 6.28), s = rnd(120, 420) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            size: rnd(2, 5), col: pick(c), life: rnd(140, 330), drag: 0.88, shape: 'spark' }; });
+                    for (let i = 0; i < (ult ? 5 : 3); i++) {
+                        const a = rnd(0, 6.28), d = rnd(40, 110) * k;
+                        bolts.push({ a: p, b: { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d },
+                                     age: 0, life: 180, ult: false, col: c });
+                    }
+                } else if (e === 'earth') {
+                    emit(Math.round(20 * k), () => { const a = rnd(-3.14, 0);
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * rnd(60, 240) * k, vy: Math.sin(a) * rnd(90, 300) * k,
+                            grav: 1400, size: rnd(3, 9), col: pick(c), life: rnd(400, 800), drag: 0.99,
+                            shape: 'rock', rot: rnd(0, 6.28), spin: rnd(-8, 8) }; });
+                    emit(Math.round(12 * k), () => ({ x: p.x + rnd(-26, 26), y: p.y + rnd(0, 16),
+                        vx: rnd(-50, 50), vy: rnd(-26, -4), size: rnd(18, 40),
+                        col: '#57534e', life: rnd(500, 850), drag: 0.93, shape: 'smoke' }));
+                } else if (e === 'shadow') {
+                    emit(Math.round(22 * k), () => { const a = rnd(0, 6.28), s = rnd(50, 200) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            size: rnd(10, 26), col: pick(c), life: rnd(300, 620), drag: 0.9, shape: 'smoke' }; });
+                } else if (e === 'void') {
+                    // A singularity: a dark core swells while matter is dragged
+                    // into it, then everything is thrown back out.
+                    holes.push({ x: p.x, y: p.y, age: 0, life: 420, r: ult ? 54 : 38 });
+                    emit(Math.round(54 * k), () => { const a = rnd(0, 6.28), d = rnd(70, 190);
+                        return { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d,
+                            vx: Math.cos(a + 1.5) * rnd(30, 90), vy: Math.sin(a + 1.5) * rnd(30, 90),
+                            toward: p, pull: 2200, size: rnd(3, 9), col: pick(c),
+                            life: rnd(300, 460), drag: 0.995, shape: 'glow' }; });
+                    setTimeout(() => emit(Math.round(30 * k), () => { const a = rnd(0, 6.28), sp = rnd(160, 460) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                            size: rnd(5, 16), col: pick(c), life: rnd(300, 620), drag: 0.9, shape: 'glow' }; }), 300);
+                } else if (e === 'blood') {
+                    emit(Math.round(28 * k), () => { const a = rnd(-3.14, 0.4), s = rnd(80, 300) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            grav: 1500, size: rnd(2, 8), col: pick(c), life: rnd(400, 900), drag: 0.995, shape: 'drop' }; });
+                } else if (e === 'time') {
+                    for (let i = 0; i < (ult ? 4 : 3); i++) {
+                        beams.push({ x: p.x, y: p.y, age: -i * 70, life: 420, ult: ult, col: c, ring: true });
+                    }
+                    emit(Math.round(14 * k), () => { const a = rnd(0, 6.28), s = rnd(40, 160) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            size: rnd(3, 7), col: pick(c), life: rnd(300, 560), shape: 'star',
+                            rot: rnd(0, 6.28), spin: rnd(-5, 5) }; });
+                } else if (e === 'cosmic') {
+                    emit(Math.round(34 * k), () => { const a = rnd(0, 6.28), s = rnd(60, 320) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            size: rnd(2, 7), col: pick(c), life: rnd(360, 760), drag: 0.95, shape: 'star',
+                            rot: rnd(0, 6.28), spin: rnd(-6, 6) }; });
+                } else {        // holy, light
+                    emit(Math.round(26 * k), () => { const a = rnd(0, 6.28), s = rnd(70, 260) * k;
+                        return { x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                            size: rnd(4, 10), col: pick(c), life: rnd(280, 560), drag: 0.93, shape: 'glow' }; });
+                    beams.push({ x: p.x, y: p.y, age: 0, life: 320, ult: ult, col: c, ring: true });
+                }
+                start();
+            }
+
+            // --- drawing ------------------------------------------------------
+            function drawPart(g, p) {
+                const u = p.age / p.life, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
+                g.globalAlpha = Math.max(0, Math.min(1, a));
+                g.fillStyle = p.col; g.strokeStyle = p.col;
+                const s = p.size * (p.shape === 'smoke' ? (0.6 + u * 1.5) : (1 - u * 0.4));
+                if (p.shape === 'spark') {
+                    g.lineWidth = Math.max(1, s * 0.5); g.lineCap = 'round';
+                    g.beginPath(); g.moveTo(p.x, p.y);
+                    g.lineTo(p.x - p.vx * 0.018, p.y - p.vy * 0.018); g.stroke();
+                } else if (p.shape === 'arc') {
+                    g.lineWidth = Math.max(1, s * 0.25); g.lineCap = 'round';
+                    g.beginPath(); g.arc(p.x, p.y, s, p.rot - 1.0, p.rot + 1.0); g.stroke();
+                } else if (p.shape === 'rock') {
+                    g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+                    g.beginPath(); g.moveTo(-s, -s * 0.6); g.lineTo(s * 0.7, -s);
+                    g.lineTo(s, s * 0.5); g.lineTo(-s * 0.4, s); g.closePath(); g.fill(); g.restore();
+                } else if (p.shape === 'drop') {
+                    g.beginPath(); g.ellipse(p.x, p.y, s * 0.6, s, Math.atan2(p.vy, p.vx), 0, 6.28); g.fill();
+                } else if (p.shape === 'star') {
+                    g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha *= 0.95;
+                    g.beginPath();
+                    for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2;
+                        g.lineTo(Math.cos(t) * s * 2.4, Math.sin(t) * s * 2.4);
+                        g.lineTo(Math.cos(t + 0.785) * s * 0.6, Math.sin(t + 0.785) * s * 0.6); }
+                    g.closePath(); g.fill(); g.restore();
+                } else if (p.shape === 'smoke') {
+                    g.globalAlpha *= 0.26;
+                    g.beginPath(); g.arc(p.x, p.y, s, 0, 6.28); g.fill();
+                } else {        // dot / glow
+                    g.beginPath(); g.arc(p.x, p.y, Math.max(0.5, s), 0, 6.28); g.fill();
+                }
+            }
+
+            // a forked path between two points, rebuilt each frame
+            function drawBolt(g, bl) {
+                const u = bl.age / bl.life;
+                g.globalAlpha = Math.max(0, 1 - u * u);
+                const segs = 9, dx = bl.b.x - bl.a.x, dy = bl.b.y - bl.a.y;
+                const len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+                const path = [];
+                for (let i = 0; i <= segs; i++) {
+                    const t = i / segs, j = (i === 0 || i === segs) ? 0 : rnd(-1, 1) * len * 0.09;
+                    path.push([bl.a.x + dx * t + nx * j, bl.a.y + dy * t + ny * j]);
+                }
+                const stroke = (w, col) => {
+                    g.lineWidth = w; g.strokeStyle = col; g.lineJoin = 'round'; g.lineCap = 'round';
+                    g.beginPath(); g.moveTo(path[0][0], path[0][1]);
+                    for (let i = 1; i < path.length; i++) g.lineTo(path[i][0], path[i][1]);
+                    g.stroke();
+                };
+                stroke(bl.ult ? 11 : 7, bl.col[3]);
+                stroke(bl.ult ? 6 : 4, bl.col[2]);
+                stroke(bl.ult ? 2.5 : 1.8, '#ffffff');
+                // forks
+                for (let i = 2; i < path.length - 1; i += 3) {
+                    const [x, y] = path[i], a = Math.atan2(dy, dx) + rnd(-1.3, 1.3), d = rnd(14, 46);
+                    g.lineWidth = 1.6; g.strokeStyle = bl.col[1];
+                    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.stroke();
+                }
+            }
+
+            function drawBeam(g, bm) {
+                if (bm.age < 0) return;
+                const u = bm.age / bm.life;
+                g.globalAlpha = Math.max(0, Math.sin(Math.PI * Math.min(1, u)));
+                if (bm.ring) {
+                    const r = 14 + u * (bm.ult ? 150 : 95);
+                    g.lineWidth = Math.max(1, (bm.ult ? 7 : 4) * (1 - u));
+                    g.strokeStyle = bm.col[1];
+                    g.beginPath(); g.arc(bm.x, bm.y, r, 0, 6.28); g.stroke();
+                    g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(0.5, 2 * (1 - u));
+                    g.beginPath(); g.arc(bm.x, bm.y, r * 0.82, 0, 6.28); g.stroke();
+                    return;
+                }
+                const w = (bm.ult ? 86 : 54) * (0.4 + Math.sin(Math.PI * u) * 0.6);
+                const grd = g.createLinearGradient(bm.x, 0, bm.x, bm.y);
+                grd.addColorStop(0, 'rgba(255,255,255,0)');
+                grd.addColorStop(0.55, bm.col[1]);
+                grd.addColorStop(1, '#ffffff');
+                g.fillStyle = grd;
+                g.beginPath(); g.moveTo(bm.x - w * 0.35, 0); g.lineTo(bm.x + w * 0.35, 0);
+                g.lineTo(bm.x + w * 0.5, bm.y); g.lineTo(bm.x - w * 0.5, bm.y); g.closePath(); g.fill();
+            }
+
+            let last = 0;
+            function tick(now) {
+                const g = canvas();
+                if (!g) { raf = null; return; }
+                const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+                last = now;
+                g.clearRect(0, 0, cv.width, cv.height);
+                g.globalCompositeOperation = 'lighter';
+
+                // flights shed trail and land
+                for (let i = flights.length - 1; i >= 0; i--) {
+                    const f = flights[i];
+                    f.age += dt * 1000;
+                    const t = Math.min(1, f.age / f.life);
+                    const x = f.a.x + (f.b.x - f.a.x) * t;
+                    const y = f.a.y + (f.b.y - f.a.y) * t + f.arc * Math.sin(Math.PI * t);
+                    const px = f.px == null ? x : f.px, py = f.py == null ? y : f.py;
+                    trail(f.e, x, y, (x - px) / Math.max(dt, 0.001), (y - py) / Math.max(dt, 0.001), f.ult);
+                    f.px = x; f.py = y;
+                    // the head itself
+                    g.globalAlpha = 1; g.fillStyle = '#fff';
+                    g.beginPath(); g.arc(x, y, f.ult ? 9 : 6, 0, 6.28); g.fill();
+                    g.fillStyle = pal(f.e)[1]; g.globalAlpha = 0.6;
+                    g.beginPath(); g.arc(x, y, f.ult ? 18 : 12, 0, 6.28); g.fill();
+                    if (t >= 1) flights.splice(i, 1);
+                }
+
+                // Two passes. Energy is additive so overlapping light builds;
+                // matter is not, because a rock that glows brighter the more
+                // of it there is reads as a white blob, not as debris.
+                // Advance everything first, then draw in depth order: smoke
+                // behind, then solid debris, then light on top of both. Drawing
+                // dark smoke last put a brown lid over every fire burst.
+                const MATTER = { rock: 1, drop: 1, smoke: 1 };
+                for (let i = parts.length - 1; i >= 0; i--) {
+                    const p = parts[i];
+                    p.age += dt * 1000;
+                    if (p.age >= p.life) { parts.splice(i, 1); continue; }
+                    if (p.toward) {
+                        const dx = p.toward.x - p.x, dy = p.toward.y - p.y, d = Math.hypot(dx, dy) || 1;
+                        p.vx += (dx / d) * p.pull * dt; p.vy += (dy / d) * p.pull * dt;
+                    }
+                    p.vy += p.grav * dt;
+                    p.vx *= Math.pow(p.drag, dt * 60); p.vy *= Math.pow(p.drag, dt * 60);
+                    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+                }
+                g.globalCompositeOperation = 'source-over';
+                for (let i = 0; i < parts.length; i++) if (parts[i].shape === 'smoke') drawPart(g, parts[i]);
+                for (let i = 0; i < parts.length; i++) {
+                    const sh = parts[i].shape;
+                    if (sh === 'rock' || sh === 'drop') drawPart(g, parts[i]);
+                }
+                g.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < parts.length; i++) if (!MATTER[parts[i].shape]) drawPart(g, parts[i]);
+                for (let i = bolts.length - 1; i >= 0; i--) {
+                    const b = bolts[i]; b.age += dt * 1000;
+                    if (b.age >= b.life) { bolts.splice(i, 1); continue; }
+                    drawBolt(g, b);
+                }
+                for (let i = beams.length - 1; i >= 0; i--) {
+                    const b = beams[i]; b.age += dt * 1000;
+                    if (b.age >= b.life) { beams.splice(i, 1); continue; }
+                    drawBeam(g, b);
+                }
+                // The hole is drawn last and normally: it is an absence, so it
+                // must cover what it swallowed rather than add light to it.
+                if (holes.length) {
+                    g.globalCompositeOperation = 'source-over';
+                    for (let i = holes.length - 1; i >= 0; i--) {
+                        const h = holes[i]; h.age += dt * 1000;
+                        if (h.age >= h.life) { holes.splice(i, 1); continue; }
+                        const u = h.age / h.life, r = h.r * Math.sin(Math.PI * u);
+                        if (r <= 0.5) continue;
+                        const grd = g.createRadialGradient(h.x, h.y, 0, h.x, h.y, r * 1.5);
+                        grd.addColorStop(0, 'rgba(8,4,20,1)');
+                        grd.addColorStop(0.62, 'rgba(46,16,101,.85)');
+                        grd.addColorStop(1, 'rgba(46,16,101,0)');
+                        g.globalAlpha = 1; g.fillStyle = grd;
+                        g.beginPath(); g.arc(h.x, h.y, r * 1.5, 0, 6.28); g.fill();
+                        g.globalAlpha = 0.9; g.strokeStyle = '#c4b5fd'; g.lineWidth = 2;
+                        g.beginPath(); g.arc(h.x, h.y, r, 0, 6.28); g.stroke();
+                    }
+                    g.globalCompositeOperation = 'lighter';
+                }
+
+                g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+                raf = (parts.length || bolts.length || beams.length || flights.length || holes.length)
+                    ? requestAnimationFrame(tick) : null;
+                if (!raf) { last = 0; g.clearRect(0, 0, cv.width, cv.height); }
+            }
+            function start() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+
+            return {
+                get on() { return on; },
+                setHero: (isPlayer, heroId) => { side[isPlayer ? 'player' : 'enemy'] = ELEM[heroId] || 'fire'; },
+                elemFor: (isPlayer) => side[isPlayer ? 'player' : 'enemy'],
+                projectile: projectile,
+                impact: impact,
+            };
+        })();
+        window.FXR = FXR;
+
         function fxProjectile(fromEl, toEl, color, ultimate) {
             if (fxReduced()) return 0;
             const layer = document.getElementById('fx-layer');
             const a = fxCenter(fromEl, layer), b = fxCenter(toEl, layer);
             if (!a || !b) return 0;
+            // The elemental engine decides its own travel time: lightning does
+            // not cross the stage at all, and a thrown rock takes longer than
+            // a dart, so the caller's timing comes back from it.
+            if (FXR.on) {
+                return FXR.projectile(a, b, FXR.elemFor(fromEl && fromEl.id === 'fs-player-sprite'), ultimate);
+            }
             const dur = ultimate ? 340 : 230;
             fxSpawn('fx-bolt' + (ultimate ? ' is-ult' : ''), {
                 left: a.x + 'px', top: a.y + 'px',
