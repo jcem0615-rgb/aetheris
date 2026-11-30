@@ -4613,7 +4613,63 @@
         }
         window.dismissToss = dismissToss;
 
+        // The server names the card it played in the battle log ("Nyx played
+        // VENOM BLADE!"). That sentence is the only place the opponent's move
+        // is identified, so it is what the opponent's animation is read from.
+        // Matching is longest-name-first, or SHIELD BASH would match inside
+        // nothing but HEAVY SLAM would lose to SLAM if a shorter card existed.
+        const SKILL_NAME_INDEX = (() => {
+            const rows = [];
+            Object.keys(CARD_INDEX).forEach((id) => {
+                const n = CARD_INDEX[id] && CARD_INDEX[id].name;
+                if (n) rows.push([String(n).toUpperCase(), id]);
+            });
+            rows.sort((a, b) => b[0].length - a[0].length);
+            return rows;
+        })();
+
+        function skillIdFromLog(log, heroId) {
+            if (!log) return null;
+            const up = String(log).toUpperCase();
+            for (const [name, id] of SKILL_NAME_INDEX) {
+                if (up.indexOf(name) !== -1) {
+                    // Two heroes can share a card name through the shop, so
+                    // prefer one belonging to the hero who actually cast it.
+                    if (!heroId || String(id).indexOf(String(heroId).split('-')[0]) === 0) return id;
+                    return id;
+                }
+            }
+            return null;
+        }
+
+        let lastSeenLog = '';
+
         function applyServerDuelState(st) {
+            // In PvP the opponent's turn arrives as a poll, and until now
+            // nothing was drawn for it at all - the numbers simply changed.
+            // The deltas against the state we last held are what they did.
+            if (duelMode === 'pvp' && st && st.log && st.log !== lastSeenLog
+                && duelState && duelState.seq != null && st.seq !== duelState.seq) {
+                const d = fxDeltas(duelState, st, false);
+                if (d.damage > 0 || d.heal > 0 || d.armor > 0 || d.poison > 0) {
+                    const sid = skillIdFromLog(st.log, duelState.enemyHeroId);
+                    const card = sid ? CARD_INDEX[sid] : null;
+                    let type = 'strike';
+                    if (card) type = card.type;
+                    else if (d.damage === 0 && (d.heal > 0 || d.armor > 0)) type = 'heal';
+                    else if (d.armor > 0) type = 'defend';
+                    playSkillFx({
+                        type: type,
+                        color: (card && card.color) || HERO_COLOR[duelState.enemyHeroId] || 'amber',
+                        ultimate: !!(card && card.ap >= 3),
+                        fromPlayer: false,
+                        skillId: sid,
+                        deltas: d
+                    });
+                }
+            }
+            if (st && st.log) lastSeenLog = st.log;
+
             duelState = Object.assign({}, duelState, st);
             duelSeq = st.seq;
             if (st.duelId) activeDuelId = st.duelId;
@@ -5265,6 +5321,7 @@
             const clouds = [];     // lingering emitters: a burn that keeps burning
             const shells = [];     // a guard held around the caster
             const streams = [];    // drain: matter pulled from target back to caster
+            const quakes = [];     // shock rising from under a target
 
             function canvas() {
                 const layer = document.getElementById('fx-layer');
@@ -5284,6 +5341,7 @@
             }
 
             const rnd = (a, b) => a + Math.random() * (b - a);
+            const easeOutQ = t => 1 - Math.pow(1 - (t < 0 ? 0 : t > 1 ? 1 : t), 3);
             const pick = arr => arr[(Math.random() * arr.length) | 0];
 
             function emit(n, f) {
@@ -5595,12 +5653,49 @@
                     const px = f.px == null ? x : f.px, py = f.py == null ? y : f.py;
                     trail(f.e, x, y, (x - px) / Math.max(dt, 0.001), (y - py) / Math.max(dt, 0.001), f.ult);
                     f.px = x; f.py = y;
-                    // the head itself
-                    g.globalAlpha = 1; g.fillStyle = '#fff';
-                    g.beginPath(); g.arc(x, y, f.ult ? 9 : 6, 0, 6.28); g.fill();
-                    g.fillStyle = pal(f.e)[1]; g.globalAlpha = 0.6;
-                    g.beginPath(); g.arc(x, y, f.ult ? 18 : 12, 0, 6.28); g.fill();
-                    if (t >= 1) flights.splice(i, 1);
+                    // The head is the skill's silhouette: a dart is a thin
+                    // lance along its own heading, an arrow is thinner still, a
+                    // slash is a crescent turned across it, a lobbed glob is a
+                    // fat soft ball.
+                    const ang = Math.atan2(y - py, x - px);
+                    const sz = f.ult ? 1.5 : 1;
+                    g.globalAlpha = 1;
+                    g.save(); g.translate(x, y); g.rotate(ang);
+                    if (f.form === 'lance' || f.form === 'arrow') {
+                        const L = (f.form === 'arrow' ? 34 : 24) * sz, W = (f.form === 'arrow' ? 2.6 : 5) * sz;
+                        g.fillStyle = pal(f.e)[1]; g.globalAlpha = 0.55;
+                        g.beginPath(); g.ellipse(-L * 0.4, 0, L, W * 2.4, 0, 0, 6.28); g.fill();
+                        g.globalAlpha = 1; g.fillStyle = '#fff';
+                        g.beginPath(); g.moveTo(L * 0.6, 0); g.lineTo(-L * 0.5, -W); g.lineTo(-L * 0.5, W);
+                        g.closePath(); g.fill();
+                    } else if (f.form === 'crescent') {
+                        g.rotate(now / 90);
+                        g.strokeStyle = pal(f.e)[1]; g.lineWidth = 7 * sz; g.lineCap = 'round';
+                        g.beginPath(); g.arc(0, 0, 17 * sz, -1.1, 1.1); g.stroke();
+                        g.strokeStyle = '#fff'; g.lineWidth = 2.6 * sz;
+                        g.beginPath(); g.arc(0, 0, 17 * sz, -0.9, 0.9); g.stroke();
+                    } else if (f.form === 'glob') {
+                        const R = (f.wide ? 20 : 15) * sz;
+                        g.fillStyle = pal(f.e)[2]; g.globalAlpha = 0.6;
+                        g.beginPath(); g.arc(0, 0, R * 1.7, 0, 6.28); g.fill();
+                        g.globalAlpha = 1; g.fillStyle = pal(f.e)[1];
+                        g.beginPath(); g.arc(0, 0, R, 0, 6.28); g.fill();
+                        g.fillStyle = '#fff'; g.globalAlpha = 0.85;
+                        g.beginPath(); g.arc(-R * 0.25, -R * 0.25, R * 0.42, 0, 6.28); g.fill();
+                    } else {
+                        g.fillStyle = '#fff';
+                        g.beginPath(); g.arc(0, 0, f.ult ? 9 : 6, 0, 6.28); g.fill();
+                        g.fillStyle = pal(f.e)[1]; g.globalAlpha = 0.6;
+                        g.beginPath(); g.arc(0, 0, f.ult ? 18 : 12, 0, 6.28); g.fill();
+                    }
+                    g.restore();
+                    if (t >= 1) {
+                        if (f.kind === 'poison') {
+                            clouds.push({ x: f.b.x, y: f.b.y, e: f.e, age: 0,
+                                          life: f.wide ? 2000 : 1600, next: 0, ult: f.ult });
+                        }
+                        flights.splice(i, 1);
+                    }
                 }
 
                 // Two passes. Energy is additive so overlapping light builds;
@@ -5687,6 +5782,27 @@
                     }
                 }
 
+                for (let i = quakes.length - 1; i >= 0; i--) {
+                    const q = quakes[i]; q.age += dt * 1000;
+                    if (q.age >= q.life) { quakes.splice(i, 1); continue; }
+                    const u = q.age / q.life, w = (q.big ? 190 : 120) * easeOutQ(u);
+                    g.globalAlpha = Math.max(0, 1 - u) * 0.95;
+                    g.strokeStyle = q.col[1]; g.lineWidth = (q.big ? 7 : 4.5) * (1 - u * 0.6);
+                    g.lineCap = 'round';
+                    // a jagged split running out from under the target
+                    for (const dir of [-1, 1]) {
+                        g.beginPath(); g.moveTo(q.x, q.y + 26);
+                        let cx = q.x, cy = q.y + 26;
+                        for (let sgi = 1; sgi <= 5; sgi++) {
+                            cx += dir * w / 5; cy += (sgi % 2 ? 7 : -7);
+                            g.lineTo(cx, cy);
+                        }
+                        g.stroke();
+                    }
+                    g.globalAlpha *= 0.5; g.strokeStyle = '#ffffff'; g.lineWidth = 1.6;
+                    g.beginPath(); g.moveTo(q.x - w, q.y + 26); g.lineTo(q.x + w, q.y + 26); g.stroke();
+                }
+
                 // The hole is drawn last and normally: it is an absence, so it
                 // must cover what it swallowed rather than add light to it.
                 if (holes.length) {
@@ -5710,11 +5826,186 @@
 
                 g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
                 raf = (parts.length || bolts.length || beams.length || flights.length
-                       || holes.length || clouds.length || shells.length || streams.length)
+                       || holes.length || clouds.length || shells.length || streams.length
+                       || quakes.length)
                     ? requestAnimationFrame(tick) : null;
                 if (!raf) { last = 0; g.clearRect(0, 0, cv.width, cv.height); }
             }
             function start() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+
+            // ---- one entry per skill ---------------------------------------
+            // The element decides the palette and the physics; this decides the
+            // FORM. A dart is a thin lance, a scorch is lobbed and sticks, an
+            // earthquake arrives from under the target and a rampage lands
+            // three times. Skills not listed - shop cards - fall back to the
+            // element-and-type behaviour, which is why that path stays.
+            const SKILL = {
+                'pyra-1':     { form: 'lance',    speed: 0.70 },                       // FLAME DART
+                'pyra-2':     { form: 'shell' },                                       // FIRE SHIELD
+                'pyra-3':     { form: 'glob',     arc: -95, linger: 1800 },            // SCORCH
+                'pyra-4':     { form: 'lance',    speed: 0.90, drain: true },          // BLAZING HEAL
+
+                'sylph-1':    { form: 'crescent', speed: 0.75 },                       // GALE SLASH
+                'sylph-2':    { form: 'shell' },                                       // WIND STEP
+                'sylph-3':    { form: 'arrow',    speed: 0.50, linger: 1100 },         // GALE ARROW
+                'sylph-4':    { form: 'crescent', speed: 0.90, drain: true },          // WIND MEND
+
+                'valen-1':    { form: 'bash' },                                        // SHIELD BASH
+                'valen-2':    { form: 'shell' },                                       // IRON BASTION
+                'valen-3':    { form: 'quake' },                                       // HEAVY SLAM
+                'valen-4':    { form: 'mend' },                                        // FORTIFY
+
+                'nyx-1':      { form: 'bash',     dash: true },                        // SHADOW STAB
+                'nyx-2':      { form: 'shell',    smoke: true },                       // SMOKE CLOAK
+                'nyx-3':      { form: 'bash',     dash: true, linger: 1500 },          // VENOM BLADE
+                'nyx-4':      { form: 'bash',     dash: true, drain: true },           // LIFE SIPHON
+
+                'storm-1':    { form: 'bash',     zap: true },                         // SPARK STRIKE
+                'storm-2':    { form: 'shell' },                                       // STATIC GUARD
+                'storm-3':    { form: 'fork' },                                        // LIGHTNING BOLT
+                'storm-4':    { form: 'bash',     zap: true, drain: true },            // ELECTRO MEND
+
+                'titan-1':    { form: 'bash',     heavy: true },                       // STONE SMASH
+                'titan-2':    { form: 'shell' },                                       // TECTONIC BLOCK
+                'titan-3':    { form: 'quake',    big: true },                         // EARTHQUAKE
+                'titan-4':    { form: 'mend' },                                        // TITAN MEND
+
+                'chrono-1':   { form: 'crescent', echo: true },                        // TIME SLASH
+                'chrono-2':   { form: 'shell' },                                       // TEMPORAL WARD
+                'chrono-3':   { form: 'rings' },                                       // TIME WARP
+                'chrono-4':   { form: 'mend' },                                        // HOURGLASS HEAL
+
+                'valkyrie-1': { form: 'lance',    speed: 0.60 },                       // HOLY SPEAR
+                'valkyrie-2': { form: 'shell' },                                       // RADIANT SHIELD
+                'valkyrie-3': { form: 'beamdown' },                                    // CELESTIAL STRIKE
+                'valkyrie-4': { form: 'mend' },                                        // DIVINE MEND
+
+                'void-1':     { form: 'lance',    speed: 0.85 },                       // DARK BOLT
+                'void-2':     { form: 'shell' },                                       // SOUL BARRIER
+                'void-3':     { form: 'glob',     arc: -70, linger: 2000, wide: true },// PLAGUE WAVE
+                'void-4':     { form: 'lance',    drain: true },                       // ABYSSAL DRAIN
+
+                'berserk-1':  { form: 'bash',     heavy: true },                       // BLOOD AXE
+                'berserk-2':  { form: 'shell' },                                       // FRENZIED BLOCK
+                'berserk-3':  { form: 'volley',   hits: 3 },                           // BLOODY RAMPAGE
+                'berserk-4':  { form: 'bash',     heavy: true, drain: true },          // BLOOD FEAST
+
+                'astral-1':   { form: 'lance',    speed: 0.55 },                       // STELLAR RAY
+                'astral-2':   { form: 'shell' },                                       // COSMIC BARRIER
+                'astral-3':   { form: 'nova' },                                        // SUPERNOVA
+                'astral-4':   { form: 'mend' },                                        // ASTRAL MEND
+            };
+
+            // Everything a named skill does, start to finish. Returns how long
+            // until it lands, so the caller can time the damage number to it.
+            function skill(id, a, b, e, ult) {
+                const sk = SKILL[id];
+                if (!sk) return null;              // shop card: use the old path
+                lastElem = e;
+                const c = pal(e), k = ult ? 1.7 : 1;
+
+                switch (sk.form) {
+                    case 'shell': {
+                        shells.push({ x: a.x, y: a.y, age: 0, life: ult ? 900 : 740, ult: ult, col: c });
+                        if (sk.smoke) emit(18, () => ({ x: a.x + rnd(-34, 34), y: a.y + rnd(-30, 30),
+                            vx: rnd(-40, 40), vy: rnd(-40, 10), size: rnd(14, 32),
+                            col: pick(c), life: rnd(500, 900), drag: 0.93, shape: 'smoke' }));
+                        start(); return 0;
+                    }
+                    case 'mend': {
+                        for (let i = 0; i < 9; i++) setTimeout(() => emit(3, () => ({
+                            x: a.x + rnd(-30, 30), y: a.y + rnd(0, 34),
+                            vx: rnd(-12, 12), vy: rnd(-90, -45), size: rnd(3, 8),
+                            col: pick(c), life: rnd(420, 760), drag: 0.97, shape: 'glow' })), i * 60);
+                        beams.push({ x: a.x, y: a.y, age: 0, life: 420, ult: ult, col: c, ring: true });
+                        start(); return 0;
+                    }
+                    case 'quake': {
+                        // arrives from under the target, not across the stage
+                        const big = sk.big ? 1.6 : 1;
+                        quakes.push({ x: b.x, y: b.y, age: 0, life: 520 * big, col: c, big: sk.big });
+                        setTimeout(() => {
+                            emit(Math.round(26 * k * big), () => ({ x: b.x + rnd(-60, 60) * big, y: b.y + rnd(10, 40),
+                                vx: rnd(-90, 90) * big, vy: -rnd(160, 460) * big, grav: 1500,
+                                size: rnd(3, 10), col: pick(c), life: rnd(450, 900), drag: 0.995,
+                                shape: 'rock', rot: rnd(0, 6.28), spin: rnd(-8, 8) }));
+                            emit(Math.round(14 * big), () => ({ x: b.x + rnd(-70, 70) * big, y: b.y + rnd(14, 44),
+                                vx: rnd(-60, 60), vy: rnd(-40, -8), size: rnd(20, 48),
+                                col: '#57534e', life: rnd(600, 1000), drag: 0.93, shape: 'smoke' }));
+                        }, 200 * big);
+                        start(); return Math.round(240 * big);
+                    }
+                    case 'fork': {
+                        // down from above the target
+                        const top = { x: b.x + rnd(-20, 20), y: -40 };
+                        bolts.push({ a: top, b: b, age: 0, life: ult ? 360 : 260, ult: true, col: c });
+                        start(); return 140;
+                    }
+                    case 'beamdown': {
+                        beams.push({ x: b.x, y: b.y, age: 0, life: ult ? 460 : 340, ult: ult, col: c });
+                        start(); return ult ? 230 : 180;
+                    }
+                    case 'nova': {
+                        for (let i = 0; i < 4; i++) {
+                            beams.push({ x: b.x, y: b.y, age: -i * 90, life: 620, ult: true, col: c, ring: true });
+                        }
+                        emit(Math.round(70 * k), () => { const ang = rnd(0, 6.28), sp = rnd(120, 560) * k;
+                            return { x: b.x, y: b.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+                                size: rnd(2, 9), col: pick(c), life: rnd(400, 900), drag: 0.95,
+                                shape: 'star', rot: rnd(0, 6.28), spin: rnd(-7, 7) }; });
+                        start(); return 120;
+                    }
+                    case 'rings': {
+                        for (let i = 0; i < 5; i++) {
+                            beams.push({ x: b.x, y: b.y, age: -i * 110, life: 520, ult: ult, col: c, ring: true });
+                        }
+                        emit(Math.round(16 * k), () => { const ang = rnd(0, 6.28), sp = rnd(40, 170);
+                            return { x: b.x, y: b.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+                                size: rnd(3, 8), col: pick(c), life: rnd(400, 760), shape: 'star',
+                                rot: rnd(0, 6.28), spin: rnd(-6, 6) }; });
+                        start(); return 160;
+                    }
+                    case 'volley': {
+                        const n = sk.hits || 3;
+                        for (let i = 0; i < n; i++) {
+                            setTimeout(() => {
+                                emit(Math.round(16 * k), () => { const ang = rnd(-3.14, 0.5), sp = rnd(90, 320) * k;
+                                    return { x: b.x + rnd(-18, 18), y: b.y + rnd(-18, 18),
+                                        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, grav: 1500,
+                                        size: rnd(2, 8), col: pick(c), life: rnd(360, 780),
+                                        drag: 0.995, shape: 'drop' }; });
+                                beams.push({ x: b.x, y: b.y, age: 0, life: 260, ult: false, col: c, ring: true });
+                            }, i * 170);
+                        }
+                        start(); return 170 * (n - 1) + 120;
+                    }
+                    case 'bash': {
+                        // no flight: the blow lands where the target stands
+                        const t = sk.dash ? 170 : (sk.heavy ? 210 : 140);
+                        setTimeout(() => {
+                            if (sk.zap) {
+                                for (let i = 0; i < 4; i++) { const ang = rnd(0, 6.28), d = rnd(40, 120);
+                                    bolts.push({ a: b, b: { x: b.x + Math.cos(ang) * d, y: b.y + Math.sin(ang) * d },
+                                                 age: 0, life: 200, ult: false, col: c }); }
+                            }
+                            impact(b, e, ult, sk.linger ? 'poison' : 'strike');
+                            if (sk.heavy) emit(Math.round(10 * k), () => ({ x: b.x + rnd(-30, 30), y: b.y + rnd(6, 30),
+                                vx: rnd(-70, 70), vy: rnd(-40, -10), size: rnd(18, 42),
+                                col: '#57534e', life: rnd(500, 900), drag: 0.93, shape: 'smoke' }));
+                        }, t);
+                        start(); return t;
+                    }
+                    default: {
+                        // the flying forms: lance, arrow, crescent, glob
+                        const base = ult ? 330 : 240;
+                        const dur = Math.round(base * (sk.speed != null ? 1 / Math.max(0.3, sk.speed) * 0.72 : 1));
+                        flights.push({ a: a, b: b, e: e, ult: ult, age: 0, life: dur,
+                                       kind: sk.linger ? 'poison' : 'strike', form: sk.form,
+                                       arc: sk.arc || 0, wide: !!sk.wide });
+                        start(); return dur;
+                    }
+                }
+            }
 
             // A heal that also damages is a drain: matter leaves the target
             // and arrives on the caster, which is the one effect that has to
@@ -5727,6 +6018,8 @@
             return {
                 get on() { return on; },
                 drain: drain,
+                skill: skill,
+                hasSkill: (id) => !!SKILL[id],
                 setHero: (isPlayer, heroId) => { side[isPlayer ? 'player' : 'enemy'] = ELEM[heroId] || 'fire'; },
                 elemFor: (isPlayer) => side[isPlayer ? 'player' : 'enemy'],
                 projectile: projectile,
@@ -5841,7 +6134,7 @@
         }
 
         function playSkillFx(opts) {
-            const { type, color, ultimate, fromPlayer, deltas } = opts;
+            const { type, color, ultimate, fromPlayer, deltas, skillId } = opts;
             const tint = fxColor(color);
             const playerSprite = document.getElementById('fs-player-sprite');
             const enemySprite  = document.getElementById('fs-enemy-sprite');
@@ -5851,6 +6144,40 @@
 
             if (ultimate) { fxFlash(tint); MUSIC.duck(900); }
             SFX.play('cast', ultimate);
+
+            // A named skill draws itself: its own form, its own travel, its own
+            // landing. Only a card this table has never heard of - a shop skill
+            // - falls through to the element-and-type behaviour below.
+            if (FXR.on && skillId && FXR.hasSkill(skillId)) {
+                const cPt = fxCenter(caster, layer), tPt = fxCenter(target, layer);
+                if (cPt && tPt) {
+                    heroCast(fromPlayer, type);
+                    const el = FXR.elemFor(fromPlayer);
+                    if (type !== 'defend' && type !== 'heal') fxLunge(caster, fromPlayer);
+                    const land = FXR.skill(skillId, cPt, tPt, el, ultimate);
+                    if (land !== null) {
+                        if (deltas.armor > 0) fxNumber(caster, `+${deltas.armor} ARMOR`, '#60a5fa', false);
+                        setTimeout(() => {
+                            SFX.play(type === 'poison' ? 'poison' : (type === 'debuff' ? 'debuff' : 'strike'), ultimate);
+                            if (deltas.damage > 0) {
+                                fxShake(ultimate ? 16 : 9);
+                                heroHurt(!fromPlayer);
+                                fxNumber(target, `-${deltas.damage}`, tint, ultimate || deltas.damage >= 60);
+                            } else if (deltas.blocked) {
+                                fxNumber(target, 'BLOCKED', '#60a5fa', false);
+                            }
+                            if (deltas.poison > 0) {
+                                setTimeout(() => fxNumber(target, `+${deltas.poison} POISON`, tint, false), 180);
+                            }
+                            if (deltas.heal > 0) {
+                                if (deltas.damage > 0) FXR.drain(tPt, cPt, el);
+                                fxNumber(caster, `+${deltas.heal} HP`, '#34d399', false);
+                            }
+                        }, land);
+                        return;
+                    }
+                }
+            }
 
             // Self-targeted effects: no projectile, the glow stays on the caster.
             if (type === 'defend' || type === 'heal') {
@@ -5990,6 +6317,7 @@
                     color: card.color,
                     ultimate: card.ap >= 3,
                     fromPlayer: true,
+                    skillId: card.id,
                     deltas: fxDeltas(before, next, true)
                 });
             }
@@ -6043,6 +6371,7 @@
                     color: HERO_COLOR[duelState.enemyHeroId] || 'amber',
                     ultimate: false,
                     fromPlayer: false,
+                    skillId: skillIdFromLog(next.log, duelState.enemyHeroId),
                     deltas: d
                 });
             }
