@@ -2727,6 +2727,15 @@
                 strike:  { torso:-68, head:-78, sA:-8,  eA:14,  sB:-146,eB:-118,hA:52, kA:76, hB:128,kB:104, wpn:30   },
                 guard:   { torso:-96, head:-100,sA:-100,eA:-140,sB:-96, eB:-136,hA:72, kA:88, hB:112,kB:96,  wpn:-70  },
                 channel: { torso:-92, head:-72, sA:-128,eA:-160,sB:-56, eB:-24, hA:68, kA:84, hB:114,kB:98,  wpn:-150 },
+                // a caster lifts the staff and pushes it forward; a blade is
+                // raised and brought down; a rogue coils before a stab. Same
+                // joints, different intent.
+                raise:   { torso:-98, head:-78, sA:-142,eA:-172,sB:-118,eB:-148,hA:68, kA:84, hB:114,kB:98,  wpn:-168 },
+                release: { torso:-76, head:-84, sA:-26, eA:-4,  sB:-152,eB:-124,hA:56, kA:78, hB:126,kB:102, wpn:-2   },
+                chop:    { torso:-60, head:-70, sA:16,  eA:38,  sB:-152,eB:-122,hA:46, kA:72, hB:134,kB:108, wpn:58   },
+                thrust:  { torso:-82, head:-86, sA:-12, eA:-4,  sB:-152,eB:-172,hA:48, kA:72, hB:132,kB:106, wpn:-2   },
+                crouch:  { torso:-104,head:-112,sA:-88, eA:-122,sB:-112,eB:-142,hA:82, kA:100,hB:104,kB:86,  wpn:-104 },
+                curse:   { torso:-86, head:-82, sA:-34, eA:-12, sB:-108,eB:-66, hA:70, kA:86, hB:112,kB:96,  wpn:-16  },
                 hit:     { torso:-108,head:-116,sA:-104,eA:-146,sB:-134,eB:-158,hA:84, kA:94, hB:98, kB:78,  wpn:-120 },
                 dead:    { torso:-16, head:-6,  sA:30,  eA:58,  sB:150, eB:168, hA:14, kA:28, hB:4,  kB:-16, wpn:60   },
             };
@@ -2918,10 +2927,34 @@
             return {
                 get on() { return on; },
                 mount: mount,
-                cast:  (isPlayer, type) => {
-                    if (type === 'defend') return play(isPlayer, [['guard', 180], ['guard', 420], ['idle', 220]]);
-                    if (type === 'heal')   return play(isPlayer, [['channel', 220], ['channel', 420], ['idle', 240]]);
-                    play(isPlayer, [['wind', 190], ['strike', 130], ['ready', 150], ['idle', 200]]);
+                // How a skill is thrown depends on what is being held and what
+                // kind of skill it is: a staff is raised and pushed, a blade is
+                // wound up and swung, a rogue coils low before a stab. A curse
+                // is held out rather than thrown.
+                cast: (isPlayer, type) => {
+                    const f = figures[isPlayer ? 'player' : 'enemy'];
+                    const w = (f && f.look && f.look.weapon) || 'sword';
+                    const heavy = !!(f && f.look && f.look.build >= 1.08);
+
+                    if (type === 'defend') return play(isPlayer, [['guard', 170], ['guard', 420], ['idle', 220]]);
+                    if (type === 'heal')   return play(isPlayer, [['channel', 210], ['channel', 430], ['idle', 240]]);
+                    if (type === 'debuff') return play(isPlayer, [['crouch', 160], ['curse', 170], ['curse', 280], ['idle', 220]]);
+
+                    if (w === 'staff') {
+                        return type === 'poison'
+                            ? play(isPlayer, [['raise', 240], ['curse', 190], ['curse', 250], ['idle', 240]])
+                            : play(isPlayer, [['raise', 215], ['release', 125], ['ready', 160], ['idle', 200]]);
+                    }
+                    if (w === 'dagger') {
+                        return type === 'poison'
+                            ? play(isPlayer, [['crouch', 175], ['thrust', 110], ['ready', 190], ['idle', 200]])
+                            : play(isPlayer, [['wind', 160], ['strike', 100], ['ready', 140], ['idle', 190]]);
+                    }
+                    // a blade: heavier builds follow all the way through
+                    if (type === 'poison') return play(isPlayer, [['wind', 190], ['thrust', 120], ['ready', 180], ['idle', 200]]);
+                    return heavy
+                        ? play(isPlayer, [['raise', 230], ['chop', 130], ['ready', 190], ['idle', 210]])
+                        : play(isPlayer, [['wind', 185], ['strike', 120], ['ready', 150], ['idle', 200]]);
                 },
                 hurt:  (isPlayer) => play(isPlayer, [['hit', 110], ['hit', 120], ['idle', 260]]),
                 die:   (isPlayer) => {
@@ -5157,13 +5190,13 @@
             }
         }
 
-        function fxImpact(targetEl, color, ultimate) {
+        function fxImpact(targetEl, color, ultimate, kind) {
             const layer = document.getElementById('fx-layer');
             const p = fxCenter(targetEl, layer);
             if (!p) return;
             if (FXR.on) {
                 // the element that landed is the caster's, not the target's
-                FXR.impact(p, FXR.elemFor(!(targetEl && targetEl.id === 'fs-player-sprite')), ultimate);
+                FXR.impact(p, FXR.elemFor(!(targetEl && targetEl.id === 'fs-player-sprite')), ultimate, kind);
                 if (targetEl) {
                     targetEl.classList.remove('fx-hurt');
                     void targetEl.offsetWidth;
@@ -5221,6 +5254,7 @@
             // caster element per side, recorded when the figure is set up
             const side = { player: 'fire', enemy: 'shadow' };
             let lastElem = 'fire';
+            let lastKind = 'strike';
 
             // --- the canvas ------------------------------------------------
             let cv = null, ctx = null, raf = null;
@@ -5228,6 +5262,9 @@
             const bolts = [];      // lightning paths, not particles
             const beams = [];      // columns of light
             const holes = [];      // void singularities, drawn as absence
+            const clouds = [];     // lingering emitters: a burn that keeps burning
+            const shells = [];     // a guard held around the caster
+            const streams = [];    // drain: matter pulled from target back to caster
 
             function canvas() {
                 const layer = document.getElementById('fx-layer');
@@ -5324,9 +5361,17 @@
             // --- projectiles ------------------------------------------------
             const flights = [];
 
-            function projectile(a, b, e, ult) {
+            function projectile(a, b, e, ult, kind) {
                 lastElem = e;
+                lastKind = kind || 'strike';
                 const c = pal(e);
+
+                // A guard is not thrown at anyone: it closes around the caster.
+                if (kind === 'defend') {
+                    shells.push({ x: a.x, y: a.y, age: 0, life: ult ? 900 : 720, ult: ult, col: c });
+                    start();
+                    return 0;
+                }
 
                 // Lightning does not fly. It is drawn between the two points,
                 // re-forked each frame, and gone - which is what a bolt does.
@@ -5342,17 +5387,38 @@
                     return ult ? 240 : 180;
                 }
 
-                const dur = e === 'earth' ? (ult ? 520 : 420) : (ult ? 340 : 240);
-                flights.push({ a: a, b: b, e: e, ult: ult, age: 0, life: dur,
-                               arc: e === 'earth' ? rnd(-120, -70) : (e === 'wind' ? rnd(-40, 40) : 0) });
+                // Poison is lobbed, not fired: it travels slower and arcs, so
+                // the lingering cloud it leaves reads as something that settled
+                // rather than something that struck.
+                let dur = e === 'earth' ? (ult ? 520 : 420) : (ult ? 340 : 240);
+                if (kind === 'poison') dur = Math.round(dur * 1.5);
+                if (kind === 'debuff') dur = Math.round(dur * 1.25);
+                const arc = e === 'earth' ? rnd(-120, -70)
+                          : kind === 'poison' ? rnd(-90, -55)
+                          : (e === 'wind' ? rnd(-40, 40) : 0);
+                flights.push({ a: a, b: b, e: e, ult: ult, age: 0, life: dur, kind: kind, arc: arc });
                 start();
                 return dur;
             }
 
             // --- impacts -----------------------------------------------------
-            function impact(p, e, ult) {
+            function impact(p, e, ult, kind) {
                 e = e || lastElem;
+                kind = kind || lastKind || 'strike';
                 const c = pal(e), k = ult ? 2.2 : 1;
+
+                // What is left behind is the skill's business, not the element's.
+                if (kind === 'poison') {
+                    clouds.push({ x: p.x, y: p.y, e: e, age: 0, life: ult ? 2000 : 1500,
+                                  next: 0, ult: ult });
+                }
+                if (kind === 'debuff') {
+                    // marks that sink onto the target rather than fly off it
+                    emit(Math.round(14 * k), () => ({ x: p.x + rnd(-34, 34), y: p.y - rnd(30, 80),
+                        vx: rnd(-10, 10), vy: rnd(40, 110), size: rnd(3, 8), col: pick(c),
+                        life: rnd(420, 760), drag: 1, shape: 'star', rot: rnd(0, 6.28), spin: rnd(-3, 3) }));
+                    beams.push({ x: p.x, y: p.y, age: 0, life: 460, ult: ult, col: c, ring: true });
+                }
 
                 if (e === 'fire') {
                     emit(Math.round(34 * k), () => { const a = rnd(0, 6.28), s = rnd(60, 260) * k;
@@ -5574,6 +5640,53 @@
                     if (b.age >= b.life) { beams.splice(i, 1); continue; }
                     drawBeam(g, b);
                 }
+                // A burn keeps burning after the hit, shedding its element
+                // slowly instead of all at once.
+                for (let i = clouds.length - 1; i >= 0; i--) {
+                    const cl = clouds[i]; cl.age += dt * 1000;
+                    if (cl.age >= cl.life) { clouds.splice(i, 1); continue; }
+                    cl.next -= dt * 1000;
+                    if (cl.next <= 0) {
+                        cl.next = 55;
+                        const fade = 1 - cl.age / cl.life;
+                        const cc = pal(cl.e);
+                        emit(cl.ult ? 3 : 2, () => ({
+                            x: cl.x + rnd(-30, 30), y: cl.y + rnd(-26, 26),
+                            vx: rnd(-16, 16), vy: rnd(-46, -14),
+                            size: rnd(3, 8) * (0.5 + fade), col: pick(cc),
+                            life: rnd(380, 680), drag: 0.95, shape: 'glow' }));
+                    }
+                }
+                // A guard sits on the caster for as long as it holds.
+                for (let i = shells.length - 1; i >= 0; i--) {
+                    const sh = shells[i]; sh.age += dt * 1000;
+                    if (sh.age >= sh.life) { shells.splice(i, 1); continue; }
+                    const u = sh.age / sh.life;
+                    const r = (sh.ult ? 74 : 58) * (u < 0.18 ? u / 0.18 : 1);
+                    g.globalAlpha = (u < 0.18 ? u / 0.18 : 1 - (u - 0.18) / 0.82) * 0.9;
+                    g.lineWidth = sh.ult ? 4 : 2.6; g.strokeStyle = sh.col[1];
+                    g.beginPath(); g.arc(sh.x, sh.y, r, 0, 6.28); g.stroke();
+                    g.globalAlpha *= 0.4; g.lineWidth = 1.4; g.strokeStyle = '#ffffff';
+                    g.beginPath(); g.arc(sh.x, sh.y, r * 0.86, u * 6, u * 6 + 2.2); g.stroke();
+                }
+                // A drain runs the other way: from the target to the caster.
+                for (let i = streams.length - 1; i >= 0; i--) {
+                    const st = streams[i]; st.age += dt * 1000;
+                    if (st.age >= st.life) { streams.splice(i, 1); continue; }
+                    st.next -= dt * 1000;
+                    if (st.next <= 0) {
+                        st.next = 36;
+                        const cc = pal(st.e);
+                        emit(2, () => {
+                            const dx = st.b.x - st.a.x, dy = st.b.y - st.a.y;
+                            const sp = rnd(1.4, 2.4);
+                            return { x: st.a.x + rnd(-22, 22), y: st.a.y + rnd(-22, 22),
+                                     vx: dx * sp * 0.5, vy: dy * sp * 0.5,
+                                     size: rnd(3, 7), col: pick(cc), life: 420, drag: 0.995, shape: 'glow' };
+                        });
+                    }
+                }
+
                 // The hole is drawn last and normally: it is an absence, so it
                 // must cover what it swallowed rather than add light to it.
                 if (holes.length) {
@@ -5596,14 +5709,24 @@
                 }
 
                 g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-                raf = (parts.length || bolts.length || beams.length || flights.length || holes.length)
+                raf = (parts.length || bolts.length || beams.length || flights.length
+                       || holes.length || clouds.length || shells.length || streams.length)
                     ? requestAnimationFrame(tick) : null;
                 if (!raf) { last = 0; g.clearRect(0, 0, cv.width, cv.height); }
             }
             function start() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
 
+            // A heal that also damages is a drain: matter leaves the target
+            // and arrives on the caster, which is the one effect that has to
+            // travel backwards.
+            function drain(from, to, e) {
+                streams.push({ a: from, b: to, e: e || lastElem, age: 0, life: 620, next: 0 });
+                start();
+            }
+
             return {
                 get on() { return on; },
+                drain: drain,
                 setHero: (isPlayer, heroId) => { side[isPlayer ? 'player' : 'enemy'] = ELEM[heroId] || 'fire'; },
                 elemFor: (isPlayer) => side[isPlayer ? 'player' : 'enemy'],
                 projectile: projectile,
@@ -5612,7 +5735,7 @@
         })();
         window.FXR = FXR;
 
-        function fxProjectile(fromEl, toEl, color, ultimate) {
+        function fxProjectile(fromEl, toEl, color, ultimate, kind) {
             if (fxReduced()) return 0;
             const layer = document.getElementById('fx-layer');
             const a = fxCenter(fromEl, layer), b = fxCenter(toEl, layer);
@@ -5621,7 +5744,7 @@
             // not cross the stage at all, and a thrown rock takes longer than
             // a dart, so the caller's timing comes back from it.
             if (FXR.on) {
-                return FXR.projectile(a, b, FXR.elemFor(fromEl && fromEl.id === 'fs-player-sprite'), ultimate);
+                return FXR.projectile(a, b, FXR.elemFor(fromEl && fromEl.id === 'fs-player-sprite'), ultimate, kind);
             }
             const dur = ultimate ? 340 : 230;
             fxSpawn('fx-bolt' + (ultimate ? ' is-ult' : ''), {
@@ -5733,6 +5856,9 @@
             if (type === 'defend' || type === 'heal') {
                 heroCast(fromPlayer, type);
                 const c = fxCenter(caster, layer);
+                if (FXR.on && c && type === 'defend') {
+                    FXR.projectile(c, c, FXR.elemFor(fromPlayer), ultimate, 'defend');
+                }
                 if (c) {
                     if (type === 'defend') {
                         fxSpawn('fx-shield', { left: c.x + 'px', top: c.y + 'px', '--fx-color': tint }, 740);
@@ -5755,11 +5881,16 @@
                     fxLunge(caster, fromPlayer);
                     setTimeout(() => {
                         SFX.play('strike', ultimate);
-                        fxImpact(target, tint, ultimate);
+                        fxImpact(target, tint, ultimate, type);
                         fxNumber(target, `-${deltas.damage}`, tint, ultimate);
                         fxShake(ultimate ? 14 : 8);
                         heroHurt(!fromPlayer);
-                    }, fxProjectile(caster, target, tint, ultimate));
+                        // a skill that heals by hurting pulls the life back
+                        if (FXR.on && deltas.heal > 0) {
+                            const t = fxCenter(target, layer), q = fxCenter(caster, layer);
+                            if (t && q) FXR.drain(t, q, FXR.elemFor(fromPlayer));
+                        }
+                    }, fxProjectile(caster, target, tint, ultimate, type));
                 }
                 return;
             }
@@ -5767,11 +5898,11 @@
             // Offensive effects travel to the target and land.
             heroCast(fromPlayer, type);
             fxLunge(caster, fromPlayer);
-            const travel = fxProjectile(caster, target, tint, ultimate);
+            const travel = fxProjectile(caster, target, tint, ultimate, type);
 
             setTimeout(() => {
                 SFX.play(type === 'poison' ? 'poison' : (type === 'debuff' ? 'debuff' : 'strike'), ultimate);
-                fxImpact(target, tint, ultimate);
+                fxImpact(target, tint, ultimate, type);
                 fxShake(ultimate ? 18 : (type === 'debuff' ? 13 : 9));
                 heroHurt(!fromPlayer);
 
