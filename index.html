@@ -148,6 +148,9 @@
            Every pose pivots about the feet, which is what makes a lunge read as
            a step rather than a slide. */
         .hero-figure { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+        /* Stick figures are drawn to the edge of their box, where the PNG art
+           carried its own padding, so they get a slightly taller slot. */
+        svg.hero-body { height:clamp(128px, 30vh, 272px); }
         .hero-body {
             height:clamp(96px, 23vh, 210px); width:auto; max-width:46vw;
             object-fit:contain; object-position:bottom center;
@@ -2744,8 +2747,255 @@
         // a missing icon cannot loop.
         function heroBodySrc(hero) { return 'body-' + hero.id + '.png'; }
 
+
+        /* ===== STICK FIGURES (prototype, off unless switched on) ==========
+           Articulated figures drawn entirely in code: each limb is a segment
+           with its own world angle, and a pose is just a set of those angles,
+           blended over a move. Ported from the promo renderer, which drew a
+           full 150 HP duel this way - so a swing is a swing, rather than a
+           picture being slid about.
+
+           It replaces the <img> body art and nothing else. The FX layer
+           animates the sprite CONTAINER (lunge, shake, flash) and keeps
+           working untouched; only the per-figure CSS poses are taken over,
+           because an articulated figure poses itself.
+
+           OFF by default. ?stick=1 turns it on for that browser, ?stick=0
+           turns it off again. Players see no change until it is enabled. */
+        const STICK = (function () {
+            let on = false;
+            try {
+                const q = new URLSearchParams(location.search).get('stick');
+                if (q === '1') localStorage.setItem('aetheris_stick', '1');
+                if (q === '0') localStorage.removeItem('aetheris_stick');
+                on = localStorage.getItem('aetheris_stick') === '1';
+            } catch (e) { on = false; }
+
+            // absolute world angles in degrees, 0 = +X, 90 = down.
+            // Written facing RIGHT; a left-facing figure is mirrored at draw.
+            const POSE = {
+                idle:    { torso:-86, head:-90, sA:-58, eA:-18, sB:-112,eB:-78, hA:66, kA:82, hB:116,kB:98,  wpn:18   },
+                ready:   { torso:-92, head:-94, sA:-72, eA:-34, sB:-120,eB:-96, hA:62, kA:79, hB:121,kB:101, wpn:-6   },
+                wind:    { torso:-104,head:-98, sA:-156,eA:-178,sB:-54, eB:-24, hA:66, kA:80, hB:118,kB:100, wpn:-150 },
+                strike:  { torso:-68, head:-78, sA:-8,  eA:14,  sB:-146,eB:-118,hA:52, kA:76, hB:128,kB:104, wpn:30   },
+                guard:   { torso:-96, head:-100,sA:-100,eA:-140,sB:-96, eB:-136,hA:72, kA:88, hB:112,kB:96,  wpn:-70  },
+                channel: { torso:-92, head:-72, sA:-128,eA:-160,sB:-56, eB:-24, hA:68, kA:84, hB:114,kB:98,  wpn:-150 },
+                hit:     { torso:-108,head:-116,sA:-104,eA:-146,sB:-134,eB:-158,hA:84, kA:94, hB:98, kB:78,  wpn:-120 },
+                dead:    { torso:-16, head:-6,  sA:30,  eA:58,  sB:150, eB:168, hA:14, kA:28, hB:4,  kB:-16, wpn:60   },
+            };
+            const PK = Object.keys(POSE.idle);
+            const lerp = (a, b, t) => a + (b - a) * (t < 0 ? 0 : t > 1 ? 1 : t);
+            const easeOut = t => 1 - Math.pow(1 - (t < 0 ? 0 : t > 1 ? 1 : t), 3);
+            const blend = (a, b, k) => { const o = {}; for (const key of PK) o[key] = lerp(a[key], b[key], k); return o; };
+            const seg = (x, y, ang, len) => [x + Math.cos(ang * Math.PI / 180) * len,
+                                             y + Math.sin(ang * Math.PI / 180) * len];
+
+            // Eleven heroes told apart by colour, weapon and build - no art.
+            const LOOK = {
+                'pyra':             { col:'#ff8a5c', col2:'#c2410c', weapon:'staff',  build:0.96 },
+                'sylph':            { col:'#5eead4', col2:'#0f766e', weapon:'dagger', build:0.92 },
+                'valen':            { col:'#7dd3fc', col2:'#1d4ed8', weapon:'sword',  build:1.06 },
+                'nyx':              { col:'#c07bff', col2:'#8a3bff', weapon:'dagger', build:0.95 },
+                'storm-knight':     { col:'#6fd8ff', col2:'#2b8fd8', weapon:'sword',  build:1.02 },
+                'ironclad-titan':   { col:'#d6d3d1', col2:'#57534e', weapon:'sword',  build:1.18 },
+                'chrono-warden':    { col:'#fde047', col2:'#a16207', weapon:'staff',  build:0.98 },
+                'sky-valkyrie':     { col:'#fdba74', col2:'#c2410c', weapon:'sword',  build:1.00 },
+                'void-necromancer': { col:'#a78bfa', col2:'#5b21b6', weapon:'staff',  build:1.00 },
+                'blood-berserker':  { col:'#fb7185', col2:'#9f1239', weapon:'sword',  build:1.10 },
+                'astral-archmage':  { col:'#93c5fd', col2:'#3730a3', weapon:'staff',  build:1.00 },
+            };
+            const lookFor = h => LOOK[h && h.id] || { col:'#94a3b8', col2:'#475569', weapon:'sword', build:1 };
+
+            // ---- one figure as SVG markup -------------------------------
+            function draw(look, p, ox, oy, scale, dir) {
+                const A = k => (dir === 1 ? p[k] : 180 - p[k]);
+                const S = v => v * scale * look.build;
+                const hipX = ox, hipY = oy;
+
+                const [neckX, neckY] = seg(hipX, hipY, A('torso'), S(136));
+                const [headX, headY] = seg(neckX, neckY, A('head'), S(50));
+                const shY = neckY + S(10);
+                const [elAX, elAY] = seg(neckX, shY, A('sA'), S(64));
+                const [hdAX, hdAY] = seg(elAX, elAY, A('eA'), S(62));
+                const [elBX, elBY] = seg(neckX, shY, A('sB'), S(62));
+                const [hdBX, hdBY] = seg(elBX, elBY, A('eB'), S(60));
+                const [knAX, knAY] = seg(hipX, hipY, A('hA'), S(80));
+                const [ftAX, ftAY] = seg(knAX, knAY, A('kA'), S(82));
+                const [knBX, knBY] = seg(hipX, hipY, A('hB'), S(80));
+                const [ftBX, ftBY] = seg(knBX, knBY, A('kB'), S(82));
+
+                const wLen = look.weapon === 'sword' ? S(165) : look.weapon === 'staff' ? S(190) : S(92);
+                const [wX, wY]   = seg(hdAX, hdAY, A('wpn'), wLen);
+                const [wBX, wBY] = seg(hdAX, hdAY, A('wpn') + 180, look.weapon === 'staff' ? S(60) : S(26));
+
+                const ta = A('torso') * Math.PI / 180;
+                const px = Math.cos(ta + Math.PI / 2), py = Math.sin(ta + Math.PI / 2);
+                const shW = S(54), hpW = S(34);
+                const n = v => v.toFixed(1);
+                const torso = `<polygon points="${n(neckX + px * shW)},${n(neckY + py * shW)} `
+                    + `${n(neckX - px * shW)},${n(neckY - py * shW)} `
+                    + `${n(hipX - px * hpW)},${n(hipY - py * hpW)} `
+                    + `${n(hipX + px * hpW)},${n(hipY + py * hpW)}"/>`;
+
+                const L = (x1, y1, x2, y2, w) => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/>`;
+                const back  = L(hipX,hipY,knBX,knBY,S(38)) + L(knBX,knBY,ftBX,ftBY,S(30))
+                            + L(neckX,shY,elBX,elBY,S(30)) + L(elBX,elBY,hdBX,hdBY,S(25));
+                const front = L(hipX,hipY,knAX,knAY,S(42)) + L(knAX,knAY,ftAX,ftAY,S(33))
+                            + L(neckX,shY,elAX,elAY,S(33)) + L(elAX,elAY,hdAX,hdAY,S(27));
+                const head  = `<circle cx="${n(headX)}" cy="${n(headY)}" r="${n(S(40))}"/>`;
+                const feet  = `<ellipse cx="${n(ftAX)}" cy="${n(ftAY)}" rx="${n(S(26))}" ry="${n(S(12))}"/>`
+                            + `<ellipse cx="${n(ftBX)}" cy="${n(ftBY)}" rx="${n(S(24))}" ry="${n(S(11))}"/>`;
+
+                // hood for daggers, helm for blades, none for a caster
+                const crest = look.weapon === 'dagger'
+                    ? `<path d="M ${n(headX+dir*S(34))} ${n(headY-S(16))}
+                         Q ${n(headX+dir*S(10))} ${n(headY-S(56))} ${n(headX-dir*S(34))} ${n(headY-S(40))}
+                         Q ${n(headX-dir*S(66))} ${n(headY-S(24))} ${n(headX-dir*S(54))} ${n(headY+S(26))}
+                         Q ${n(headX-dir*S(20))} ${n(headY+S(6))} ${n(headX+dir*S(34))} ${n(headY-S(16))} Z"/>`
+                    : look.weapon === 'sword'
+                    ? `<path d="M ${n(headX-dir*S(42))} ${n(headY-S(6))}
+                         Q ${n(headX-dir*S(34))} ${n(headY-S(52))} ${n(headX+dir*S(4))} ${n(headY-S(50))}
+                         Q ${n(headX+dir*S(40))} ${n(headY-S(46))} ${n(headX+dir*S(42))} ${n(headY-S(4))}
+                         L ${n(headX+dir*S(26))} ${n(headY-S(10))}
+                         Q ${n(headX)} ${n(headY-S(30))} ${n(headX-dir*S(26))} ${n(headY-S(12))} Z"/>`
+                    : '';
+
+                const cape = `<path d="M ${n(neckX)} ${n(neckY)} Q ${n(neckX-dir*S(88))} ${n(neckY+S(92))} ${n(neckX-dir*S(42))} ${n(hipY+S(50))} L ${n(neckX+dir*S(14))} ${n(hipY)} Z"/>`;
+
+                const bladeW = look.weapon === 'sword' ? S(17) : look.weapon === 'staff' ? S(10) : S(12);
+                let wpn = `<line x1="${n(wBX)}" y1="${n(wBY)}" x2="${n(wX)}" y2="${n(wY)}" stroke-width="${bladeW.toFixed(1)}" stroke-linecap="round"/>`;
+                // a caster's staff carries a bead of light at the tip
+                const orb = look.weapon === 'staff'
+                    ? `<circle cx="${n(wX)}" cy="${n(wY)}" r="${n(S(17))}"/>` : '';
+
+                const body = '#1b2338', edge = look.col, deep = look.col2;
+                return `
+      <g fill="${edge}" stroke="${edge}" opacity=".22" filter="url(#stickSoft)">${back}${torso}${front}${head}</g>
+      <g fill="${deep}" stroke="${deep}" opacity=".55">${cape}</g>
+      <g fill="${body}" stroke="${body}" stroke-linejoin="round">${back}</g>
+      <g fill="${edge}" stroke="${edge}" stroke-width="${n(S(4))}" opacity=".5" stroke-linejoin="round">${back}</g>
+      <g fill="${body}" stroke="${body}" stroke-linejoin="round">${torso}${front}${feet}${head}${crest}</g>
+      <g fill="none" stroke="${edge}" stroke-width="${n(S(5))}" stroke-linejoin="round" stroke-linecap="round" opacity=".92">${torso}${front}${head}${crest}</g>
+      <g stroke="#eaf6ff" fill="#eaf6ff">${wpn}${orb}</g>
+      <g stroke="${edge}" fill="${edge}" opacity=".6" filter="url(#stickSoft2)">${wpn}${orb}</g>`;
+            }
+
+            // ---- a live figure on the stage -----------------------------
+            // The figure spans roughly x 200..480 and y 274..662 around a hip
+            // at (340,500). A box much larger than that is wasted padding that
+            // shrinks the drawing inside a fixed CSS height, so the view is
+            // cropped close with just enough margin for a weapon at full reach.
+            const HIP_X = 340, HIP_Y = 500;
+            const VB_X = 110, VB_Y = 232, VB_W = 460, VB_H = 462;
+            const figures = {};          // 'player' | 'enemy'
+            let raf = null;
+
+            function ensureDefs(svg) {
+                return `<defs>
+                    <filter id="stickSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+                    <filter id="stickSoft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+                </defs>`;
+            }
+
+            function mount(el, hero, isPlayer) {
+                if (!el) return null;
+                const key = isPlayer ? 'player' : 'enemy';
+                let svg = el;
+                if (el.tagName.toLowerCase() !== 'svg') {
+                    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', `${VB_X} ${VB_Y} ${VB_W} ${VB_H}`);
+                    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+                    svg.id = el.id;
+                    svg.setAttribute('class', el.getAttribute('class') || 'hero-body');
+                    svg.classList.remove('hero-body-fallback');
+                    svg.style.overflow = 'visible';
+                    el.parentNode.replaceChild(svg, el);
+                }
+                const f = figures[key] || (figures[key] = {});
+                f.svg = svg;
+                f.look = lookFor(hero);
+                f.dir = isPlayer ? 1 : -1;      // they face each other
+                f.cur = Object.assign({}, POSE.idle);
+                f.timeline = null;
+                f.dead = false;
+                f.t0 = performance.now();
+                render(f, 0);
+                start();
+                return svg;
+            }
+
+            // A move is a list of [poseName, holdMs] legs, blended through.
+            function play(isPlayer, legs, opts) {
+                const f = figures[isPlayer ? 'player' : 'enemy'];
+                if (!f || (f.dead && !(opts && opts.force))) return;
+                f.timeline = { legs: legs, start: performance.now(), from: Object.assign({}, f.cur) };
+                start();
+            }
+
+            function render(f, now) {
+                if (!f.svg) return;
+                let p;
+                if (f.timeline) {
+                    const el = now - f.timeline.start;
+                    let acc = 0, done = true, from = f.timeline.from;
+                    p = null;
+                    for (const [name, ms] of f.timeline.legs) {
+                        if (el < acc + ms) {
+                            p = blend(from, POSE[name], easeOut((el - acc) / ms));
+                            done = false; break;
+                        }
+                        acc += ms; from = POSE[name];
+                    }
+                    if (done) { p = Object.assign({}, from); f.timeline = null; f.settled = true; }
+                } else {
+                    // breathing: a small, slow sway so a standing figure lives
+                    const b = Math.sin(now / 1400) * 0.5 + Math.sin(now / 900) * 0.25;
+                    p = Object.assign({}, f.dead ? POSE.dead : POSE.idle);
+                    if (!f.dead) { p.torso += b * 1.6; p.head += b * 1.2; p.sA += b * 2.2; p.sB -= b * 1.8; }
+                }
+                f.cur = p;
+                f.svg.innerHTML = ensureDefs() + draw(f.look, p, HIP_X, HIP_Y, 1, f.dir);
+            }
+
+            function tick(now) {
+                let live = false;
+                for (const k of Object.keys(figures)) {
+                    const f = figures[k];
+                    if (!f.svg || !f.svg.isConnected) continue;
+                    render(f, now); live = true;
+                }
+                raf = live ? requestAnimationFrame(tick) : null;
+            }
+            function start() { if (!raf) raf = requestAnimationFrame(tick); }
+
+            return {
+                get on() { return on; },
+                mount: mount,
+                cast:  (isPlayer, type) => {
+                    if (type === 'defend') return play(isPlayer, [['guard', 180], ['guard', 420], ['idle', 220]]);
+                    if (type === 'heal')   return play(isPlayer, [['channel', 220], ['channel', 420], ['idle', 240]]);
+                    play(isPlayer, [['wind', 190], ['strike', 130], ['ready', 150], ['idle', 200]]);
+                },
+                hurt:  (isPlayer) => play(isPlayer, [['hit', 110], ['hit', 120], ['idle', 260]]),
+                die:   (isPlayer) => {
+                    const f = figures[isPlayer ? 'player' : 'enemy'];
+                    if (!f) return;
+                    play(isPlayer, [['hit', 90], ['dead', 420]], { force: true });
+                    f.dead = true;
+                },
+                revive: (isPlayer) => {
+                    const f = figures[isPlayer ? 'player' : 'enemy'];
+                    if (!f) return;
+                    f.dead = false; f.timeline = null;
+                },
+            };
+        })();
+        window.STICK = STICK;
+
         function setHeroArt(img, hero) {
             if (!img || !hero) return;
+            // The prototype draws the figure instead of loading art for it.
+            if (STICK.on) { STICK.mount(img, hero, img.id === 'fs-player-img-el'); return; }
             img.onerror = null;
             img.classList.remove('hero-body-fallback');
             img.alt = hero.name;
@@ -5220,6 +5470,7 @@
         // Casting away from yourself: the player stands at the bottom of the
         // stage and strikes upward, the opponent mirrors it.
         function heroCast(isPlayer, type) {
+            if (STICK.on) return STICK.cast(isPlayer, type);
             if (type === 'defend')   return heroPose(isPlayer, 'hero-guard');
             if (type === 'heal')     return heroPose(isPlayer, 'hero-channel');
             heroPose(isPlayer, isPlayer ? 'hero-cast-up' : 'hero-cast-down');
@@ -5227,10 +5478,12 @@
 
         // Knocked away from whoever threw it.
         function heroHurt(isPlayer) {
+            if (STICK.on) return STICK.hurt(isPlayer);
             heroPose(isPlayer, isPlayer ? 'hero-hurt-down' : 'hero-hurt-up');
         }
 
         function heroDie(isPlayer) {
+            if (STICK.on) return STICK.die(isPlayer);
             const img = heroFigure(isPlayer);
             if (!img) return;
             HERO_POSES.forEach(c => img.classList.remove(c));
@@ -5240,6 +5493,7 @@
 
         // Both figures back on their feet for a fresh duel.
         function heroResetFigures() {
+            if (STICK.on) { STICK.revive(true); STICK.revive(false); return; }
             [true, false].forEach((isPlayer) => {
                 const img = heroFigure(isPlayer);
                 if (!img) return;
