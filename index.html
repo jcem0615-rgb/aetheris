@@ -3364,6 +3364,26 @@
         }
         window.handleLogin = handleLogin;
 
+        // A red outline that clears itself the moment the player types, so a
+        // corrected field stops shouting without needing another submit.
+        const MISSING_MARK = ['border-red-500', 'ring-1', 'ring-red-500'];
+
+        function markFieldMissing(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add(...MISSING_MARK);
+            const clear = () => el.classList.remove(...MISSING_MARK);
+            el.addEventListener('input', clear, { once: true });
+            el.addEventListener('change', clear, { once: true });
+        }
+
+        function clearFieldMarks(ids) {
+            ids.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove(...MISSING_MARK);
+            });
+        }
+
         async function handleRegister() {
             const name = document.getElementById('reg-name').value.trim();
             const nickname = document.getElementById('reg-nickname').value.trim();
@@ -3376,8 +3396,33 @@
             const checkTerms = document.getElementById('reg-check-terms').checked;
             const checkPrivacy = document.getElementById('reg-check-privacy').checked;
 
-            if (!name || !nickname || !phone || !email || !bday || !pass || !ref) {
-                alert('Please fill out all registration fields.');
+            // "Please fill out all registration fields" named none of the
+            // seven, on a form where the birthday is a date picker that looks
+            // filled when it is not. The first person it defeated was the owner,
+            // on his own form; a player who does not know the form would simply
+            // leave. Name what is missing, outline it, and scroll to it.
+            const required = [
+                [name,     'reg-name',     'Full legal name'],
+                [nickname, 'reg-nickname', 'Player nickname'],
+                [phone,    'reg-phone',    'Phone number'],
+                [email,    'reg-email',    'Email address'],
+                [bday,     'reg-bday',     'Birthday'],
+                [pass,     'reg-pass',     'Password'],
+                [ref,      'reg-ref',      'Transaction reference number'],
+            ];
+            clearFieldMarks(required.map((f) => f[1]));
+            const missing = required.filter((f) => !f[0]);
+            if (missing.length) {
+                missing.forEach((f) => markFieldMissing(f[1]));
+                const first = document.getElementById(missing[0][1]);
+                if (first) {
+                    try { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+                    try { first.focus({ preventScroll: true }); } catch (e) {}
+                }
+                alert(missing.length === 1
+                    ? 'Please fill in your ' + missing[0][2].toLowerCase() + '.'
+                    : 'Please fill in:\n\n'
+                      + missing.map((f) => '\u2022 ' + f[2]).join('\n'));
                 return;
             }
             // Eight is Supabase's own floor; six is short enough to brute
