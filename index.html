@@ -4888,6 +4888,160 @@
             }
         };
 
+        /* ===== PER-SKILL VOICES ==========================================
+           Eight voices chosen by skill type meant FLAME DART and STONE SMASH
+           made the same noise, exactly as they once shared a sprite. A sound
+           here is built the same way the picture is: the ELEMENT gives it a
+           body, the FORM gives it a shape in time. Nothing is sampled - it is
+           all oscillators and filtered noise, so this costs no assets.
+
+           Two moments: the throw, and the landing. A bolt has almost no throw
+           and all landing; an earthquake is the other way round. */
+
+        // ---- element bodies -------------------------------------------------
+        const SFX_BODY = {
+            fire(c, d, t, g, ult) {               // crackle over a soft whoomph
+                sfxNoise(c, d, t, { dur: 0.26 * g, gain: 0.42, filter: 'bandpass', q: 0.8, f0: 900, f1: 220 });
+                sfxTone(c, d, t, { type: 'sawtooth', f0: 160, f1: 54, dur: 0.3 * g, gain: 0.16 });
+                for (let i = 0; i < (ult ? 6 : 4); i++) {
+                    sfxNoise(c, d, t + 0.02 + i * 0.035, { dur: 0.05, gain: 0.18,
+                        filter: 'bandpass', q: 3, f0: 1600 + Math.random() * 2200, f1: 700 });
+                }
+            },
+            wind(c, d, t, g, ult) {               // airy, no transient at all
+                sfxNoise(c, d, t, { dur: 0.42 * g, gain: 0.5, filter: 'bandpass', q: 0.6, f0: 480, f1: 2600 });
+                sfxNoise(c, d, t + 0.06, { dur: 0.34 * g, gain: 0.3, filter: 'highpass', f0: 1400, f1: 3400 });
+            },
+            spark(c, d, t, g, ult) {              // a crack, then sizzle
+                sfxNoise(c, d, t, { dur: 0.05, gain: 0.85, filter: 'highpass', f0: 2600, f1: 7000 });
+                sfxTone(c, d, t, { type: 'square', f0: 2400, f1: 180, dur: 0.07, gain: 0.22 });
+                sfxNoise(c, d, t + 0.04, { dur: 0.3 * g, gain: 0.26, filter: 'bandpass', q: 2, f0: 5200, f1: 2600 });
+                sfxTone(c, d, t, { type: 'sine', f0: 110, f1: 34, dur: 0.3, gain: 0.3 });
+            },
+            earth(c, d, t, g, ult) {              // mass: low, long, gritty
+                sfxTone(c, d, t, { type: 'sine', f0: 92, f1: 26, dur: 0.6 * g, gain: 0.55, attack: 0.004 });
+                sfxNoise(c, d, t, { dur: 0.5 * g, gain: 0.4, filter: 'lowpass', f0: 760, f1: 120 });
+                sfxTone(c, d, t + 0.02, { type: 'sawtooth', f0: 74, f1: 30, dur: 0.44 * g, gain: 0.2 });
+            },
+            shadow(c, d, t, g, ult) {             // muffled, nothing bright
+                sfxNoise(c, d, t, { dur: 0.3 * g, gain: 0.4, filter: 'lowpass', f0: 1100, f1: 180 });
+                sfxTone(c, d, t, { type: 'triangle', f0: 180, f1: 62, dur: 0.3 * g, gain: 0.2 });
+                sfxTone(c, d, t, { type: 'triangle', f0: 186, f1: 64, dur: 0.3 * g, gain: 0.16 });
+            },
+            void(c, d, t, g, ult) {               // a swell that falls into a hole
+                sfxTone(c, d, t, { type: 'sine', f0: 60, f1: 22, dur: 0.75 * g, gain: 0.5, attack: 0.18 });
+                sfxNoise(c, d, t, { dur: 0.5 * g, gain: 0.3, filter: 'lowpass', f0: 300, f1: 1600 });
+                sfxTone(c, d, t + 0.06, { type: 'sawtooth', f0: 320, f1: 48, dur: 0.5 * g, gain: 0.14 });
+            },
+            light(c, d, t, g, ult) {              // bell partials
+                [1, 2.01, 3.02, 4.9].forEach((m, i) => {
+                    sfxTone(c, d, t + i * 0.008, { type: 'sine', f0: 523 * m, f1: 523 * m,
+                        dur: (0.7 - i * 0.1) * g, gain: 0.3 / (i + 1), attack: 0.004 });
+                });
+                sfxNoise(c, d, t, { dur: 0.1, gain: 0.2, filter: 'highpass', f0: 3000, f1: 6000 });
+            },
+            holy(c, d, t, g, ult) {               // warmer than light, more body
+                [1, 1.5, 2].forEach((m, i) => {
+                    sfxTone(c, d, t, { type: 'triangle', f0: 392 * m, f1: 392 * m,
+                        dur: (0.6 - i * 0.12) * g, gain: 0.28 / (i + 1), attack: 0.006 });
+                });
+                sfxNoise(c, d, t, { dur: 0.12, gain: 0.26, filter: 'highpass', f0: 2000, f1: 4200 });
+            },
+            blood(c, d, t, g, ult) {              // wet, dull, no ring
+                sfxNoise(c, d, t, { dur: 0.2 * g, gain: 0.6, filter: 'lowpass', f0: 1500, f1: 160 });
+                sfxTone(c, d, t, { type: 'sine', f0: 140, f1: 44, dur: 0.26 * g, gain: 0.42 });
+            },
+            time(c, d, t, g, ult) {               // two chimes sliding apart
+                sfxTone(c, d, t, { type: 'triangle', f0: 660, f1: 990, dur: 0.5 * g, gain: 0.26, attack: 0.01 });
+                sfxTone(c, d, t, { type: 'triangle', f0: 660, f1: 440, dur: 0.5 * g, gain: 0.22, attack: 0.01 });
+                sfxNoise(c, d, t, { dur: 0.1, gain: 0.14, filter: 'bandpass', q: 4, f0: 2600, f1: 2600 });
+            },
+            cosmic(c, d, t, g, ult) {             // shimmer over a sub
+                [880, 1320, 1760].forEach((f, i) => {
+                    sfxTone(c, d, t + i * 0.03, { type: 'sine', f0: f, f1: f * 1.02,
+                        dur: 0.6 * g, gain: 0.16, attack: 0.02 });
+                });
+                sfxTone(c, d, t, { type: 'sine', f0: 70, f1: 30, dur: 0.7 * g, gain: 0.4 });
+            },
+        };
+
+        // ---- how the form shapes the two moments -----------------------------
+        // Returns the gain/length multiplier for each phase, plus any extra
+        // the form needs on its own account.
+        const SFX_FORM = {
+            lance:    { cast: 0.5,  land: 1.0, zip: 'thin'  },
+            arrow:    { cast: 0.45, land: 0.9, zip: 'thin'  },
+            crescent: { cast: 0.7,  land: 1.0, zip: 'swoosh' },
+            glob:     { cast: 0.6,  land: 1.1, zip: 'lob'   },
+            bash:     { cast: 0.35, land: 1.25 },
+            quake:    { cast: 0.3,  land: 1.6, rumble: true },
+            fork:     { cast: 0.0,  land: 1.3 },
+            beamdown: { cast: 0.5,  land: 1.2, descend: true },
+            nova:     { cast: 0.4,  land: 1.9 },
+            rings:    { cast: 0.5,  land: 1.0, chime: 3 },
+            volley:   { cast: 0.4,  land: 0.75, hits: 3 },
+            shell:    { cast: 1.0,  land: 0.0 },
+            mend:     { cast: 1.0,  land: 0.0 },
+        };
+
+        // ---- the voice for one named skill ----------------------------------
+        // Each element was written for its own character, not for a matching
+        // level, and measuring them showed a five-to-one spread: fire peaked at
+        // 0.21 where earth hit 0.98 and spark clipped outright. These trims put
+        // every voice in the same range so one hero is not drowned out by
+        // another, and nothing distorts. The noise bursts are seeded from
+        // Math.random, so a peak moves a little every time it plays; these
+        // are set to leave headroom rather than to touch the ceiling.
+        const SFX_TRIM = {
+            fire: 2.40, wind: 1.05, spark: 0.52, earth: 0.56, shadow: 1.05,
+            void: 1.25, light: 1.15, holy: 0.75, blood: 0.88, time: 1.40, cosmic: 0.82,
+        };
+
+        function sfxSkillVoice(c, dest, t, elem, form, ult, phase) {
+            const body = SFX_BODY[elem] || SFX_BODY.fire;
+            // the body plays through its own trim; the form's extras do not,
+            // since they were written against the finished mix
+            const trim = c.createGain();
+            trim.gain.value = SFX_TRIM[elem] == null ? 1 : SFX_TRIM[elem];
+            trim.connect(dest);
+            const sh = SFX_FORM[form] || SFX_FORM.lance;
+            const amp = phase === 'cast' ? sh.cast : sh.land;
+            if (!amp) return;
+            const g = (ult ? 1.25 : 1) * amp;
+
+            if (phase === 'cast') {
+                // the throw: a short movement noise coloured by the element
+                if (sh.zip === 'thin')   sfxNoise(c, dest, t, { dur: 0.13, gain: 0.4, filter: 'bandpass', q: 1.4, f0: 700, f1: 3200 });
+                if (sh.zip === 'swoosh') sfxNoise(c, dest, t, { dur: 0.24, gain: 0.45, filter: 'bandpass', q: 0.8, f0: 2600, f1: 500 });
+                if (sh.zip === 'lob')    sfxNoise(c, dest, t, { dur: 0.2,  gain: 0.3, filter: 'lowpass', f0: 900, f1: 260 });
+                if (sh.rumble) sfxTone(c, dest, t, { type: 'sine', f0: 44, f1: 70, dur: 0.5, gain: 0.4, attack: 0.3 });
+                if (sh.descend) [1760, 1320, 990, 660].forEach((f, i) =>
+                    sfxTone(c, dest, t + i * 0.05, { type: 'sine', f0: f, f1: f, dur: 0.2, gain: 0.2 }));
+                body(c, trim, t, g * 0.8, ult);
+                return;
+            }
+
+            // the landing
+            if (sh.hits) {
+                for (let i = 0; i < sh.hits; i++) body(c, trim, t + i * 0.17, g, ult);
+                return;
+            }
+            if (sh.chime) {
+                for (let i = 0; i < sh.chime; i++) body(c, trim, t + i * 0.11, g * (1 - i * 0.2), ult);
+                return;
+            }
+            body(c, trim, t, g, ult);
+            // a heavy landing gets a thump under whatever the element did
+            if (form === 'bash' || form === 'quake' || form === 'nova') {
+                sfxTone(c, dest, t, { type: 'sine', f0: ult ? 90 : 110, f1: 26,
+                    dur: form === 'nova' ? 1.0 : 0.5, gain: 0.5 });
+            }
+        }
+
+        // Exposed so a voice can be rendered into an OfflineAudioContext and
+        // listened to without a duel, the same way STICK and FXR are reachable.
+        window.sfxSkillVoice = sfxSkillVoice;
+
         const SFX = (() => {
             let ctx = null, master = null, muted = false;
             try { muted = localStorage.getItem('aetheris_muted') === '1'; } catch (e) {}
@@ -4922,6 +5076,13 @@
 
             return {
                 context,
+                // A named skill speaks with its own voice: element for the
+                // body, form for the shape, split across throw and landing.
+                skill(elem, form, ultimate, phase) {
+                    const c = ready();
+                    if (!c) return;
+                    try { sfxSkillVoice(c, master, c.currentTime, elem, form, !!ultimate, phase || 'land'); } catch (e) {}
+                },
                 play(voice, ultimate) {
                     const c = ready();
                     if (!c || !SFX_VOICES[voice]) return;
@@ -6020,6 +6181,7 @@
                 drain: drain,
                 skill: skill,
                 hasSkill: (id) => !!SKILL[id],
+                formOf: (id) => (SKILL[id] && SKILL[id].form) || null,
                 setHero: (isPlayer, heroId) => { side[isPlayer ? 'player' : 'enemy'] = ELEM[heroId] || 'fire'; },
                 elemFor: (isPlayer) => side[isPlayer ? 'player' : 'enemy'],
                 projectile: projectile,
@@ -6143,7 +6305,9 @@
             const layer  = document.getElementById('fx-layer');
 
             if (ultimate) { fxFlash(tint); MUSIC.duck(900); }
-            SFX.play('cast', ultimate);
+            // The generic whoosh is for cards with no voice of their own; a
+            // named skill makes its own throwing sound a few lines below.
+            if (!(FXR.on && skillId && FXR.hasSkill(skillId))) SFX.play('cast', ultimate);
 
             // A named skill draws itself: its own form, its own travel, its own
             // landing. Only a card this table has never heard of - a shop skill
@@ -6153,12 +6317,14 @@
                 if (cPt && tPt) {
                     heroCast(fromPlayer, type);
                     const el = FXR.elemFor(fromPlayer);
+                    const form = FXR.formOf(skillId);
+                    SFX.skill(el, form, ultimate, 'cast');
                     if (type !== 'defend' && type !== 'heal') fxLunge(caster, fromPlayer);
                     const land = FXR.skill(skillId, cPt, tPt, el, ultimate);
                     if (land !== null) {
                         if (deltas.armor > 0) fxNumber(caster, `+${deltas.armor} ARMOR`, '#60a5fa', false);
                         setTimeout(() => {
-                            SFX.play(type === 'poison' ? 'poison' : (type === 'debuff' ? 'debuff' : 'strike'), ultimate);
+                            SFX.skill(el, form, ultimate, 'land');
                             if (deltas.damage > 0) {
                                 fxShake(ultimate ? 16 : 9);
                                 heroHurt(!fromPlayer);
