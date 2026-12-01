@@ -168,6 +168,15 @@ function hit(dmg: number, armor: number) {
 // HERO_BASE is ordered weakest to strongest, so a hero's index is its tier.
 const HERO_LADDER = Object.keys(HERO_BASE);
 
+// The four free starters are peers: same price, no wins required, and a new
+// player picks one at random for all the ladder knows. Their rung has to be
+// the same, or pairing punishes the choice. It did: HERO_LADDER is insertion
+// order, so pyra sat at 0 and nyx at 3, which powerOf doubled into 0 and 6 -
+// a gap of 6 against an opening bracket of 2. Two brand new players whose only
+// difference was which starter they chose waited eighty seconds for the
+// bracket to widen far enough to see each other.
+const STARTER_HEROES = ["pyra", "sylph", "valen", "nyx"];
+
 // How strong a player is, for pairing: their rung on the hero ladder plus what
 // they have bought for that hero.
 //
@@ -188,7 +197,11 @@ const HERO_LADDER = Object.keys(HERO_BASE);
 const SHOP_SKILL_WEIGHT = 3;
 
 function powerOf(heroId: string, owned: Record<string, boolean>): number {
-  const rung = Math.max(0, HERO_LADDER.indexOf(heroId));
+  // every starter is rung 0; the ranked ladder begins above them
+  const idx = HERO_LADDER.indexOf(heroId);
+  const rung = STARTER_HEROES.includes(heroId)
+    ? 0
+    : Math.max(0, idx - (STARTER_HEROES.length - 1));
   const bought = (HERO_SHOP[heroId] ?? []).filter((id) => owned && owned[id]).length;
   return rung * 2 + bought * SHOP_SKILL_WEIGHT;
 }
