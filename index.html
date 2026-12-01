@@ -5131,72 +5131,227 @@
            Two moments: the throw, and the landing. A bolt has almost no throw
            and all landing; an earthquake is the other way round. */
 
-        // ---- element bodies -------------------------------------------------
-        const SFX_BODY = {
-            fire(c, d, t, g, ult) {               // crackle over a soft whoomph
-                sfxNoise(c, d, t, { dur: 0.26 * g, gain: 0.42, filter: 'bandpass', q: 0.8, f0: 900, f1: 220 });
-                sfxTone(c, d, t, { type: 'sawtooth', f0: 160, f1: 54, dur: 0.3 * g, gain: 0.16 });
-                for (let i = 0; i < (ult ? 6 : 4); i++) {
-                    sfxNoise(c, d, t + 0.02 + i * 0.035, { dur: 0.05, gain: 0.18,
-                        filter: 'bandpass', q: 3, f0: 1600 + Math.random() * 2200, f1: 700 });
+        /* ---- primitives for sounds that are not notes ---------------------
+           An oscillator is a musical instrument: sine, square, triangle and
+           sawtooth ARE synth waveforms, and partials stacked at 1:2:3 are how
+           a bell is built. Real fire, stone and lightning are broadband noise
+           shaped by resonance, with a sharp transient and an inharmonic tail.
+           These give that: coloured noise, filters that move many times over
+           the life of a sound rather than once, and metal that rings on
+           ratios no instrument would use. */
+
+        // White is harsh and thin; brown has the low weight that rumble and
+        // fire need; pink sits between and suits air.
+        function sfxNoiseBuffer(ctx, dur, colour) {
+            const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            if (colour === 'brown') {
+                let last = 0;
+                for (let i = 0; i < len; i++) {
+                    const w = Math.random() * 2 - 1;
+                    last = (last + 0.02 * w) / 1.02;
+                    d[i] = last * 3.5;
                 }
+            } else if (colour === 'pink') {
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < len; i++) {
+                    const w = Math.random() * 2 - 1;
+                    b0 = 0.99765 * b0 + w * 0.0990460;
+                    b1 = 0.96300 * b1 + w * 0.2965164;
+                    b2 = 0.57000 * b2 + w * 1.0526913;
+                    d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.3;
+                }
+            } else {
+                for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            }
+            return buf;
+        }
+
+        // Noise through a filter whose cutoff is redrawn many times across the
+        // sound. One ramp is a swoosh; twenty points is a thing that flickers,
+        // which is the difference between "tone" and "fire".
+        function sfxTexture(ctx, dest, t0, o) {
+            const dur = o.dur, src = ctx.createBufferSource();
+            src.buffer = sfxNoiseBuffer(ctx, dur, o.colour || 'white');
+            const flt = ctx.createBiquadFilter();
+            flt.type = o.filter || 'bandpass';
+            flt.Q.value = o.q == null ? 1 : o.q;
+            const pts = o.points || [[0, o.f0], [1, o.f1 == null ? o.f0 : o.f1]];
+            pts.forEach(([u, f]) => flt.frequency.setValueAtTime(Math.max(30, f), t0 + dur * u));
+            const g = ctx.createGain();
+            const env = o.env || [[0, 1], [1, 0.0001]];
+            g.gain.setValueAtTime(Math.max(0.0001, (o.gain == null ? 0.4 : o.gain) * env[0][1]), t0);
+            for (let i = 1; i < env.length; i++) {
+                g.gain.exponentialRampToValueAtTime(
+                    Math.max(0.0001, (o.gain == null ? 0.4 : o.gain) * env[i][1]), t0 + dur * env[i][0]);
+            }
+            src.connect(flt); flt.connect(g); g.connect(dest);
+            src.start(t0); src.stop(t0 + dur + 0.02);
+        }
+
+        // The transient. A few milliseconds of full-band noise is what the ear
+        // reads as "something hit something"; without it every impact is mush.
+        function sfxClick(ctx, dest, t0, gain, bright) {
+            sfxTexture(ctx, dest, t0, { dur: 0.012, colour: 'white', filter: 'highpass',
+                f0: bright ? 1800 : 600, f1: bright ? 5000 : 2000, gain: gain, q: 0.5 });
+        }
+
+        // Weight, not pitch. A fast downward sine is how a kick drum is made,
+        // and the ear hears force rather than a note as long as it is brief.
+        function sfxThump(ctx, dest, t0, o) {
+            sfxTone(ctx, dest, t0, { type: 'sine', f0: o.f0 || 120, f1: o.f1 || 32,
+                dur: o.dur || 0.22, gain: o.gain == null ? 0.5 : o.gain, attack: 0.002 });
+        }
+
+        // Metal rings on ratios that are not whole numbers, which is exactly
+        // what stops it sounding like a tuned bell.
+        function sfxMetal(ctx, dest, t0, o) {
+            const f = o.f0 || 540;
+            [1, 1.47, 2.09, 2.61, 3.73].forEach((m, i) => {
+                sfxTone(ctx, dest, t0 + i * 0.002, { type: 'sine', f0: f * m, f1: f * m * 0.995,
+                    dur: (o.dur || 0.5) * (1 - i * 0.14), gain: (o.gain == null ? 0.2 : o.gain) / (1 + i * 1.3),
+                    attack: 0.001 });
+            });
+        }
+
+        // Irregular grains: crackle, sparks, rubble. Spacing is random, which
+        // is what keeps it from turning into a rhythm.
+        function sfxGrains(ctx, dest, t0, o) {
+            const n = o.n || 6;
+            for (let i = 0; i < n; i++) {
+                const at = t0 + Math.random() * (o.spread || 0.3);
+                sfxTexture(ctx, dest, at, { dur: 0.012 + Math.random() * 0.03,
+                    colour: o.colour || 'white', filter: 'bandpass', q: o.q == null ? 6 : o.q,
+                    f0: (o.f0 || 1200) + Math.random() * (o.spreadF || 3000),
+                    f1: (o.f0 || 1200) * 0.5, gain: o.gain == null ? 0.3 : o.gain });
+            }
+        }
+
+        // ---- element bodies, built from noise rather than notes -------------
+        const SFX_BODY = {
+            // roar of combustion: brown noise whose resonance flickers, with
+            // irregular pops riding on it. No oscillator but a brief sub.
+            fire(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.52, colour: 'brown', filter: 'bandpass', q: 1.1,
+                    gain: 0.95 * g,
+                    points: [[0, 300], [0.08, 1500], [0.2, 700], [0.35, 1300], [0.5, 520],
+                             [0.7, 900], [1, 260]],
+                    env: [[0, 1], [0.06, 1], [0.4, 0.5], [1, 0.0001]] });
+                sfxGrains(c, d, t, { n: ult ? 14 : 9, spread: 0.34, colour: 'white',
+                    f0: 900, spreadF: 3400, q: 5, gain: 0.22 * g });
+                sfxThump(c, d, t, { f0: 150, f1: 46, dur: 0.17, gain: 0.3 * g });
             },
-            wind(c, d, t, g, ult) {               // airy, no transient at all
-                sfxNoise(c, d, t, { dur: 0.42 * g, gain: 0.5, filter: 'bandpass', q: 0.6, f0: 480, f1: 2600 });
-                sfxNoise(c, d, t + 0.06, { dur: 0.34 * g, gain: 0.3, filter: 'highpass', f0: 1400, f1: 3400 });
+
+            // air moving, nothing struck: pink noise, a wide band sliding past,
+            // no transient at all.
+            wind(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.6, colour: 'pink', filter: 'bandpass', q: 2.2,
+                    gain: 1.3 * g,
+                    points: [[0, 380], [0.25, 1500], [0.5, 2600], [0.75, 1400], [1, 520]],
+                    env: [[0, 0.25], [0.3, 1], [1, 0.0001]] });
+                sfxTexture(c, d, t + 0.05, { dur: 0.4, colour: 'white', filter: 'highpass',
+                    q: 0.7, f0: 2200, f1: 5200, gain: 0.3 * g,
+                    env: [[0, 0.4], [0.4, 1], [1, 0.0001]] });
             },
-            spark(c, d, t, g, ult) {              // a crack, then sizzle
-                sfxNoise(c, d, t, { dur: 0.05, gain: 0.85, filter: 'highpass', f0: 2600, f1: 7000 });
-                sfxTone(c, d, t, { type: 'square', f0: 2400, f1: 180, dur: 0.07, gain: 0.22 });
-                sfxNoise(c, d, t + 0.04, { dur: 0.3 * g, gain: 0.26, filter: 'bandpass', q: 2, f0: 5200, f1: 2600 });
-                sfxTone(c, d, t, { type: 'sine', f0: 110, f1: 34, dur: 0.3, gain: 0.3 });
+
+            // the crack comes first and almost all of it is transient; what
+            // follows is a thin sizzle, not a ringing note.
+            spark(c, d, t, g, ult) {
+                sfxClick(c, d, t, 1.5 * g, true);
+                sfxTexture(c, d, t, { dur: 0.09, colour: 'white', filter: 'highpass',
+                    q: 0.6, f0: 3400, f1: 7800, gain: 1.1 * g,
+                    env: [[0, 1], [1, 0.0001]] });
+                sfxGrains(c, d, t + 0.01, { n: ult ? 16 : 11, spread: 0.3, colour: 'white',
+                    f0: 3800, spreadF: 4200, q: 9, gain: 0.22 * g });
+                sfxThump(c, d, t, { f0: 150, f1: 40, dur: 0.16, gain: 0.34 * g });
             },
-            earth(c, d, t, g, ult) {              // mass: low, long, gritty
-                sfxTone(c, d, t, { type: 'sine', f0: 92, f1: 26, dur: 0.6 * g, gain: 0.55, attack: 0.004 });
-                sfxNoise(c, d, t, { dur: 0.5 * g, gain: 0.4, filter: 'lowpass', f0: 760, f1: 120 });
-                sfxTone(c, d, t + 0.02, { type: 'sawtooth', f0: 74, f1: 30, dur: 0.44 * g, gain: 0.2 });
+
+            // mass: a short deep thud under a long rubble tail.
+            earth(c, d, t, g, ult) {
+                sfxThump(c, d, t, { f0: 108, f1: 28, dur: 0.34, gain: 0.85 * g });
+                sfxTexture(c, d, t, { dur: 0.75, colour: 'brown', filter: 'lowpass', q: 0.8,
+                    gain: 1.0 * g,
+                    points: [[0, 900], [0.2, 420], [0.6, 240], [1, 120]],
+                    env: [[0, 1], [0.25, 0.6], [1, 0.0001]] });
+                sfxGrains(c, d, t + 0.03, { n: ult ? 16 : 11, spread: 0.5, colour: 'brown',
+                    f0: 300, spreadF: 900, q: 3, gain: 0.3 * g });
             },
-            shadow(c, d, t, g, ult) {             // muffled, nothing bright
-                sfxNoise(c, d, t, { dur: 0.3 * g, gain: 0.4, filter: 'lowpass', f0: 1100, f1: 180 });
-                sfxTone(c, d, t, { type: 'triangle', f0: 180, f1: 62, dur: 0.3 * g, gain: 0.2 });
-                sfxTone(c, d, t, { type: 'triangle', f0: 186, f1: 64, dur: 0.3 * g, gain: 0.16 });
+
+            // smothered: everything above a couple of kHz removed, so it reads
+            // as a blow landing in cloth.
+            shadow(c, d, t, g, ult) {
+                sfxClick(c, d, t, 0.5 * g, false);
+                sfxTexture(c, d, t, { dur: 0.44, colour: 'brown', filter: 'lowpass', q: 1.4,
+                    gain: 1.1 * g,
+                    points: [[0, 1400], [0.15, 700], [0.5, 340], [1, 160]],
+                    env: [[0, 1], [0.2, 0.7], [1, 0.0001]] });
+                sfxThump(c, d, t, { f0: 130, f1: 36, dur: 0.26, gain: 0.3 * g });
             },
-            void(c, d, t, g, ult) {               // a swell that falls into a hole
-                sfxTone(c, d, t, { type: 'sine', f0: 60, f1: 22, dur: 0.75 * g, gain: 0.5, attack: 0.18 });
-                sfxNoise(c, d, t, { dur: 0.5 * g, gain: 0.3, filter: 'lowpass', f0: 300, f1: 1600 });
-                sfxTone(c, d, t + 0.06, { type: 'sawtooth', f0: 320, f1: 48, dur: 0.5 * g, gain: 0.14 });
+
+            // an intake rather than an impact: the noise swells backwards into
+            // a drop. The rising envelope is what makes it read as a pull.
+            void(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.6, colour: 'brown', filter: 'lowpass', q: 2.6,
+                    gain: 1.0 * g,
+                    points: [[0, 180], [0.4, 700], [0.75, 1600], [1, 300]],
+                    env: [[0, 0.02], [0.75, 1], [1, 0.0001]] });
+                sfxThump(c, d, t + 0.4, { f0: 90, f1: 22, dur: 0.5, gain: 0.7 * g });
+                sfxGrains(c, d, t + 0.1, { n: 8, spread: 0.4, colour: 'pink',
+                    f0: 400, spreadF: 1400, q: 7, gain: 0.14 * g });
             },
-            light(c, d, t, g, ult) {              // bell partials
-                [1, 2.01, 3.02, 4.9].forEach((m, i) => {
-                    sfxTone(c, d, t + i * 0.008, { type: 'sine', f0: 523 * m, f1: 523 * m,
-                        dur: (0.7 - i * 0.1) * g, gain: 0.3 / (i + 1), attack: 0.004 });
-                });
-                sfxNoise(c, d, t, { dur: 0.1, gain: 0.2, filter: 'highpass', f0: 3000, f1: 6000 });
+
+            // struck metal, not a tuned bell: inharmonic ratios, short.
+            light(c, d, t, g, ult) {
+                sfxClick(c, d, t, 0.8 * g, true);
+                sfxMetal(c, d, t, { f0: 740, dur: 0.42, gain: 0.34 * g });
+                sfxTexture(c, d, t, { dur: 0.3, colour: 'white', filter: 'highpass',
+                    q: 0.8, f0: 2600, f1: 6000, gain: 0.5 * g, env: [[0, 1], [1, 0.0001]] });
             },
-            holy(c, d, t, g, ult) {               // warmer than light, more body
-                [1, 1.5, 2].forEach((m, i) => {
-                    sfxTone(c, d, t, { type: 'triangle', f0: 392 * m, f1: 392 * m,
-                        dur: (0.6 - i * 0.12) * g, gain: 0.28 / (i + 1), attack: 0.006 });
-                });
-                sfxNoise(c, d, t, { dur: 0.12, gain: 0.26, filter: 'highpass', f0: 2000, f1: 4200 });
+
+            holy(c, d, t, g, ult) {
+                sfxClick(c, d, t, 1.0 * g, false);
+                sfxMetal(c, d, t, { f0: 430, dur: 0.55, gain: 0.3 * g });
+                sfxTexture(c, d, t, { dur: 0.26, colour: 'white', filter: 'bandpass',
+                    q: 1.2, f0: 1600, f1: 500, gain: 0.7 * g, env: [[0, 1], [1, 0.0001]] });
+                sfxThump(c, d, t, { f0: 150, f1: 44, dur: 0.2, gain: 0.3 * g });
             },
-            blood(c, d, t, g, ult) {              // wet, dull, no ring
-                sfxNoise(c, d, t, { dur: 0.2 * g, gain: 0.6, filter: 'lowpass', f0: 1500, f1: 160 });
-                sfxTone(c, d, t, { type: 'sine', f0: 140, f1: 44, dur: 0.26 * g, gain: 0.42 });
+
+            // wet and dead: lowpassed burst that stops quickly, no tail.
+            blood(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.3, colour: 'brown', filter: 'lowpass', q: 3.4,
+                    gain: 1.3 * g,
+                    points: [[0, 1700], [0.1, 600], [0.4, 260], [1, 130]],
+                    env: [[0, 1], [0.15, 0.55], [1, 0.0001]] });
+                sfxGrains(c, d, t + 0.02, { n: ult ? 10 : 7, spread: 0.22, colour: 'brown',
+                    f0: 250, spreadF: 700, q: 4, gain: 0.26 * g });
+                sfxThump(c, d, t, { f0: 128, f1: 34, dur: 0.22, gain: 0.44 * g });
             },
-            time(c, d, t, g, ult) {               // two chimes sliding apart
-                sfxTone(c, d, t, { type: 'triangle', f0: 660, f1: 990, dur: 0.5 * g, gain: 0.26, attack: 0.01 });
-                sfxTone(c, d, t, { type: 'triangle', f0: 660, f1: 440, dur: 0.5 * g, gain: 0.22, attack: 0.01 });
-                sfxNoise(c, d, t, { dur: 0.1, gain: 0.14, filter: 'bandpass', q: 4, f0: 2600, f1: 2600 });
+
+            // a sound running backwards and forwards at once - two bands
+            // sliding in opposite directions, with no fixed pitch between them.
+            time(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.6, colour: 'pink', filter: 'bandpass', q: 7,
+                    gain: 1.0 * g, points: [[0, 500], [0.5, 1700], [1, 3200]],
+                    env: [[0, 0.1], [0.5, 1], [1, 0.0001]] });
+                sfxTexture(c, d, t, { dur: 0.6, colour: 'pink', filter: 'bandpass', q: 7,
+                    gain: 0.9 * g, points: [[0, 2800], [0.5, 1200], [1, 380]],
+                    env: [[0, 1], [0.5, 0.6], [1, 0.0001]] });
+                sfxClick(c, d, t, 0.5 * g, true);
             },
-            cosmic(c, d, t, g, ult) {             // shimmer over a sub
-                [880, 1320, 1760].forEach((f, i) => {
-                    sfxTone(c, d, t + i * 0.03, { type: 'sine', f0: f, f1: f * 1.02,
-                        dur: 0.6 * g, gain: 0.16, attack: 0.02 });
-                });
-                sfxTone(c, d, t, { type: 'sine', f0: 70, f1: 30, dur: 0.7 * g, gain: 0.4 });
+
+            // vast and airy, with grit so it is not a pad: a wide band opening
+            // out over a sub that never settles on a note.
+            cosmic(c, d, t, g, ult) {
+                sfxTexture(c, d, t, { dur: 0.8, colour: 'pink', filter: 'bandpass', q: 1.6,
+                    gain: 1.0 * g, points: [[0, 900], [0.3, 2600], [0.6, 4200], [1, 1500]],
+                    env: [[0, 0.3], [0.25, 1], [1, 0.0001]] });
+                sfxGrains(c, d, t, { n: ult ? 18 : 12, spread: 0.6, colour: 'white',
+                    f0: 2600, spreadF: 5200, q: 10, gain: 0.16 * g });
+                sfxTone(c, d, t, { type: 'sine', f0: 76, f1: 30, dur: 0.7, gain: 0.42 * g });
             },
         };
+
 
         // ---- how the form shapes the two moments -----------------------------
         // Returns the gain/length multiplier for each phase, plus any extra
@@ -5226,8 +5381,8 @@
         // Math.random, so a peak moves a little every time it plays; these
         // are set to leave headroom rather than to touch the ceiling.
         const SFX_TRIM = {
-            fire: 2.40, wind: 1.05, spark: 0.52, earth: 0.56, shadow: 1.05,
-            void: 1.25, light: 1.15, holy: 0.75, blood: 0.88, time: 1.40, cosmic: 0.82,
+            fire: 1.46, wind: 0.73, spark: 0.19, earth: 0.24, shadow: 0.44,
+            void: 0.53, light: 0.44, holy: 0.35, blood: 0.44, time: 1.05, cosmic: 0.47,
         };
 
         function sfxSkillVoice(c, dest, t, elem, form, ult, phase) {
@@ -5248,8 +5403,14 @@
                 if (sh.zip === 'swoosh') sfxNoise(c, dest, t, { dur: 0.24, gain: 0.45, filter: 'bandpass', q: 0.8, f0: 2600, f1: 500 });
                 if (sh.zip === 'lob')    sfxNoise(c, dest, t, { dur: 0.2,  gain: 0.3, filter: 'lowpass', f0: 900, f1: 260 });
                 if (sh.rumble) sfxTone(c, dest, t, { type: 'sine', f0: 44, f1: 70, dur: 0.5, gain: 0.4, attack: 0.3 });
-                if (sh.descend) [1760, 1320, 990, 660].forEach((f, i) =>
-                    sfxTone(c, dest, t + i * 0.05, { type: 'sine', f0: f, f1: f, dur: 0.2, gain: 0.2 }));
+                // Four sine tones stepping down is an arpeggio, which is the
+                // one thing this is trying not to be. A single band falling
+                // through the spectrum says "something is coming down" without
+                // playing a tune.
+                if (sh.descend) sfxTexture(c, dest, t, { dur: 0.34, colour: 'pink',
+                    filter: 'bandpass', q: 6, gain: 0.5,
+                    points: [[0, 4200], [0.5, 1600], [1, 500]],
+                    env: [[0, 0.5], [0.4, 1], [1, 0.0001]] });
                 body(c, trim, t, g * 0.8, ult);
                 return;
             }
