@@ -2022,6 +2022,29 @@
 
         // Every Supabase call funnels through here so a failure degrades to
         // local-only behaviour instead of throwing into the UI.
+        // Tells a failed write apart from one that succeeded and returned
+        // nothing. remote() cannot: supabase-js answers an insert that has no
+        // .select() with data:null, and remote() reports null - the very value
+        // it uses for failure. Three callers read that as a failed write, so a
+        // player who had just topped up was told their payment had not gone
+        // through while the row was already in the table. They would pay once
+        // and request twice.
+        async function remoteWrite(fn) {
+            if (!supabaseClient) return false;
+            try {
+                const res = await withTimeout(Promise.resolve(fn(supabaseClient)));
+                if (!res) return false;
+                if (res.error) {
+                    console.warn('[supabase]', res.error.message || res.error);
+                    return false;
+                }
+                return true;
+            } catch (err) {
+                console.warn('[supabase]', err && err.message ? err.message : err);
+                return false;
+            }
+        }
+
         async function remote(fn) {
             if (!supabaseClient) return null;
             try {
@@ -7963,8 +7986,8 @@
             };
 
             row.user_id = authSession ? authSession.user.id : null;
-            const saved = await remote(c => c.from('topup_requests').insert([row]));
-            if (saved === null) {
+            const saved = await remoteWrite(c => c.from('topup_requests').insert([row]));
+            if (!saved) {
                 alert('Could not submit your top-up. Check your connection and try again.');
                 return;
             }
@@ -7997,8 +8020,8 @@
             };
 
             row.user_id = authSession ? authSession.user.id : null;
-            const saved = await remote(c => c.from('withdrawal_requests').insert([row]));
-            if (saved === null) {
+            const saved = await remoteWrite(c => c.from('withdrawal_requests').insert([row]));
+            if (!saved) {
                 alert('Could not submit your withdrawal. Check your connection and try again.');
                 return;
             }
@@ -8089,7 +8112,7 @@
         }
 
         async function postSupportMessage(email, nickname, sender, message) {
-            const saved = await remote(c => c.from('support_messages').insert([{
+            const saved = await remoteWrite(c => c.from('support_messages').insert([{
                 email, nickname: nickname || null, sender, message
             }]));
 
