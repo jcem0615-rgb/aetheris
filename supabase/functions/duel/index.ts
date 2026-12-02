@@ -637,6 +637,36 @@ Deno.serve(async (req: Request) => {
                          "another player. Please refresh the page to continue." }, 410);
   }
 
+  // A duel outlives the page that started it. Both stakes are escrowed the
+  // moment a pair is formed, so a player who reloads, drops their connection
+  // or closes the tab still has money on a live board - and the browser kept
+  // no duel id, because it was only ever held in a variable. Nothing was left
+  // asking the server about that duel.
+  //
+  // That is how the rehearsal stranded one: the coin toss only resolves when
+  // some poll arrives past its deadline, and after a reload no poll was
+  // coming. The duel sat in awaiting_toss with both wagers held until
+  // expire_stale_duels swept it.
+  //
+  // This hands back only what is needed to re-enter - the id and the stake.
+  // `start` does the rest, including resolving a toss whose deadline has
+  // passed, so none of that logic is duplicated here. The row itself is never
+  // returned: it holds BOTH hands, which is why no policy lets a player read
+  // it and why every board a player sees is built by pvpPublicState.
+  if (action === "activeDuel") {
+    const { data: rows } = await sb.from("duel_sessions")
+      .select("id, stake, state, mode")
+      .eq("status", "active")
+      .or(`user_id.eq.${uid},opponent_user_id.eq.${uid}`)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const row = rows?.[0];
+    if (!row || row.mode !== "pvp") return json({ duel: null });
+    // Belt and braces: never hand back a duel the caller is not seated in.
+    if (!seatOf(row.state as PvpState, uid)) return json({ duel: null });
+    return json({ duel: { duelId: row.id, stake: Number(row.stake) } });
+  }
+
   // Everything past this point needs a duel to act on, so an action that is
   // not one of these is a bad request, not a missing duel.
   if (!["start", "getState", "surrender", "playCard", "endTurn", "tossCall"].includes(action)) {
