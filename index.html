@@ -2701,6 +2701,12 @@
                 if (btnLeaderboard) btnLeaderboard.classList.remove('hidden');
                 if (btnChat) btnChat.classList.remove('hidden');
                 switchTab('hub');
+
+                // Last, and deliberately not awaited: if they were mid-duel
+                // when the page went away, their stake is still on the board.
+                // Look for it now rather than leaving them on the hub while a
+                // wager sits unattended.
+                resumeActiveDuel();
             } catch(err) {}
         }
 
@@ -4655,6 +4661,34 @@
             // rather than being shown the opening message.
             updateTurnIndicator();
             pvpWatch();
+        }
+
+        // A duel outlives the page. Both stakes are escrowed the moment a pair
+        // is formed, so a player who reloads, drops their connection or closes
+        // the tab still has real money on a live board. Until now the arena
+        // could ONLY be entered straight from matchmaking - enterPvpDuel was
+        // the single place activeDuelId was ever set - so coming back meant
+        // coming back to the hub with no way in, and nothing left polling.
+        //
+        // That is what stranded a duel in the rehearsal. The coin toss resolves
+        // when a poll arrives past its deadline; after a reload no poll was
+        // coming, so the board sat in awaiting_toss with both wagers held.
+        //
+        // The server hands back only the id and the stake; `start` rebuilds the
+        // board and resolves an overdue toss, exactly as it does for a fresh
+        // match, so the two paths cannot drift apart.
+        async function resumeActiveDuel() {
+            if (activeDuelId) return;                 // already at a board
+            let res;
+            try { res = await callFunction('duel', { action: 'activeDuel' }); }
+            catch (err) { return; }                   // offline: the hub is fine
+            const duel = res && res.data && res.data.duel;
+            if (!duel || !duel.duelId) return;        // nothing in flight
+            await enterPvpDuel({ duelId: duel.duelId }, duel.stake);
+            // It can have been won or lost in the moment between asking and
+            // re-entering, by the opponent's move or by a sweep. Show that
+            // rather than leaving a dead board on screen.
+            if (duelState && duelState.finished) await finishDuel(duelState);
         }
 
         // While the opponent is thinking, ask the server what the board looks
