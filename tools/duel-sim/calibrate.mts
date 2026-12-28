@@ -74,6 +74,34 @@ for (let pass = 0; pass < 500; pass++) {
 const rating = p.map((v) => Math.log(v));
 const power = rating.map((r) => Math.round(r * SCALE));
 
+// ---- emit, for pasting into the duel function ---------------------------
+// Strength is not additive, so this is a table rather than a weight. valen
+// measures +12 for the cheap skill and +20 for the dear one, but +19 for both
+// together, not +32: a second skill competes with the first for the four card
+// slots a hand has. Any formula of the form base + sum(weights) would price
+// "owns both" about 13 points above what it plays like, which is most of the
+// bracket. A hundred skills a hero cannot be tabulated and will need a fitted
+// curve with that diminishing term in it; twenty-two can, exactly.
+//
+// Powers are shifted so the weakest loadout sits at 0. Only differences matter
+// to the bracket, and keeping them non-negative avoids a negative power
+// landing in matchmaking_queue and in anything that displays it.
+if (process.argv.includes('--emit')) {
+  const lo = Math.min(...power);
+  const key = (l: any) => {
+    const ids = Object.keys(l.owned).sort();
+    return ids.length ? `${l.hero}|${ids.join(',')}` : l.hero;
+  };
+  console.log('\n// ---- paste into supabase/functions/duel/index.ts ----');
+  console.log('const LOADOUT_POWER: Record<string, number> = {');
+  L.map((l, i) => ({ k: key(l), v: power[i] - lo, label: L[i].label }))
+   .sort((a, b) => a.v - b.v)
+   .forEach((r) => console.log(`  ${JSON.stringify(r.k).padEnd(46)}: ${String(r.v).padStart(3)},   // ${r.label}`));
+  console.log('};');
+  console.log(`// scale: 1 point = ${(1 / SCALE).toFixed(4)} log-odds; a gap of ${BRACKET} stays inside 40-60%`);
+  console.log(`// spread: 0 to ${Math.max(...power) - lo}`);
+}
+
 // ---- report -------------------------------------------------------------
 const rows = L.map((l, i) => ({
   label: l.label, hero: l.hero, buys: l.buys,
