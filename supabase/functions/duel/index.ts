@@ -54,6 +54,13 @@ const HAND_SIZE = 4;
 // slot 4 was a pure heal or pure shield for seven heroes, which cost 2 of 3 AP
 // and dealt nothing: Valen won 23% of duels and Storm Knight 29%.
 //
+// The four starters did not follow that rule and were brought onto one line in
+// December: nyx had been about 25% stronger than pyra in every slot, which
+// measured as a 4-point power gap and left two new players unable to be paired
+// at all. They now share strike 31, guard 17 and a 2-AP signature, differing
+// only in flavour - valen carries 41 raw and no burn, and armour where the
+// others heal.
+//
 // The paid skills are generated from those same base numbers, so the shop
 // ladder cannot invert and a paid skill is never a downgrade. Their ceiling is
 // the 150 HP pool: base burst already reaches 137 at the top of the ladder, so
