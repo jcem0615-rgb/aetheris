@@ -168,52 +168,127 @@ function hit(dmg: number, armor: number) {
 // HERO_BASE is ordered weakest to strongest, so a hero's index is its tier.
 const HERO_LADDER = Object.keys(HERO_BASE);
 
-// The four free starters are peers: same price, no wins required, and a new
-// player picks one at random for all the ladder knows. Their rung has to be
-// the same, or pairing punishes the choice. It did: HERO_LADDER is insertion
-// order, so pyra sat at 0 and nyx at 3, which powerOf doubled into 0 and 6 -
-// a gap of 6 against an opening bracket of 2. Two brand new players whose only
-// difference was which starter they chose waited eighty seconds for the
-// bracket to widen far enough to see each other.
-const STARTER_HEROES = ["pyra", "sylph", "valen", "nyx"];
+// How strong a loadout actually is, measured rather than reasoned about.
+//
+// This used to be a formula: a rung on the hero ladder cost 2 power, a bought
+// shop skill cost 3. Both numbers were argued for in a comment and neither was
+// ever measured. tools/duel-sim/fairness.mts says what that cost players. At
+// the opening bracket, where the matchmaker calls two people evenly matched:
+//
+//   pyra+2  (owns the 150 AC skill)  won 20.1% of its duels
+//   valen+3 (owns the 500 AC skill)  won 66.0%
+//
+// Both were charged the same +3. One buyer was overcharged into a bracket they
+// lose in, the other undercharged into one they dominate, and in an arena
+// where every duel carries a wager that is money moved by the pairing rule
+// rather than by the cards.
+//
+// The numbers below come from tools/duel-sim/calibrate.mts, which plays every
+// reachable loadout against every other and fits a Bradley-Terry strength
+// rating to 285,000 duels. The scale is pinned to the band fairness.mts
+// enforces: 60% is a 1.5x strength ratio, so one point is ln(1.5)/3 and a
+// charged gap of 2 cannot hide more than ln(1.5) of real difference once
+// rounding is allowed for. That is what makes the bracket mean something.
+//
+// Two things the measurement showed that a formula could not say:
+//
+//   * the true spread is 32 points where the formula used 20, and a starter
+//     sits ~17 points below Storm Knight where the formula said 2 - which is
+//     exactly why the opening bracket was pairing them
+//   * strength is NOT additive. valen measures +12 for the cheap skill and
+//     +20 for the dear one but +19 for both, not +32, because a second skill
+//     competes with the first for the four slots a hand has. So this is a
+//     table of loadouts, not a sum of weights.
+//
+// A hundred skills a hero cannot be tabulated this way and will need a fitted
+// curve carrying that diminishing term. Twenty-two can, exactly, so they are.
+const LOADOUT_POWER: Record<string, number> = {
+  "pyra":                                             0,
+  "sylph":                                            1,
+  "valen":                                            2,
+  "pyra|shop-pyra-2":                                 6,
+  "sylph|shop-sylph-2":                               8,
+  "nyx":                                              8,
+  "valen|shop-valen-2":                              14,
+  "nyx|shop-nyx-2":                                  15,
+  "pyra|shop-pyra-2,shop-pyra-3":                    16,
+  "pyra|shop-pyra-3":                                17,
+  "storm-knight":                                    17,
+  "sylph|shop-sylph-2,shop-sylph-3":                 18,
+  "sylph|shop-sylph-3":                              19,
+  "storm-knight|shop-storm-2":                       19,
+  "valen|shop-valen-3":                              21,
+  "valen|shop-valen-2,shop-valen-3":                 21,
+  "ironclad-titan":                                  21,
+  "nyx|shop-nyx-2,shop-nyx-3":                       22,
+  "chrono-warden":                                   22,
+  "nyx|shop-nyx-3":                                  23,
+  "storm-knight|shop-storm-3":                       24,
+  "storm-knight|shop-storm-2,shop-storm-3":          24,
+  "ironclad-titan|shop-titan-2":                     24,
+  "chrono-warden|shop-chrono-2":                     24,
+  "sky-valkyrie":                                    26,
+  "sky-valkyrie|shop-valkyrie-2":                    26,
+  "void-necromancer|shop-void-2":                    26,
+  "void-necromancer":                                27,
+  "ironclad-titan|shop-titan-2,shop-titan-3":        28,
+  "blood-berserker":                                 28,
+  "astral-archmage":                                 28,
+  "ironclad-titan|shop-titan-3":                     29,
+  "chrono-warden|shop-chrono-2,shop-chrono-3":       29,
+  "void-necromancer|shop-void-2,shop-void-3":        29,
+  "blood-berserker|shop-berserk-2":                  29,
+  "astral-archmage|shop-astral-2":                   29,
+  "chrono-warden|shop-chrono-3":                     30,
+  "sky-valkyrie|shop-valkyrie-3":                    30,
+  "sky-valkyrie|shop-valkyrie-2,shop-valkyrie-3":    30,
+  "blood-berserker|shop-berserk-3":                  31,
+  "blood-berserker|shop-berserk-2,shop-berserk-3":   31,
+  "astral-archmage|shop-astral-3":                   31,
+  "astral-archmage|shop-astral-2,shop-astral-3":     31,
+  "void-necromancer|shop-void-3":                    32,
+};
 
-// How strong a player is, for pairing: their rung on the hero ladder plus what
-// they have bought for that hero.
-//
-// This matters now in a way it did not before. The house bot was always drawn
-// from within one rung of the player (the old matchOpponentHero). Between two
-// real players nothing enforced that: the queue paired on STAKE ALONE, so a
-// maxed Astral Archmage holding two 142-damage shop skills could be matched
-// against a starter Pyra for the same money. That is not a duel, it is a
-// transfer, and it is the fastest way to lose every new player you register.
-//
-// The weights are measured, not guessed. A shop skill was first counted as 1
-// against a rung's 2, on the reasoning that a tier should outweigh a purchase.
-// tools/duel-sim/fairness.mts showed that is badly wrong at the bottom of the
-// ladder, where a paid skill roughly doubles your damage - Pyra strikes for 26
-// and her shop skills do 42 and 77. At that weighting valen+0 and valen+2 fell
-// inside the same bracket and the buyer won 70.6% of the time. At 3 every
-// pairing the matchmaker will make sits inside 40-60%.
-const SHOP_SKILL_WEIGHT = 3;
+// Only ever reached by a loadout the calibration has not seen, which today
+// means none: every hero and every subset of its shop skills is in the table
+// above. It exists for the next skill added, and it deliberately prices an
+// unmeasured skill at the mean measured value of a FIRST purchase rather than
+// at zero, so a new skill cannot be used to sit in a bracket below where it
+// plays. Any skill added in bulk must ship with its own calibrated power
+// instead of leaning on this.
+const UNMEASURED_SKILL_POWER = 5;
 
 function powerOf(heroId: string, owned: Record<string, boolean>): number {
-  // every starter is rung 0; the ranked ladder begins above them
-  const idx = HERO_LADDER.indexOf(heroId);
-  const rung = STARTER_HEROES.includes(heroId)
-    ? 0
-    : Math.max(0, idx - (STARTER_HEROES.length - 1));
-  const bought = (HERO_SHOP[heroId] ?? []).filter((id) => owned && owned[id]).length;
-  return rung * 2 + bought * SHOP_SKILL_WEIGHT;
+  const mine = (HERO_SHOP[heroId] ?? [])
+    .filter((id) => owned && owned[id])
+    .sort();
+  const key = mine.length ? `${heroId}|${mine.join(",")}` : heroId;
+  const measured = LOADOUT_POWER[key];
+  if (measured !== undefined) return measured;
+  return (LOADOUT_POWER[heroId] ?? 0) + mine.length * UNMEASURED_SKILL_POWER;
 }
 
-// How far from your own power you will accept, by how long you have waited.
-// Someone at the very top or bottom of the ladder has few true peers, so a
-// fixed bracket would leave them queuing forever; after two minutes they take
-// anyone, because by then the alternative is no duel at all.
-function toleranceFor(waitedMs: number): number {
-  const secs = Math.max(0, waitedMs) / 1000;
-  if (secs >= 120) return 99;
-  return 2 + Math.floor(secs / 20);
+// How far apart two players may be and still be called an even match.
+//
+// This used to open at 2 and widen by 1 every twenty seconds, then return 99
+// after two minutes - at which point any gap at all was accepted. With power
+// now measured, 99 is indefensible: the spread is 32 points, so "99" paired a
+// loadout that wins 8% of its duels against one that wins 73%, for money,
+// because somebody had waited.
+//
+// One point is ln(1.5)/3 of log-odds, so a real gap of 3 is exactly the 60%
+// edge of the band fairness.mts enforces, and rounding to integers can hide
+// half a point at each end. A CHARGED gap of 2 therefore guarantees the fight
+// is inside 40-60%, and 3 does not. So the bracket is 2 and does not widen:
+// there is no number of seconds that makes an uneven duel even.
+//
+// The cost is honest and deliberate - a player with nobody near their strength
+// online waits, rather than being handed a duel they were going to lose. That
+// is the trade asked for, at every stake rather than only the big ones.
+const FAIR_GAP = 2;
+
+function toleranceFor(_waitedMs: number): number {
+  return FAIR_GAP;
 }
 
 // ---------------------------------------------------------------- PvP ----
