@@ -15,94 +15,18 @@
 //
 //   node tools/duel-sim/extract.mjs
 //   node --experimental-strip-types tools/duel-sim/fairness.mts
+import { duel, loadouts, type Loadout } from './policy.ts';
 import * as B from './botlogic.ts';
-const { CARDS, HERO_BASE, HERO_SHOP, MAX_HP, AP_PER_TURN,
-        deal, hit, deckFor, rnd, powerOf, toleranceFor } = B as any;
+const { powerOf, toleranceFor } = B as any;
 
-const HEROES: string[] = Object.keys(HERO_BASE);
 const DUELS = 1200;          // per pairing
 const OPENING_BRACKET = toleranceFor(0);   // what a fresh search accepts
 
-type Side = {
-  hero: string; hp: number; armor: number; ap: number; poison: number;
-  deck: string[]; hand: string[];
-};
-
-function side(hero: string, owned: Record<string, boolean>): Side {
-  const deck = deckFor(hero, owned);
-  return { hero, hp: MAX_HP, armor: 0, ap: AP_PER_TURN, poison: 0, deck, hand: deal(deck) };
-}
-
-// One policy, used by BOTH sides, so any difference in outcome comes from the
-// cards rather than from one side being played better than the other. Heal
-// when badly hurt, otherwise spend AP on the hardest-hitting affordable card.
-function takeTurn(me: Side, foe: Side) {
-  for (let guard = 0; guard < 8; guard++) {
-    const affordable = me.hand
-      .map((id, i) => ({ i, c: CARDS[id] }))
-      .filter((x: any) => x.c && x.c.ap <= me.ap);
-    if (!affordable.length) break;
-
-    let choice = me.hp < MAX_HP * 0.35
-      ? affordable.filter((x: any) => x.c.heal > 0).sort((a: any, b: any) => b.c.heal - a.c.heal)[0]
-      : undefined;
-    if (!choice) {
-      const atk = affordable.filter((x: any) => x.c.damage > 0);
-      choice = atk.length
-        ? atk.sort((a: any, b: any) => b.c.damage - a.c.damage)[0]
-        : affordable.sort((a: any, b: any) => (b.c.armor + b.c.heal) - (a.c.armor + a.c.heal))[0];
-    }
-
-    const c = choice.c;
-    me.ap -= c.ap;
-    me.hand.splice(choice.i, 1);
-    if (c.damage) {
-      const r = hit(c.damage, foe.armor);
-      foe.armor = r.armor;
-      foe.hp = Math.max(0, foe.hp - r.dmg);
-    }
-    if (c.armor) me.armor += c.armor;
-    if (c.heal) me.hp = Math.min(MAX_HP, me.hp + c.heal);
-    if (c.poison) foe.poison += c.poison;
-    if (foe.hp <= 0) return;
-  }
-}
-
-// Returns true if side A won.
-function duel(heroA: string, ownedA: Record<string, boolean>,
-              heroB: string, ownedB: Record<string, boolean>): boolean {
-  const a = side(heroA, ownedA), b = side(heroB, ownedB);
-  let turn = rnd(2) === 0 ? a : b;   // the server flips for initiative too
-
-  for (let t = 0; t < 200; t++) {
-    const other = turn === a ? b : a;
-    takeTurn(turn, other);
-    if (other.hp <= 0) return turn === a;
-
-    // burn ticks on the player being handed the turn, as in the engine
-    if (other.poison > 0) {
-      other.hp = Math.max(0, other.hp - other.poison);
-      other.poison = Math.max(0, other.poison - 2);
-      if (other.hp <= 0) return turn === a;
-    }
-    other.ap = AP_PER_TURN;
-    other.hand = deal(other.deck);
-    turn = other;
-  }
-  return a.hp >= b.hp;             // timeout: closest to alive
-}
-
-// Each hero at each level of investment it can reach.
-const LOADOUTS: { hero: string; owned: Record<string, boolean>; power: number; label: string }[] = [];
-for (const hero of HEROES) {
-  const shop: string[] = HERO_SHOP[hero] ?? [];
-  for (let n = 0; n <= shop.length; n++) {
-    const owned: Record<string, boolean> = {};
-    for (let i = 0; i < n; i++) owned[shop[i]] = true;
-    LOADOUTS.push({ hero, owned, power: powerOf(hero, owned),
-                    label: `${hero}+${n}` });
-  }
-}
+// Every hero at every combination of purchases it can reach, priced by the
+// server's own powerOf, so this measures the pairing rule that is deployed.
+const LOADOUTS = loadouts().map((l: Loadout) => ({
+  ...l, power: powerOf(l.hero, l.owned),
+}));
 
 console.log(`Aetheris PvP fairness, ${DUELS} duels per pairing.`);
 console.log(`Pairings are those the matchmaker makes on a fresh search: power within ` +
