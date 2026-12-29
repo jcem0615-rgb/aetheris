@@ -77,9 +77,21 @@ export function takeTurn(me: Side, foe: Side) {
 }
 
 // Returns true if side A won.
+// A side holding an arbitrary deck, for measuring cards that are not in the
+// shipped tables yet - a generated catalogue has to be measured BEFORE it can
+// be priced, and pricing it is what keeps the matchmaking bracket honest.
+export function sideWithDeck(hero: string, deck: string[]): Side {
+  return { hero, hp: MAX_HP, armor: 0, ap: AP_PER_TURN, poison: 0, deck, hand: deal(deck) };
+}
+
 export function duel(heroA: string, ownedA: Record<string, boolean>,
                      heroB: string, ownedB: Record<string, boolean>): boolean {
-  const a = side(heroA, ownedA), b = side(heroB, ownedB);
+  return duelSides(side(heroA, ownedA), side(heroB, ownedB));
+}
+
+// The one duel loop. duel() and every custom-deck measurement go through this,
+// so a measurement can never quietly diverge from what the simulator plays.
+export function duelSides(a: Side, b: Side): boolean {
   let turn = rnd(2) === 0 ? a : b;   // the server flips for initiative too
 
   for (let t = 0; t < 200; t++) {
