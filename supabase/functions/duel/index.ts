@@ -66,9 +66,9 @@ const HAND_SIZE = 4;
 // the 150 HP pool: base burst already reaches 137 at the top of the ladder, so
 // a 3-AP paid skill can add only a few points of damage before it one-shots
 // from full health. Four of them sit pinned at that cap.
-const CARD_TABLE = "pyra-1,1,31,0,0,0,FLAME DART|pyra-2,1,0,17,0,0,FIRE SHIELD|pyra-3,2,36,0,0,6,SCORCH|pyra-4,2,27,0,17,0,BLAZING HEAL|sylph-1,1,31,0,0,0,GALE SLASH|sylph-2,1,0,17,0,0,WIND STEP|sylph-3,2,36,0,0,6,GALE ARROW|sylph-4,2,27,0,17,0,WIND MEND|valen-1,1,31,0,0,0,SHIELD BASH|valen-2,1,0,17,0,0,IRON BASTION|valen-3,2,41,0,0,0,HEAVY SLAM|valen-4,2,27,20,0,0,FORTIFY|nyx-1,1,31,0,0,0,SHADOW STAB|nyx-2,1,0,17,0,0,SMOKE CLOAK|nyx-3,2,36,0,0,6,VENOM BLADE|nyx-4,2,27,0,17,0,LIFE SIPHON|storm-1,1,36,0,0,0,SPARK STRIKE|storm-2,1,0,20,0,0,STATIC GUARD|storm-3,2,46,0,0,0,LIGHTNING BOLT|storm-4,2,36,0,33,0,ELECTRO MEND|titan-1,1,40,0,0,0,STONE SMASH|titan-2,1,0,22,0,0,TECTONIC BLOCK|titan-3,2,51,0,0,0,EARTHQUAKE|titan-4,2,40,28,0,0,TITAN MEND|chrono-1,1,44,0,0,0,TIME SLASH|chrono-2,1,0,24,0,0,TEMPORAL WARD|chrono-3,2,56,0,0,0,TIME WARP|chrono-4,2,44,0,39,0,HOURGLASS HEAL|valkyrie-1,1,48,0,0,0,HOLY SPEAR|valkyrie-2,1,0,26,0,0,RADIANT SHIELD|valkyrie-3,2,61,0,0,0,CELESTIAL STRIKE|valkyrie-4,2,48,0,43,0,DIVINE MEND|void-1,1,52,0,0,0,DARK BOLT|void-2,1,0,28,0,0,SOUL BARRIER|void-3,2,66,0,0,12,PLAGUE WAVE|void-4,2,45,0,28,0,ABYSSAL DRAIN|berserk-1,1,57,0,0,0,BLOOD AXE|berserk-2,1,0,31,0,0,FRENZIED BLOCK|berserk-3,2,72,0,0,0,BLOODY RAMPAGE|berserk-4,2,57,0,51,0,BLOOD FEAST|astral-1,1,60,0,0,0,STELLAR RAY|astral-2,1,0,32,0,0,COSMIC BARRIER|astral-3,2,77,0,0,0,SUPERNOVA|astral-4,2,60,0,54,0,ASTRAL MEND|shop-pyra-2,2,42,0,0,6,INFERNAL HELLFIRE|shop-pyra-3,3,77,0,0,19,SOLAR SUPERNOVA|shop-sylph-2,2,45,0,0,6,HURRICANE BARRAGE|shop-sylph-3,3,83,0,0,20,HURRICANE APOCALYPSE|shop-valen-2,2,50,8,0,0,AEGIS FORTRESS|shop-valen-3,3,92,27,0,0,DIVINE INVINCIBILITY|shop-nyx-2,2,54,0,0,7,SHADOW ASSASSINATION|shop-nyx-3,3,98,0,0,24,ABSOLUTE SHADOW ECLIPSE|shop-storm-2,2,59,0,0,8,THUNDER GODS WRATH|shop-storm-3,3,108,0,0,26,ZEUS THUNDERSTORM|shop-titan-2,2,65,11,0,0,CONTINENTAL CRUSH|shop-titan-3,3,119,35,0,0,WORLD SHATTERING METEOR|shop-chrono-2,2,72,0,12,0,TEMPORAL REWIND|shop-chrono-3,3,131,0,40,0,ETERNAL TIME COLLAPSE|shop-valkyrie-2,2,78,0,13,0,DIVINE JUDGMENT|shop-valkyrie-3,3,142,0,44,0,HEAVENLY RAGNAROK|shop-void-2,2,82,0,15,0,SOUL HARVEST|shop-void-3,3,142,0,0,38,VOID REALM ANNIHILATION|shop-berserk-2,2,82,0,16,0,APOCALYPSE FRENZY|shop-berserk-3,3,142,0,52,0,RAGING BLOOD GOD RAMPAGE|shop-astral-2,2,82,0,17,0,GALAXY COLLAPSE|shop-astral-3,3,142,0,55,0,BIG BANG UNIVERSE STRIKE";
+const CARD_TABLE = "pyra-1,1,31,0,0,0,FLAME DART|pyra-2,1,0,17,0,0,FIRE SHIELD|pyra-3,2,36,0,0,6,SCORCH|pyra-4,2,27,0,17,0,BLAZING HEAL|pyra-5,1,31,0,0,0,FIRE FANG|sylph-1,1,31,0,0,0,GALE SLASH|sylph-2,1,0,17,0,0,WIND STEP|sylph-3,2,36,0,0,6,GALE ARROW|sylph-4,2,27,0,17,0,WIND MEND|sylph-5,1,31,0,0,0,WIND CUT|valen-1,1,31,0,0,0,SHIELD BASH|valen-2,1,0,17,0,0,IRON BASTION|valen-3,2,41,0,0,0,HEAVY SLAM|valen-4,2,27,20,0,0,FORTIFY|valen-5,1,37,0,0,0,STEEL JAB|nyx-1,1,31,0,0,0,SHADOW STAB|nyx-2,1,0,17,0,0,SMOKE CLOAK|nyx-3,2,36,0,0,6,VENOM BLADE|nyx-4,2,27,0,17,0,LIFE SIPHON|nyx-5,1,31,0,0,0,DUSK NICK|storm-1,1,36,0,0,0,SPARK STRIKE|storm-2,1,0,20,0,0,STATIC GUARD|storm-3,2,46,0,0,0,LIGHTNING BOLT|storm-4,2,36,0,33,0,ELECTRO MEND|storm-5,1,36,0,0,0,ARC TAP|titan-1,1,40,0,0,0,STONE SMASH|titan-2,1,0,22,0,0,TECTONIC BLOCK|titan-3,2,51,0,0,0,EARTHQUAKE|titan-4,2,40,28,0,0,TITAN MEND|titan-5,1,40,0,0,0,ROCK HOOK|chrono-1,1,44,0,0,0,TIME SLASH|chrono-2,1,0,24,0,0,TEMPORAL WARD|chrono-3,2,56,0,0,0,TIME WARP|chrono-4,2,44,0,39,0,HOURGLASS HEAL|chrono-5,1,44,0,0,0,SECOND CUT|valkyrie-1,1,48,0,0,0,HOLY SPEAR|valkyrie-2,1,0,26,0,0,RADIANT SHIELD|valkyrie-3,2,61,0,0,0,CELESTIAL STRIKE|valkyrie-4,2,48,0,43,0,DIVINE MEND|valkyrie-5,1,48,0,0,0,WING EDGE|void-1,1,52,0,0,0,DARK BOLT|void-2,1,0,28,0,0,SOUL BARRIER|void-3,2,66,0,0,12,PLAGUE WAVE|void-4,2,45,0,28,0,ABYSSAL DRAIN|void-5,1,52,0,0,0,GRAVE TAP|berserk-1,1,57,0,0,0,BLOOD AXE|berserk-2,1,0,31,0,0,FRENZIED BLOCK|berserk-3,2,72,0,0,0,BLOODY RAMPAGE|berserk-4,2,57,0,51,0,BLOOD FEAST|berserk-5,1,57,0,0,0,RED NICK|astral-1,1,60,0,0,0,STELLAR RAY|astral-2,1,0,32,0,0,COSMIC BARRIER|astral-3,2,77,0,0,0,SUPERNOVA|astral-4,2,60,0,54,0,ASTRAL MEND|astral-5,1,60,0,0,0,STAR MOTE|shop-pyra-2,2,42,0,0,6,INFERNAL HELLFIRE|shop-pyra-3,3,77,0,0,19,SOLAR SUPERNOVA|shop-sylph-2,2,45,0,0,6,HURRICANE BARRAGE|shop-sylph-3,3,83,0,0,20,HURRICANE APOCALYPSE|shop-valen-2,2,50,8,0,0,AEGIS FORTRESS|shop-valen-3,3,92,27,0,0,DIVINE INVINCIBILITY|shop-nyx-2,2,54,0,0,7,SHADOW ASSASSINATION|shop-nyx-3,3,98,0,0,24,ABSOLUTE SHADOW ECLIPSE|shop-storm-2,2,59,0,0,8,THUNDER GODS WRATH|shop-storm-3,3,108,0,0,26,ZEUS THUNDERSTORM|shop-titan-2,2,65,11,0,0,CONTINENTAL CRUSH|shop-titan-3,3,119,35,0,0,WORLD SHATTERING METEOR|shop-chrono-2,2,72,0,12,0,TEMPORAL REWIND|shop-chrono-3,3,131,0,40,0,ETERNAL TIME COLLAPSE|shop-valkyrie-2,2,78,0,13,0,DIVINE JUDGMENT|shop-valkyrie-3,3,142,0,44,0,HEAVENLY RAGNAROK|shop-void-2,2,82,0,15,0,SOUL HARVEST|shop-void-3,3,142,0,0,38,VOID REALM ANNIHILATION|shop-berserk-2,2,82,0,16,0,APOCALYPSE FRENZY|shop-berserk-3,3,142,0,52,0,RAGING BLOOD GOD RAMPAGE|shop-astral-2,2,82,0,17,0,GALAXY COLLAPSE|shop-astral-3,3,142,0,55,0,BIG BANG UNIVERSE STRIKE";
 
-const BASE_TABLE = "pyra:pyra-1,pyra-2,pyra-3,pyra-4|sylph:sylph-1,sylph-2,sylph-3,sylph-4|valen:valen-1,valen-2,valen-3,valen-4|nyx:nyx-1,nyx-2,nyx-3,nyx-4|storm-knight:storm-1,storm-2,storm-3,storm-4|ironclad-titan:titan-1,titan-2,titan-3,titan-4|chrono-warden:chrono-1,chrono-2,chrono-3,chrono-4|sky-valkyrie:valkyrie-1,valkyrie-2,valkyrie-3,valkyrie-4|void-necromancer:void-1,void-2,void-3,void-4|blood-berserker:berserk-1,berserk-2,berserk-3,berserk-4|astral-archmage:astral-1,astral-2,astral-3,astral-4";
+const BASE_TABLE = "pyra:pyra-1,pyra-2,pyra-3,pyra-4,pyra-5|sylph:sylph-1,sylph-2,sylph-3,sylph-4,sylph-5|valen:valen-1,valen-2,valen-3,valen-4,valen-5|nyx:nyx-1,nyx-2,nyx-3,nyx-4,nyx-5|storm-knight:storm-1,storm-2,storm-3,storm-4,storm-5|ironclad-titan:titan-1,titan-2,titan-3,titan-4,titan-5|chrono-warden:chrono-1,chrono-2,chrono-3,chrono-4,chrono-5|sky-valkyrie:valkyrie-1,valkyrie-2,valkyrie-3,valkyrie-4,valkyrie-5|void-necromancer:void-1,void-2,void-3,void-4,void-5|blood-berserker:berserk-1,berserk-2,berserk-3,berserk-4,berserk-5|astral-archmage:astral-1,astral-2,astral-3,astral-4,astral-5";
 
 const SHOP_TABLE = "pyra:shop-pyra-2,shop-pyra-3|sylph:shop-sylph-2,shop-sylph-3|valen:shop-valen-2,shop-valen-3|nyx:shop-nyx-2,shop-nyx-3|storm-knight:shop-storm-2,shop-storm-3|ironclad-titan:shop-titan-2,shop-titan-3|chrono-warden:shop-chrono-2,shop-chrono-3|sky-valkyrie:shop-valkyrie-2,shop-valkyrie-3|void-necromancer:shop-void-2,shop-void-3|blood-berserker:shop-berserk-2,shop-berserk-3|astral-archmage:shop-astral-2,shop-astral-3";
 
@@ -252,74 +252,84 @@ const HERO_LADDER = Object.keys(HERO_BASE);
 //     competes with the first for the four slots a hand has. So this is a
 //     table of loadouts, not a sum of weights.
 //
-// A hundred skills a hero cannot be tabulated this way and will need a fitted
-// curve carrying that diminishing term. Twenty-two can, exactly, so they are.
-// valen+0 is listed at 4 rather than the 0 its global rating fits. The fit is
-// Bradley-Terry, which assumes one number can describe a loadout against every
-// opponent, and valen breaks that assumption: it has no burn and carries armour
-// where the others heal, which holds up better against the ranked field than
-// against its fellow starters. Swept directly - valen against pyra, sylph and
-// nyx, 2,500 duels each - it wins 49.7% to 51.3% at every signature value from
-// 36 to 48, so against the opponents it will actually be paired with it is
-// already level. Pricing it at its global rating would have put it 4 points
-// below the other three and outside the bracket, which costs two new players
-// the ability to duel each other and buys no fairness at all. fairness.mts
-// checks the pairing this produces rather than taking it on trust.
+// Recalibrated in December for the 5-card base deck. deal() draws 4, so a
+// 4-card deck drew itself whole every turn and a 5-card one draws 4 of 5: every
+// base card fell from certain to 80%, which moved every number in this table.
+// The spread widened from 22 points to 22 with the floor reset to 0, and the
+// mean value of a bought skill came out at 3.3 rather than 4.6.
+//
+// valen+0 is listed at 0 rather than the 3 its global rating fits - the same
+// disagreement as before, now pointing the other way. The fit is Bradley-Terry,
+// which assumes one number can describe a loadout against every opponent, and
+// valen breaks that assumption: no burn, and armour where the others heal,
+// which holds up better against the ranked field than against its fellow
+// starters. Swept directly against pyra, sylph and nyx at 4,000 duels a
+// pairing, valen wins 50.6%. Charging it the fitted 3 against their 0 would put
+// it outside the bracket of 2 from the only opponents it can actually meet, so
+// a new Valen player could not duel a new Pyra player - the precise failure the
+// bracket exists to prevent. Within the bracket valen meets only those three
+// and the two cheapest first purchases, and fairness.mts checks every one of
+// those pairings rather than taking this on trust.
+//
+// A hundred skills a hero cannot be tabulated this way. The market catalogue is
+// priced by TIER instead: every skill of one (hero, tier) is generated to the
+// same value, so power depends on which tiers are carried rather than on which
+// of 4,561 loadouts a player holds.
 const LOADOUT_POWER: Record<string, number> = {
-  "valen"                                       :   4,   // valen+0
-  "pyra"                                        :   4,   // pyra+0
-  "sylph"                                       :   4,   // sylph+0
-  "nyx"                                         :   4,   // nyx+0
-  "pyra|shop-pyra-2"                            :   5,   // pyra+2
-  "sylph|shop-sylph-2"                          :   6,   // sylph+2
-  "valen|shop-valen-2"                          :  11,   // valen+2
-  "nyx|shop-nyx-2"                              :  11,   // nyx+2
-  "pyra|shop-pyra-2,shop-pyra-3"                :  13,   // pyra+2&3
-  "storm-knight"                                :  13,   // storm-knight+0
-  "pyra|shop-pyra-3"                            :  14,   // pyra+3
-  "sylph|shop-sylph-2,shop-sylph-3"             :  15,   // sylph+2&3
-  "storm-knight|shop-storm-2"                   :  15,   // storm-knight+2
-  "sylph|shop-sylph-3"                          :  16,   // sylph+3
-  "ironclad-titan"                              :  16,   // ironclad-titan+0
-  "valen|shop-valen-2,shop-valen-3"             :  17,   // valen+2&3
-  "valen|shop-valen-3"                          :  18,   // valen+3
-  "nyx|shop-nyx-2,shop-nyx-3"                   :  18,   // nyx+2&3
-  "chrono-warden"                               :  18,   // chrono-warden+0
-  "nyx|shop-nyx-3"                              :  19,   // nyx+3
-  "storm-knight|shop-storm-2,shop-storm-3"      :  20,   // storm-knight+2&3
-  "ironclad-titan|shop-titan-2"                 :  20,   // ironclad-titan+2
-  "storm-knight|shop-storm-3"                   :  21,   // storm-knight+3
-  "chrono-warden|shop-chrono-2"                 :  21,   // chrono-warden+2
-  "sky-valkyrie|shop-valkyrie-2"                :  22,   // sky-valkyrie+2
-  "void-necromancer|shop-void-2"                :  22,   // void-necromancer+2
-  "sky-valkyrie"                                :  23,   // sky-valkyrie+0
-  "void-necromancer"                            :  23,   // void-necromancer+0
-  "ironclad-titan|shop-titan-3"                 :  25,   // ironclad-titan+3
-  "ironclad-titan|shop-titan-2,shop-titan-3"    :  25,   // ironclad-titan+2&3
-  "blood-berserker"                             :  25,   // blood-berserker+0
-  "blood-berserker|shop-berserk-2"              :  25,   // blood-berserker+2
-  "astral-archmage"                             :  25,   // astral-archmage+0
-  "chrono-warden|shop-chrono-2,shop-chrono-3"   :  26,   // chrono-warden+2&3
-  "void-necromancer|shop-void-2,shop-void-3"    :  26,   // void-necromancer+2&3
-  "astral-archmage|shop-astral-2"               :  26,   // astral-archmage+2
-  "chrono-warden|shop-chrono-3"                 :  27,   // chrono-warden+3
-  "sky-valkyrie|shop-valkyrie-3"                :  27,   // sky-valkyrie+3
-  "sky-valkyrie|shop-valkyrie-2,shop-valkyrie-3":  27,   // sky-valkyrie+2&3
-  "void-necromancer|shop-void-3"                :  28,   // void-necromancer+3
-  "blood-berserker|shop-berserk-3"              :  28,   // blood-berserker+3
-  "blood-berserker|shop-berserk-2,shop-berserk-3":  28,   // blood-berserker+2&3
-  "astral-archmage|shop-astral-3"               :  29,   // astral-archmage+3
-  "astral-archmage|shop-astral-2,shop-astral-3" :  29,   // astral-archmage+2&3
+  "pyra"                                        :   0,   // pyra+0
+  "sylph"                                       :   0,   // sylph+0
+  "nyx"                                         :   0,   // nyx+0
+  "valen"                                       :   0,   // valen+0  (fit says 3; see above)
+  "pyra|shop-pyra-2"                            :   1,   // pyra+2
+  "sylph|shop-sylph-2"                          :   2,   // sylph+2
+  "nyx|shop-nyx-2"                              :   6,   // nyx+2
+  "storm-knight"                                :   6,   // storm-knight+0
+  "pyra|shop-pyra-2,shop-pyra-3"                :   8,   // pyra+2&3
+  "valen|shop-valen-2"                          :   8,   // valen+2
+  "pyra|shop-pyra-3"                            :   9,   // pyra+3
+  "sylph|shop-sylph-2,shop-sylph-3"             :   9,   // sylph+2&3
+  "sylph|shop-sylph-3"                          :  10,   // sylph+3
+  "storm-knight|shop-storm-2"                   :  10,   // storm-knight+2
+  "ironclad-titan"                              :  11,   // ironclad-titan+0
+  "valen|shop-valen-3"                          :  12,   // valen+3
+  "valen|shop-valen-2,shop-valen-3"             :  12,   // valen+2&3
+  "nyx|shop-nyx-3"                              :  12,   // nyx+3
+  "nyx|shop-nyx-2,shop-nyx-3"                   :  12,   // nyx+2&3
+  "storm-knight|shop-storm-3"                   :  13,   // storm-knight+3
+  "chrono-warden"                               :  13,   // chrono-warden+0
+  "storm-knight|shop-storm-2,shop-storm-3"      :  14,   // storm-knight+2&3
+  "ironclad-titan|shop-titan-2"                 :  14,   // ironclad-titan+2
+  "chrono-warden|shop-chrono-2"                 :  15,   // chrono-warden+2
+  "sky-valkyrie"                                :  16,   // sky-valkyrie+0
+  "void-necromancer"                            :  16,   // void-necromancer+0
+  "void-necromancer|shop-void-2"                :  16,   // void-necromancer+2
+  "sky-valkyrie|shop-valkyrie-2"                :  17,   // sky-valkyrie+2
+  "ironclad-titan|shop-titan-3"                 :  18,   // ironclad-titan+3
+  "ironclad-titan|shop-titan-2,shop-titan-3"    :  18,   // ironclad-titan+2&3
+  "blood-berserker"                             :  18,   // blood-berserker+0
+  "blood-berserker|shop-berserk-2"              :  18,   // blood-berserker+2
+  "astral-archmage"                             :  18,   // astral-archmage+0
+  "astral-archmage|shop-astral-2"               :  18,   // astral-archmage+2
+  "chrono-warden|shop-chrono-3"                 :  19,   // chrono-warden+3
+  "chrono-warden|shop-chrono-2,shop-chrono-3"   :  19,   // chrono-warden+2&3
+  "sky-valkyrie|shop-valkyrie-2,shop-valkyrie-3":  19,   // sky-valkyrie+2&3
+  "sky-valkyrie|shop-valkyrie-3"                :  20,   // sky-valkyrie+3
+  "void-necromancer|shop-void-2,shop-void-3"    :  20,   // void-necromancer+2&3
+  "blood-berserker|shop-berserk-3"              :  20,   // blood-berserker+3
+  "blood-berserker|shop-berserk-2,shop-berserk-3":  20,   // blood-berserker+2&3
+  "astral-archmage|shop-astral-3"               :  21,   // astral-archmage+3
+  "astral-archmage|shop-astral-2,shop-astral-3" :  21,   // astral-archmage+2&3
+  "void-necromancer|shop-void-3"                :  22,   // void-necromancer+3
 };
 
 // Only ever reached by a loadout the calibration has not seen, which today
 // means none: every hero and every subset of its shop skills is in the table
 // above. It exists for the next skill added, and it deliberately prices an
-// unmeasured skill at the mean measured value of a FIRST purchase rather than
+// unmeasured skill at the mean measured value of a bought skill (3.3) rather than
 // at zero, so a new skill cannot be used to sit in a bracket below where it
 // plays. Any skill added in bulk must ship with its own calibrated power
 // instead of leaning on this.
-const UNMEASURED_SKILL_POWER = 5;
+const UNMEASURED_SKILL_POWER = 3;
 
 function powerOf(heroId: string, owned: Record<string, boolean>): number {
   const mine = (HERO_SHOP[heroId] ?? [])
