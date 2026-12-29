@@ -143,6 +143,51 @@ async function tossFace(serverSeed: string, clientSeed: string, duelId: string) 
 
 const TOSS_SECONDS = 20;
 
+// How many bought skills a player may take into one duel.
+//
+// deckFor builds the deck as the base four plus whatever is passed to it, and
+// deal draws four cards at random from the whole of it, so every extra card
+// thins the odds on the ones that matter. At two skills a given card reaches
+// your hand 66.7% of the time; at ten, 28.6%; at a hundred, 3.8%. Measured
+// head to head, buying a second skill already costs about two points of win
+// rate - clearly negative for titan, chrono, valkyrie, void and astral -
+// because the cheap card dilutes the draw on the dear one.
+//
+// Two is deliberately the most anybody owns today, so nothing changes for a
+// current player: equipping defaults to everything they have. What it adds is
+// the ability to bring FEWER - one strong skill in a five-card deck draws at
+// 80% where two in a six-card deck draw at 67% each - which turns the shop
+// from "buy a card you cannot refuse to draw" into a choice.
+//
+// Raising this is not a free parameter. Each slot widens the loadout space the
+// power table has to cover, and the table is what keeps the bracket honest, so
+// a new slot means a new calibration run before it ships.
+const EQUIP_SLOTS = 2;
+
+// Which of a hero's bought skills this player is actually bringing.
+//
+// An absent or malformed entry means "bring everything you own", which is what
+// every player does today. An entry that is present but empty means they chose
+// to bring nothing, and that is a legitimate choice: the base four alone draw
+// at 100%. Anything they do not own is dropped rather than trusted, so a
+// tampered list cannot equip a skill that was never paid for, and the list is
+// cut to EQUIP_SLOTS so it cannot be used to stuff a deck either.
+function equippedFor(
+  heroId: string,
+  owned: Record<string, boolean>,
+  equipped: Record<string, unknown>,
+): Record<string, boolean> {
+  const shop = HERO_SHOP[heroId] ?? [];
+  const ownedHere = shop.filter((id) => owned && owned[id]);
+  const chosen = equipped ? equipped[heroId] : undefined;
+  const list = Array.isArray(chosen)
+    ? chosen.filter((id) => typeof id === "string" && ownedHere.includes(id))
+    : ownedHere;
+  const out: Record<string, boolean> = {};
+  for (const id of list.slice(0, EQUIP_SLOTS)) out[String(id)] = true;
+  return out;
+}
+
 function deckFor(heroId: string, owned: Record<string, boolean>): string[] {
   const deck = [...(HERO_BASE[heroId] ?? HERO_BASE["pyra"])];
   for (const id of (HERO_SHOP[heroId] ?? [])) {
@@ -544,7 +589,7 @@ Deno.serve(async (req: Request) => {
   const action = String(body.action ?? "");
 
   const { data: profile } = await sb.from("profiles")
-    .select("user_id, email, nickname, wallet, wins, xp, approved, frozen, active_hero, unlocked_heroes, unlocked_skills")
+    .select("user_id, email, nickname, wallet, wins, xp, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills")
     .eq("user_id", uid).maybeSingle();
 
   if (!profile) return json({ error: "No profile" }, 403);
@@ -586,8 +631,13 @@ Deno.serve(async (req: Request) => {
     const myHero = profile.active_hero;
     const myNick = profile.nickname ?? "Challenger";
     const owned = (profile.unlocked_skills ?? {}) as Record<string, boolean>;
+    // Power is what you BRING, not what you own. Pricing the collection would
+    // push a player into a harder bracket for skills sitting on the shelf, and
+    // the power table is keyed on subsets of a hero's shop skills - which is
+    // exactly what an equipped set is - so the same table serves both.
+    const myEquipped = equippedFor(myHero, owned, (profile.equipped_skills ?? {}) as Record<string, unknown>);
 
-    const myPower = powerOf(myHero, owned);
+    const myPower = powerOf(myHero, myEquipped);
 
     // Everyone waiting at this stake, oldest first, and then the first one
     // close enough in power to be a fair fight. The bracket used is the WIDER
@@ -615,11 +665,12 @@ Deno.serve(async (req: Request) => {
 
       if (claimed?.length) {
         const { data: foe } = await sb.from("profiles")
-          .select("user_id, nickname, wallet, active_hero, unlocked_skills")
+          .select("user_id, nickname, wallet, active_hero, unlocked_skills, equipped_skills")
           .eq("user_id", waiting.user_id).maybeSingle();
 
         const foeOwned = (foe?.unlocked_skills ?? {}) as Record<string, boolean>;
         const foeHero = foe?.active_hero ?? waiting.hero ?? "pyra";
+        const foeEquipped = equippedFor(foeHero, foeOwned, (foe?.equipped_skills ?? {}) as Record<string, unknown>);
 
         // They may have spent their balance while waiting. Drop them and let
         // the caller search again rather than pairing into a duel that cannot
@@ -630,8 +681,8 @@ Deno.serve(async (req: Request) => {
         }
 
         const iAmA = rnd(2) === 0;
-        const meSide  = newSide(uid, myNick, myHero, owned);
-        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeOwned);
+        const meSide  = newSide(uid, myNick, myHero, myEquipped);
+        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeEquipped);
 
         // Draw the seed and publish only its hash. Turn order is no longer
         // decided here at all - it comes out of the toss, after one of them

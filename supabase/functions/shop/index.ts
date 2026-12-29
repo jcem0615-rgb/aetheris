@@ -59,6 +59,13 @@ function json(body: unknown, status = 200) {
 
 const db = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
+// How many bought skills a player may take into one duel. The duel function
+// is the authority - it clamps whatever it reads to its own EQUIP_SLOTS, so a
+// drift here cannot smuggle a bigger deck into a duel. It is repeated so the
+// player is TOLD "you can take 2" when they try for a third, rather than
+// saving a third that silently never gets drawn. If one moves, move both.
+const EQUIP_SLOTS = 2;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -78,7 +85,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: p } = await sb
     .from("profiles")
-    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, approved, frozen")
+    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, equipped_skills, approved, frozen")
     .eq("user_id", uid)
     .maybeSingle();
 
@@ -153,6 +160,54 @@ Deno.serve(async (req: Request) => {
     await sb.from("profiles").update({ unlocked_skills: nextSkills }).eq("user_id", uid);
 
     return json({ skillId, price: skill.price, balance: bal?.[0]?.post_balance, unlocked_skills: nextSkills });
+  }
+
+  // ---- choose which owned skills to take into a duel ----------------------
+  // Owning a skill and bringing it are now separate things. deckFor builds the
+  // deck as the base four plus the EQUIPPED skills and deal draws four cards
+  // from the whole of it, so each extra card thins the odds on the rest: one
+  // skill in a five-card deck draws at 80%, two in a six-card deck at 67% each.
+  // Without this a purchase was a card you could not refuse to draw, which is
+  // why buying the cheap skill measurably weakened five of the eleven heroes.
+  //
+  // This has to live on the server even though it spends nothing, because what
+  // a player equips sets their matchmaking power and therefore who they are
+  // paired against for money. guard_profile_columns refuses equipped_skills
+  // from a player's own token, so this function is the only way in.
+  if (action === "equipSkills") {
+    const heroId = String(body.heroId ?? "");
+    if (!owned.includes(heroId)) return json({ error: "You do not own that hero" }, 403);
+
+    const wanted = Array.isArray(body.skillIds) ? body.skillIds : [];
+    if (wanted.length > EQUIP_SLOTS) {
+      return json({ error: `You can take ${EQUIP_SLOTS} skills into a duel` }, 400);
+    }
+
+    // Every id has to be a real skill, belong to THIS hero, and be one the
+    // player has actually paid for. Anything else is refused outright rather
+    // than quietly dropped, so a player who mis-clicks is told, and a tampered
+    // request cannot equip a skill that was never bought.
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const raw of wanted) {
+      const id = String(raw);
+      const skill = SKILLS[id];
+      if (!skill) return json({ error: `Unknown skill: ${id}` }, 400);
+      if (skill.hero !== heroId) return json({ error: `${id} is not a skill for that hero` }, 400);
+      if (!skills[id]) return json({ error: `You do not own ${id}` }, 403);
+      if (seen.has(id)) return json({ error: `${id} listed twice` }, 400);
+      seen.add(id);
+      list.push(id);
+    }
+
+    // Stored per hero, so switching champion does not re-arm the wrong deck.
+    const current = (p.equipped_skills as Record<string, unknown>) ?? {};
+    const nextEquipped = { ...current, [heroId]: list };
+    const { error } = await sb.from("profiles")
+      .update({ equipped_skills: nextEquipped }).eq("user_id", uid);
+    if (error) return json({ error: error.message }, 400);
+
+    return json({ heroId, skillIds: list, slots: EQUIP_SLOTS, equipped_skills: nextEquipped });
   }
 
   return json({ error: `Unknown action: ${action}` }, 400);
