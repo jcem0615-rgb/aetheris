@@ -31,6 +31,17 @@ const HERO_STRIKE = {
   'astral-archmage': 60,
 };
 
+// The shipped card ids use a short prefix per hero - storm-1, titan-1,
+// valkyrie-1 - not the hero id, and the paid skills follow it too
+// (shop-storm-2). Generated ids must use the same prefix or the catalogue
+// would be the one place in the game that names heroes differently.
+const SHORT = {
+  'pyra': 'pyra', 'sylph': 'sylph', 'valen': 'valen', 'nyx': 'nyx',
+  'storm-knight': 'storm', 'ironclad-titan': 'titan', 'chrono-warden': 'chrono',
+  'sky-valkyrie': 'valkyrie', 'void-necromancer': 'void',
+  'blood-berserker': 'berserk', 'astral-archmage': 'astral',
+};
+
 // ---- tiers ----------------------------------------------------------------
 // 95 sold skills split across five tiers. The counts fall off steeply so the
 // collection reads as a collection: commons are the bulk, a Mythic is an event.
@@ -197,7 +208,7 @@ export function marketSkills(hero) {
     }
     used.add(name);
     out.push({
-      id: `sk-${hero}-${String(i + 1).padStart(2, '0')}`,
+      id: `sk-${SHORT[hero]}-${String(i + 1).padStart(2, '0')}`,
       hero, index: i, tier: t.key, rank: t.rank, price: t.price,
       archetype, riderFrac, ap: t.ap, budget, name, ...s,
     });
@@ -237,12 +248,31 @@ const BASE_FIFTH = {
   'astral-archmage':  { type: 'strike', color: 'indigo',  name: 'STAR MOTE' },
 };
 
+// Valen's fifth card is dearer than its own strike, and it has to be.
+//
+// Going from a 4-card base deck to a 5-card one drops every base card from
+// certain to 80%, and that costs a BURST hero more than a sustain one: Valen
+// wins on a 41-damage signature and has no burn to fall back on when the draw
+// misses. Recalibrated at 31 damage like everyone else, Valen came out at
+// -18.4 power against -13.1 for pyra, sylph and nyx - a 5.3 point gap where all
+// four had been level, and wider than the bracket of 2, so a Valen player and a
+// Pyra player could not have been paired at all.
+//
+// Swept against the three starters it actually meets, 4,000 duels a pairing:
+// 31 damage gives 44.6%, 36 gives 47.8%, 37 gives 50.6%, 38 gives 49.2%, and 39
+// jumps to 54.5%. That jump between 38 and 39 is a kill threshold, not a
+// gradient - the same step function that made Valen's signature impossible to
+// land level - so 37 is chosen over 38 for sitting further below the cliff
+// where sampling variance cannot push it over.
+const BASE_FIFTH_DAMAGE = { 'valen': 37 };
+
 export function baseFifth(hero) {
   const b = BASE_FIFTH[hero];
-  // Same 1 AP strike damage the hero's own slot-1 card deals, so the fifth card
-  // sits on the curve rather than beside it.
-  return { id: `${hero}-5`, hero, ap: 1, damage: HERO_STRIKE[hero],
+  // Otherwise the same 1 AP strike damage the hero's own slot-1 card deals, so
+  // the fifth card sits on the curve rather than beside it.
+  return { id: `${SHORT[hero]}-5`, hero, ap: 1,
+           damage: BASE_FIFTH_DAMAGE[hero] ?? HERO_STRIKE[hero],
            armor: 0, heal: 0, poison: 0, ...b };
 }
 
-export { BASE_FIFTH };
+export { BASE_FIFTH, SHORT, BASE_FIFTH_DAMAGE };

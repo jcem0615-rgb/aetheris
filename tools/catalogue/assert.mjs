@@ -69,12 +69,17 @@ for (const h of G.HEROES) {
 }
 ok('equal value inside every (hero, tier), to within rounding');
 
-// --- the fifth base card sits on the hero's own curve
+// --- the fifth base card sits on the hero's own curve, unless it is one of the
+//     documented exceptions - an undocumented one is how a hero quietly drifts
+//     out of its bracket
 for (const h of G.HEROES) {
   const f = G.baseFifth(h);
-  if (f.damage !== G.HERO_STRIKE[h]) { fail(`${h} fifth base card off the curve`); break; }
+  const want = G.BASE_FIFTH_DAMAGE[h] ?? G.HERO_STRIKE[h];
+  if (f.damage !== want) { fail(`${h} fifth base card off the curve`); break; }
+  if (f.damage !== G.HERO_STRIKE[h] && !(h in G.BASE_FIFTH_DAMAGE)) { fail(`${h} differs with no reason recorded`); break; }
 }
-ok('the 5th base card matches each hero\'s own strike damage');
+ok('the 5th base card is on each hero\'s curve, bar ' +
+   Object.keys(G.BASE_FIFTH_DAMAGE).join(', ') + ' (measured, reason in the generator)');
 
 console.log(bad ? `\n${bad} FAILED` : '\nEvery catalogue invariant holds.');
 process.exit(bad ? 1 : 0);
