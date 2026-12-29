@@ -3651,12 +3651,13 @@
             if (!supabaseClient || !authSession) return null;
             const { data, error } = await supabaseClient
                 .from('profiles')
-                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, registration_ref, role')
+                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, registration_ref, role')
                 .eq('user_id', authSession.user.id)
                 .maybeSingle();
             if (error || !data) return null;
 
             data.unlockedSkills = data.unlocked_skills || {};
+            data.equipped_skills = data.equipped_skills || {};
             data.unlocked_heroes = data.unlocked_heroes || [];
             return data;
         }
@@ -4501,31 +4502,116 @@
         }
         window.purchaseHero = purchaseHero;
 
+        // Must match EQUIP_SLOTS in the duel and shop functions. The duel engine
+        // clamps to its own value whatever this sends, so a drift here cannot
+        // get a bigger deck into a duel - it would only mislead the player.
+        const EQUIP_SLOTS = 2;
+
+        // Which owned skills this hero is carrying. Mirrors equippedFor() on the
+        // server: an absent entry means "everything you own", which is what every
+        // player starts out doing, and anything no longer owned is dropped.
+        function equippedList(heroId) {
+            if (!currentUser) return [];
+            const ownedIds = (shopSkillsMap[heroId] || [])
+                .map(sk => sk.id)
+                .filter(id => (currentUser.unlockedSkills || {})[id]);
+            const chosen = (currentUser.equipped_skills || {})[heroId];
+            const list = Array.isArray(chosen)
+                ? chosen.filter(id => ownedIds.includes(id))
+                : ownedIds;
+            return list.slice(0, EQUIP_SLOTS);
+        }
+
+        // Four cards are drawn from a deck of four base skills plus whatever is
+        // equipped, so the chance of seeing any ONE named card is 4/deck. This is
+        // the whole reason equipping exists and the player is shown the actual
+        // number rather than being told to trust that less can be more.
+        function drawOdds(equippedCount) {
+            return Math.round((4 / (4 + equippedCount)) * 100);
+        }
+
         function renderShopSkills() {
             const container = document.getElementById('shop-skills-container');
             if (!container || !currentUser) return;
             const activeHero = currentUser.active_hero || 'pyra';
             const skillsList = shopSkillsMap[activeHero] || [];
             if (!currentUser.unlockedSkills) currentUser.unlockedSkills = {};
+            if (!currentUser.equipped_skills) currentUser.equipped_skills = {};
 
-            container.innerHTML = skillsList.map(skill => {
+            const equipped = equippedList(activeHero);
+            const ownsAny = skillsList.some(sk => currentUser.unlockedSkills[sk.id]);
+
+            // Only shown once they own something - there is nothing to decide
+            // before that, and a slot counter on an empty shelf is just noise.
+            const header = !ownsAny ? '' : `
+                <div class="bg-slate-900/60 border border-amber-500/30 rounded-2xl p-3 mb-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-cinzel text-xs font-bold text-amber-400">
+                            CARRYING ${equipped.length} OF ${EQUIP_SLOTS}
+                        </span>
+                        <span class="text-[10px] text-slate-300">
+                            Deck ${4 + equipped.length} cards &bull; you draw any one card ${drawOdds(equipped.length)}% of turns
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
+                        Every skill you carry is shuffled into the same deck you draw four cards from,
+                        so carrying more thins the odds on each. Carrying one strong skill draws it
+                        ${drawOdds(1)}% of turns; carrying two draws each ${drawOdds(2)}%. You keep what you
+                        bought either way - this only sets what you take into the arena.
+                    </p>
+                </div>`;
+
+            container.innerHTML = header + skillsList.map(skill => {
                 const isOwned = currentUser.unlockedSkills[skill.id];
+                const isEquipped = equipped.includes(skill.id);
+                const full = equipped.length >= EQUIP_SLOTS && !isEquipped;
+                let right;
+                if (!isOwned) {
+                    right = `<button onclick="window.purchaseSkill('${skill.id}', ${skill.cost})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow">Buy ${coins(skill.cost)}</button>`;
+                } else if (isEquipped) {
+                    right = `<button onclick="window.toggleEquip('${skill.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow">Carrying &bull; tap to leave</button>`;
+                } else {
+                    right = `<button onclick="window.toggleEquip('${skill.id}')" ${full ? 'disabled' : ''} class="px-3 py-1.5 ${full ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-white'} text-xs font-bold rounded-xl shadow">${full ? 'Slots full' : 'Carry this'}</button>`;
+                }
                 return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 card-hover">
+                    <div class="bg-slate-900 border ${isEquipped ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 card-hover">
                         <div class="space-y-0.5">
-                            <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">AP: ${skill.ap} • ${skill.type.toUpperCase()}</span>
+                            <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">AP: ${skill.ap} • ${skill.type.toUpperCase()}${isOwned ? ' • OWNED' : ''}</span>
                             <h3 class="font-cinzel text-sm font-bold text-white">${skill.name}</h3>
                             <p class="text-[10px] text-slate-400">${skill.desc}</p>
                         </div>
-                        <div>
-                            ${isOwned ? '<span class="text-xs text-emerald-400 font-bold">Owned ✓</span>' :
-                              `<button onclick="window.purchaseSkill('${skill.id}', ${skill.cost})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow">Buy ${coins(skill.cost)}</button>`}
-                        </div>
+                        <div>${right}</div>
                     </div>
                 `;
             }).join('');
         }
         window.renderShopSkills = renderShopSkills;
+
+        // Equipping spends nothing, but it sets matchmaking power, so the server
+        // decides it. The reply is authoritative: the local copy is replaced with
+        // what was actually stored rather than with what was clicked.
+        async function toggleEquip(skillId) {
+            if (!currentUser) return;
+            const heroId = currentUser.active_hero || 'pyra';
+            const cur = equippedList(heroId);
+            let next;
+            if (cur.includes(skillId)) {
+                next = cur.filter(id => id !== skillId);
+            } else {
+                if (cur.length >= EQUIP_SLOTS) {
+                    alert(`You can carry ${EQUIP_SLOTS} skills into a duel. Leave one behind first.`);
+                    return;
+                }
+                next = cur.concat([skillId]);
+            }
+            const { data, error } = await callFunction('shop', {
+                action: 'equipSkills', heroId, skillIds: next,
+            });
+            if (error) { alert(error); return; }
+            currentUser.equipped_skills = data.equipped_skills || {};
+            renderShopSkills();
+        }
+        window.toggleEquip = toggleEquip;
 
         async function purchaseSkill(skillId, cost) {
             if (!currentUser) return;
@@ -4547,7 +4633,14 @@
 
             updateWalletDisplay();
             renderShopSkills();
-            alert('Skill purchased successfully!');
+            // A fresh purchase is carried by default, because equipped_skills has
+            // no entry for this hero yet and an absent entry means "everything you
+            // own" on both sides. Say so, or a player who just spent 500 AC is
+            // left wondering whether they have to arm it before it counts.
+            const carried = equippedList(currentUser.active_hero || 'pyra');
+            alert(carried.includes(skillId)
+                ? `Skill purchased. You are carrying it into your next duel (${carried.length} of ${EQUIP_SLOTS}).`
+                : 'Skill purchased. Your slots are full, so tap Carry this to swap it in.');
         }
         window.purchaseSkill = purchaseSkill;
 
