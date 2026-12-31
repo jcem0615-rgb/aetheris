@@ -1057,7 +1057,13 @@
                 <span class="font-cinzel text-[10px] font-bold text-amber-400">SKILL DECK (SHUFFLED)</span>
                 <button id="btn-end-turn" onclick="window.endDuelTurn()" class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white font-bold text-[10px] rounded-xl shadow transition">End Turn & Attack</button>
             </div>
-            <div id="shuffled-hand-container" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+            <div class="flex gap-2 items-start">
+                <div id="shuffled-hand-container" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+                <!-- Buff items, beside the skills they buff. Hidden until a
+                     player actually carries some, so a duel without items looks
+                     exactly as it did before. -->
+                <div id="duel-items-panel" class="w-24 sm:w-32 shrink-0 space-y-1 hidden"></div>
+            </div>
         </div>
     </div>
 
@@ -5060,6 +5066,8 @@
 
             if (duelState.log) set('fs-battle-log', `[Arena]: ${duelState.log}`);
 
+            renderDuelItems();
+
             const handContainer = document.getElementById('shuffled-hand-container');
             if (!handContainer) return;
 
@@ -6929,6 +6937,95 @@
 
         // Long enough for the bolt to land and the impact to read.
         const FX_SETTLE_MS = 900;
+
+        // One line describing what an item does, built from the same fields the
+        // engine applies, so the panel cannot promise something the server will
+        // not do.
+        function itemEffectText(it) {
+            const bits = [];
+            if (it.heal)    bits.push(`+${it.heal} HP`);
+            if (it.armor)   bits.push(`+${it.armor} armor`);
+            if (it.damage)  bits.push(`${it.damage} dmg`);
+            if (it.empower) bits.push(`+${it.empower} next hit`);
+            if (it.ap)      bits.push(`+${it.ap} AP`);
+            if (it.draw)    bits.push(`+${it.draw} card${it.draw > 1 ? 's' : ''}`);
+            if (it.purge)   bits.push('cleanse');
+            return bits.join(', ');
+        }
+
+        const ITEM_TIER_PANEL = {
+            'I': 'border-slate-600', 'II': 'border-sky-600', 'III': 'border-violet-500',
+            'IV': 'border-amber-500', 'V': 'border-rose-400',
+        };
+
+        function renderDuelItems() {
+            const panel = document.getElementById('duel-items-panel');
+            if (!panel) return;
+            const mine = (duelState && duelState.items) || [];
+            const theirs = (duelState && duelState.enemyItems) || [];
+            if (!mine.length && !theirs.length) { panel.classList.add('hidden'); panel.innerHTML = ''; return; }
+            panel.classList.remove('hidden');
+
+            const banked = (duelState && duelState.myEmpower) || 0;
+            const myTurn = duelState && duelState.myTurn;
+
+            const buttons = mine.map((it, i) => {
+                // Usable only on your own turn and only off cooldown - the same
+                // two conditions the server checks, so the button is never
+                // offering something that will come back refused.
+                const usable = it.ready && myTurn;
+                return `
+                    <button onclick="window.useDuelItem(${i})" ${usable ? '' : 'disabled'}
+                            title="${it.name} - ${itemEffectText(it)} - every ${it.cooldown} turns"
+                            class="w-full text-left rounded-lg border ${ITEM_TIER_PANEL[it.tier] || 'border-slate-700'} ${usable ? 'bg-slate-900 hover:bg-slate-800' : 'bg-slate-950 opacity-60 cursor-not-allowed'} p-1.5">
+                        <div class="text-[8px] font-bold ${it.ready ? 'text-emerald-400' : 'text-slate-500'}">
+                            ${it.ready ? 'READY' : it.readyIn + ' TURN' + (it.readyIn > 1 ? 'S' : '')}
+                        </div>
+                        <div class="font-cinzel text-[9px] font-bold text-white leading-tight">${it.name}</div>
+                        <div class="text-[8px] text-slate-400 leading-tight">${itemEffectText(it)}</div>
+                    </button>`;
+            }).join('');
+
+            const bankedRow = banked > 0
+                ? `<div class="text-[8px] text-amber-300 font-bold text-center py-0.5">+${banked} banked</div>`
+                : '';
+
+            // The opponent's items are shown too. A hand is secret because it is
+            // a decision not yet made; a carried item is a standing capability,
+            // and hiding it would only have the player guess at what the board
+            // already knows.
+            const foeRow = theirs.length ? `
+                <div class="pt-1 mt-1 border-t border-slate-800">
+                    <div class="text-[8px] text-slate-500 font-bold mb-0.5">THEIRS</div>
+                    ${theirs.map(it => `<div class="text-[8px] ${it.ready ? 'text-slate-300' : 'text-slate-600'} leading-tight" title="${itemEffectText(it)}">${it.ready ? '&bull;' : it.readyIn} ${it.name}</div>`).join('')}
+                </div>` : '';
+
+            panel.innerHTML = `<div class="text-[8px] text-amber-400 font-bold">ITEMS</div>${buttons}${bankedRow}${foeRow}`;
+        }
+
+        // Activating an item is a server decision. Nothing here applies an
+        // effect - it asks, and the board redraws from whatever the server says
+        // happened. Routed through duelAction like every other move, so it
+        // shares the same busy lock and sequence number: without that, two taps
+        // in quick succession would both be sent and the second refused as
+        // stale, which reads to a player as the button not working.
+        async function useDuelItem(slot) {
+            if (!duelState) return;
+            const it = (duelState.items || [])[slot];
+            if (!it) return;
+            if (!duelState.myTurn) { setBattleLog('You can use an item on your own turn.'); return; }
+            if (!it.ready) { setBattleLog(`${it.name} is ready in ${it.readyIn} turn(s).`); return; }
+
+            const next = await duelAction({ action: 'useItem', slot });
+            if (!next) return;              // refused: never animate a move the server rejected
+            if (next.finished) setTimeout(() => finishDuel(next), FX_SETTLE_MS);
+        }
+        window.useDuelItem = useDuelItem;
+
+        function setBattleLog(text) {
+            const log = document.getElementById('fs-battle-log');
+            if (log) log.innerText = `[Arena]: ${text}`;
+        }
 
         async function playDuelCard(cardIndex) {
             if (duelMode === 'pvp' && !myTurn) return;
