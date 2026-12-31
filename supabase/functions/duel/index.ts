@@ -705,12 +705,42 @@ function turnValueOf(deck: string[]): number {
 //     gave 9 offenders with the worst at 29.2% - fewer undercharged, but now
 //     overcharged ones too, and further from even than what it replaced.
 //
-// What is left is the honest fix: fit against the PEERS a loadout can actually
-// be paired with rather than against a fixed weak reference. That is circular -
-// power decides who the peers are - so it needs an iterative calibration, fit
-// then measure then refit, which has not been run. Until it is, the eight shapes
-// are charged 1 to 2 points light and this model is the best of the four
-// measured.
+//  4. The peer calibration was then run: a full round-robin Bradley-Terry fit
+//     over all 363 sampled collections, 65,703 pairings, which uses every
+//     comparison instead of one weak anchor. Fitting this model to those ratings
+//     gives R2 0.30 and an RMSE of 8.28 power points against a bracket of 2 - the
+//     model cannot express what the ratings contain.
+//
+//     But the ratings are not clean either. At 40 duels a pairing the within-hero
+//     ordering is noise: pyra owning one Mythic rated BELOW pyra owning nothing.
+//     Resolving a 2-point win-rate difference across 65,703 pairings needs on the
+//     order of 164 million duels, which is not affordable, so the honest limit is
+//     the data as much as the model.
+//
+//     So the eight were measured directly instead, 12,000 duels each: FIVE are
+//     real - valen+8xIV 61.6%, valen+allV 64.3%, valen's mixed shelf 62.2%,
+//     blood-berserker owning everything 66.2%, astral-archmage owning everything
+//     62.8% - and three sit at the band edge and are not resolved by the data.
+//
+//  5. Three of the five being Valen pointed at valen-5, which deals 37 where
+//     every other starter's fifth card deals its own strike. That 37 was measured
+//     under 150 HP, 3 AP and a 5-card deck, and a 1 AP card dealing 37 is the
+//     best AP rate in the game under the current rules. Re-measured, Valen is
+//     level against the other starters at ANY value from 31 to 37 now, so the
+//     help is no longer needed - but LOWERING it makes fairness worse, not
+//     better: it costs Valen about 1.4 points of real strength while dropping its
+//     power a full point, which is worth about 3.4, leaving it more undercharged
+//     than before. So 37 stays, now for a different reason than it was set.
+//
+// WHERE THIS LEAVES IT
+//
+// Five collection shapes are charged 1 to 3 points light, worst 66.2%. All five
+// are concentrated in high tiers or own the whole shelf, which is thousands of AC
+// away for any current player. Closing them needs a model that can price
+// hand-limited and AP-limited decks separately - sixteen Commons spends 9.2 of
+// 10 AP over eight cards, eight Epics spends all 10 over five, and one number
+// cannot describe both. That is a different model class, not another constant,
+// and four attempts at constants have each been measured and rejected.
 
 function powerOf(heroId: string, owned: Record<string, boolean>,
                  carried: BuffItem[] = []): number {
