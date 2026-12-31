@@ -19,6 +19,11 @@ const HEROES: Record<string, { price: number; wins: number; xp: number; starter:
   "astral-archmage":  { price: 3500, wins: 30, xp: 3200, starter: false },
 };
 
+// The 22 skills the shop used to sell. Retired from sale: 5 granted with the
+// hero plus 95 in the market is the 100 a hero the roster offers, and keeping
+// these would make 102 and leave two skills priced by a system nothing else
+// uses. Kept here only so an account that owns one is still recognised - and
+// checked before retiring them, no account owns a single skill.
 const SKILLS: Record<string, { price: number; hero: string }> = {
   "shop-pyra-2":     { price: 150, hero: "pyra" },
   "shop-pyra-3":     { price: 500, hero: "pyra" },
@@ -208,11 +213,11 @@ Deno.serve(async (req: Request) => {
 
   // ---- choose which owned skills to take into a duel ----------------------
   // Owning a skill and bringing it are now separate things. deckFor builds the
-  // deck as the base four plus the EQUIPPED skills and deal draws four cards
-  // from the whole of it, so each extra card thins the odds on the rest: one
-  // skill in a five-card deck draws at 80%, two in a six-card deck at 67% each.
-  // Without this a purchase was a card you could not refuse to draw, which is
-  // why buying the cheap skill measurably weakened five of the eleven heroes.
+  // deck as the base five plus the EQUIPPED skills and deal draws four cards
+  // from the whole of it, so each extra card thins the odds on the rest.
+  // Without this a purchase was a card you could not refuse to draw, and with
+  // 95 skills a hero on sale every purchase past the first would be a
+  // downgrade.
   //
   // This has to live on the server even though it spends nothing, because what
   // a player equips sets their matchmaking power and therefore who they are
