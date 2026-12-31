@@ -672,11 +672,55 @@ function turnValueOf(deck: string[]): number {
   return got;
 }
 
+// THREE THINGS WERE TRIED TO CLOSE THE LAST EIGHT SHAPES, AND ALL THREE FAILED
+//
+// fairness.mts samples 363 collections and 355 sit inside 40-60%. The eight that
+// do not are mild - worst blood-berserker owning everything at 63.6% - and seven
+// are UNDERcharged, every one concentrated in high tiers. Recorded here so the
+// next attempt does not repeat these:
+//
+//  1. RIDER_COST, which says heal and armour are worth half of damage, was
+//     measured at 150 HP and 3 AP and carried into a 500 HP, 10 AP duel
+//     unchanged - a plausible stale constant. Re-measured at the new scale it
+//     holds: the trade is even at a half for Pyra (50.1%) and already
+//     unfavourable for Astral Archmage (41.1%). Riders are not underpaid.
+//
+//  2. A single scale cannot be wrong in only one place, so the implied scale was
+//     measured pair by pair. It varies from 0.2 to 8.4, and worse, the ranking
+//     inverts: a turn-value ratio of 1.068 gave no edge at all (49.6%) while a
+//     SMALLER ratio of 1.051 gave ten points (60.3%). No value of POWER_SCALE
+//     fixes that, because the statistic is not monotone in strength.
+//
+//     The mechanism is two regimes one number cannot tell apart. Sixteen Commons
+//     is HAND-limited: eight cards a turn spending 9.2 of the 10 AP. Eight Epics
+//     is AP-limited: five cards spending all 10. Both summarise as "about 260 a
+//     turn" and they are ten points apart.
+//
+//  3. So tier weights were fitted straight from win rates instead. Used raw they
+//     made it far worse - 43 outside the band, all OVERcharged, worst 23.9% -
+//     because they were fitted against a hero owning NOTHING, where a strong
+//     deck wins 79% to 88% and the log-odds are saturated and badly pinned.
+//     Every weight came out about three times too large and the superlinear
+//     curve was mostly that artefact. Cut to a sixth and used as a correction it
+//     gave 9 offenders with the worst at 29.2% - fewer undercharged, but now
+//     overcharged ones too, and further from even than what it replaced.
+//
+// What is left is the honest fix: fit against the PEERS a loadout can actually
+// be paired with rather than against a fixed weak reference. That is circular -
+// power decides who the peers are - so it needs an iterative calibration, fit
+// then measure then refit, which has not been run. Until it is, the eight shapes
+// are charged 1 to 2 points light and this model is the best of the four
+// measured.
+
 function powerOf(heroId: string, owned: Record<string, boolean>,
                  carried: BuffItem[] = []): number {
-  const tv = turnValueOf(deckFor(heroId, owned)) + itemTurnValue(carried);
+  const tv = turnValueOf(deckFor(heroId, owned));
   if (!(tv > 0)) return 0;
-  return Math.max(0, Math.round(POWER_SCALE * Math.log(tv / POWER_REFERENCE)));
+  // Items add a flat amount to a turn with no hand or AP cost to compete for,
+  // so the same statistic reads them straight.
+  const items = itemTurnValue(carried);
+  const total = tv + items;
+  return Math.max(0, Math.round(POWER_SCALE * Math.log(total / POWER_REFERENCE)));
 }
 
 // How far apart two players may be and still be called an even match.
