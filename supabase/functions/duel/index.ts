@@ -124,45 +124,6 @@ const HERO_SHOP = parseDecks(SHOP_TABLE);
 // what each one cost to get wrong.
 const MARKET_LEX = "pyra:EMBER,CINDER,ASH,KINDLED,SCORCHING,PYRE,MAGMA,SOLAR,INFERNAL,PHOENIX:SPARK,LASH,BRAND,BURST,PLUME,WAVE,STORM,CROWN,NOVA,CATACLYSM|sylph:BREEZE,GALE,ZEPHYR,CUTTING,HOWLING,CYCLONE,TEMPEST,SKYBORNE,HURRICANE,HEAVENWIND:DART,SLASH,VOLLEY,STEP,SHRIEK,SPIRAL,BARRAGE,TALON,MAELSTROM,APOCALYPSE|valen:IRON,TEMPERED,WARDED,BULWARK,ADAMANT,SANCTUM,OATHBOUND,RADIANT,AEGIS,INVICTUS:BASH,GUARD,SLAM,WALL,VIGIL,HAMMER,BASTION,JUDGEMENT,FORTRESS,RECKONING|nyx:SHADOW,VEILED,CREEPING,SILENT,UMBRAL,NIGHTFALL,ECLIPSING,DREAD,ABYSSAL,VOIDBORN:STAB,CLOAK,FANG,WHISPER,GARROTE,VENOM,ASSASSINATION,SHROUD,ECLIPSE,ANNIHILATION|storm-knight:STATIC,CHARGED,ARCING,CRACKLING,VOLTAIC,THUNDERING,TEMPESTUOUS,STORMCLAD,LEVIN,ZEUSBORN:JOLT,GUARD,LANCE,CHAIN,SURGE,PEAL,BOLT,MANTLE,THUNDERHEAD,WRATH|ironclad-titan:STONE,GRANITE,TECTONIC,CRUSHING,SEISMIC,MOUNTAINOUS,COLOSSAL,TITANIC,CONTINENTAL,WORLDBREAKER:SMASH,BLOCK,FIST,FAULT,TREMOR,QUAKE,AVALANCHE,MONOLITH,UPHEAVAL,METEOR|chrono-warden:FLEETING,WOUND,SHIFTING,STILLED,LOOPING,PARADOX,TIMELESS,ETERNAL,AEONIC,ENTROPIC:TICK,WARD,SLASH,ECHO,RECALL,REWIND,HOURGLASS,STASIS,COLLAPSE,ZEROHOUR|sky-valkyrie:FEATHERED,GILDED,SOARING,HALLOWED,SERAPHIC,EMPYREAN,CELESTIAL,DIVINE,HEAVENLY,VALHALLAN:SPEAR,SHIELD,DIVE,HYMN,PINION,VERDICT,JUDGEMENT,CHOIR,RAGNAROK,ASCENSION|void-necromancer:HOLLOW,WITHERED,CREEPING,SEPULCHRAL,PLAGUED,GRAVEBORN,SOULRENT,ENTROPIC,VOIDWROUGHT,OBLIVION:BOLT,BARRIER,GRASP,ROT,TOLL,HARVEST,PLAGUE,OSSUARY,UNMAKING,ANNULMENT|blood-berserker:RAGGED,BLOODY,SAVAGE,FRENZIED,RAVENOUS,BERSERK,CARNAGE,WARBORN,APOCALYPTIC,GODSLAYER:AXE,BLOCK,CLEAVE,HOWL,GORGE,RAMPAGE,FEAST,SLAUGHTER,BLOODTIDE,EXECUTION|astral-archmage:FADED,GLIMMERING,STELLAR,COSMIC,NEBULAR,GALACTIC,ASTRAL,INFINITE,UNIVERSAL,SINGULAR:RAY,BARRIER,ARC,SIGIL,ORBIT,FLARE,SUPERNOVA,CONSTELLATION,BIGBANG,GENESIS";
 
-// A card has to beat what the SAME AP buys from the base deck, or buying it
-// makes you worse. The first version scaled tiers off the hero's strike alone
-// while their AP cost rose with the tier: a 3 AP Legendary for Pyra dealt 65
-// where 3 AP of Pyra's own strikes deal 93. Measured over 231 loadouts, Pyra
-// carrying two Legendaries won 16.1% against 25.2% for carrying nothing - every
-// purchase was a downgrade and the dearer it was the worse it got. The budget
-// is now AP x strike x tier, so AP is the baseline and the tier is the premium
-// on top. 3 AP cards are gone: one must beat THREE base strikes, which the cap
-// that stops a card killing from full health makes impossible at the top.
-const MARKET_TIERS: Array<{ key: string; rank: string; count: number; ap: number; mult: number; price: number }> = [
-  { key: "I",   rank: "COMMON",    count: 30, ap: 1, mult: 1.05, price:  100 },
-  { key: "II",  rank: "RARE",      count: 25, ap: 1, mult: 1.12, price:  250 },
-  { key: "III", rank: "EPIC",      count: 20, ap: 2, mult: 1.18, price:  500 },
-  { key: "IV",  rank: "LEGENDARY", count: 14, ap: 2, mult: 1.26, price: 1000 },
-  { key: "V",   rank: "MYTHIC",    count:  6, ap: 2, mult: 1.34, price: 2000 },
-];
-
-// A rider costs half its face value in damage. Charged at face value, a
-// Legendary heal-rider card won 38.7% against its own tier's plain strike - a
-// 1000 AC card that was a downgrade depending only on which shape it landed
-// on. Sweeping the rate put face value at 44-50%, a free rider at 50.7-54.5%
-// and a half at a mean of 50.3%. The duel is decided by burst: heal only fires
-// below 35% HP and armour absorbs once, so neither buys back the turn that the
-// lost damage would have ended the duel in.
-const MARKET_RIDER_COST = 0.5;
-
-// How much of the budget goes to the rider, so cards of one tier and shape are
-// not the same card under different names. Narrower at the top: a rider is
-// dearest where the budget is biggest, which measured as 14.1 and 13.1 point
-// spreads inside single tiers before this, against the ~8 that sampling noise
-// explains.
-const MARKET_RIDER_SPREAD: Record<string, number[]> = {
-  "I":   [0.10, 0.15, 0.20, 0.25, 0.30],
-  "II":  [0.10, 0.15, 0.20, 0.25, 0.30],
-  "III": [0.08, 0.11, 0.14, 0.17, 0.20],
-  "IV":  [0.06, 0.09, 0.12, 0.15, 0.18],
-  "V":   [0.06, 0.09, 0.12, 0.15, 0.18],
-};
-
 // What a card's AP is actually worth, which is NOT what it costs.
 //
 // A turn gives 10 AP but a hand only holds 8 cards, so the two bind differently:
@@ -185,6 +146,40 @@ function marketApFactor(ap: number): number {
 
 // Common is 1.05 rather than 1.00, because at parity a 100 AC card changes
 // nothing - thirty of them measured 50.5% against owning none.
+const MARKET_TIERS: Array<{ key: string; rank: string; count: number; ap: number; mult: number; price: number }> = [
+  { key: "I",   rank: "COMMON",    count: 30, ap: 1, mult: 1.05, price:  100 },
+  { key: "II",  rank: "RARE",      count: 25, ap: 1, mult: 1.12, price:  250 },
+  { key: "III", rank: "EPIC",      count: 20, ap: 2, mult: 1.18, price:  500 },
+  { key: "IV",  rank: "LEGENDARY", count: 14, ap: 2, mult: 1.26, price: 1000 },
+  { key: "V",   rank: "MYTHIC",    count:  6, ap: 2, mult: 1.34, price: 2000 },
+];
+
+// A rider costs half its face value in damage. Charged at face value, a
+// Legendary heal-rider card won 38.7% against its own tier's plain strike - a
+// 1000 AC card that was a downgrade depending only on which shape it landed
+// on. Sweeping the rate put face value at 44-50%, a free rider at 50.7-54.5%
+// and a half at a mean of 50.3%. The duel is decided by burst: heal only fires
+// below 35% HP and armour absorbs once, so neither buys back the turn that the
+// lost damage would have ended the duel in.
+//
+// Re-measured at 500 HP and 10 AP, where a longer duel gives healing more turns
+// to pay for itself: it still holds. The trade is even at a half for Pyra
+// (50.1%) and already unfavourable for Astral Archmage (41.1%).
+const MARKET_RIDER_COST = 0.5;
+
+// How much of the budget goes to the rider, so cards of one tier and shape are
+// not the same card under different names. Narrower at the top: a rider is
+// dearest where the budget is biggest, which measured as 14.1 and 13.1 point
+// spreads inside single tiers before this, against the ~8 that sampling noise
+// explains.
+const MARKET_RIDER_SPREAD: Record<string, number[]> = {
+  "I":   [0.10, 0.15, 0.20, 0.25, 0.30],
+  "II":  [0.10, 0.15, 0.20, 0.25, 0.30],
+  "III": [0.08, 0.11, 0.14, 0.17, 0.20],
+  "IV":  [0.06, 0.09, 0.12, 0.15, 0.18],
+  "V":   [0.06, 0.09, 0.12, 0.15, 0.18],
+};
+
 const MARKET_ARCHETYPES = ["strike", "burn", "leech", "bulwark"];
 // The 150 HP pool is the ceiling. A card dealing 150 kills from full health and
 // turns the duel into a coin toss on who draws it first.
@@ -614,32 +609,11 @@ function itemTurnValue(carried: BuffItem[]): number {
 // so power starts at 0 and rises. It is a measured constant, not a choice: if
 // the base decks change, it changes with them, and tools/duel-sim re-derives it.
 //
-// WHAT THIS MODEL STILL GETS WRONG
-//
-// fairness.mts samples 363 collections and 355 of them sit inside 40-60%. The
-// eight that do not are mild - the worst is blood-berserker owning all 95 at
-// 63.6% - and seven of the eight are UNDERcharged, every one of them a
-// collection concentrated in high tiers: all six Mythics, eight Legendaries,
-// all fourteen Legendaries.
-//
-// That is Jensen's inequality, not noise. This computes the greedy spend on the
-// EXPECTED hand, f(E[hand]), but the truth is the expected value OF the greedy,
-// E[f(hand)], and f is convex in how many good cards turn up. Six Mythics in a
-// sixteen-card deck average three a hand but sometimes deal five, and a duel is
-// a race, so the good hands are worth more than the bad ones cost. Averaging
-// first throws that away and undervalues exactly the concentrated collections
-// the measurement flags.
-//
-// Narrowing the bracket does NOT fix it and was tried. At a gap of 1 the eight
-// become two - valen with eight Epics at 61.3% and valen's mixed shelf at 61.6%
-// are still outside - while a player who bought sixteen Commons can no longer
-// be paired with a new player at all, and that pairing measures 52.0%. So it
-// buys a partial fix at the price of refusing a fair duel, which is the wrong
-// way round: a bracket is for refusing uneven duels, not even ones.
-//
-// The fix is to take the expectation over the draw rather than at its mean -
-// exactly, for the top card types, weighted hypergeometrically. Until that
-// lands, the eight shapes are charged 1 to 2 points less than they are worth.
+// What this model still gets wrong, and the five attempts at fixing it, are set
+// out below powerOf. Narrowing the bracket was one of them and does not work: at
+// a gap of 1 a player who bought sixteen Commons can no longer be paired with a
+// new player at all, and that pairing measures 52.0%. A bracket is for refusing
+// uneven duels, not even ones.
 const POWER_SCALE = 20;
 const POWER_REFERENCE = 228;
 
@@ -672,12 +646,10 @@ function turnValueOf(deck: string[]): number {
   return got;
 }
 
-// THREE THINGS WERE TRIED TO CLOSE THE LAST EIGHT SHAPES, AND ALL THREE FAILED
+// FIVE THINGS WERE TRIED TO CLOSE THE LAST SHAPES, AND ALL FIVE FAILED
 //
-// fairness.mts samples 363 collections and 355 sit inside 40-60%. The eight that
-// do not are mild - worst blood-berserker owning everything at 63.6% - and seven
-// are UNDERcharged, every one concentrated in high tiers. Recorded here so the
-// next attempt does not repeat these:
+// fairness.mts samples 363 collections and 355 sit inside 40-60%. Recorded here
+// so the next attempt does not repeat these:
 //
 //  1. RIDER_COST, which says heal and armour are worth half of damage, was
 //     measured at 150 HP and 3 AP and carried into a 500 HP, 10 AP duel
@@ -709,7 +681,9 @@ function turnValueOf(deck: string[]): number {
 //     over all 363 sampled collections, 65,703 pairings, which uses every
 //     comparison instead of one weak anchor. Fitting this model to those ratings
 //     gives R2 0.30 and an RMSE of 8.28 power points against a bracket of 2 - the
-//     model cannot express what the ratings contain.
+//     model cannot express what the ratings contain, and four of the five fitted
+//     tier weights came out NEGATIVE, which would mean owning more makes a
+//     player weaker.
 //
 //     But the ratings are not clean either. At 40 duels a pairing the within-hero
 //     ordering is noise: pyra owning one Mythic rated BELOW pyra owning nothing.
@@ -741,6 +715,9 @@ function turnValueOf(deck: string[]): number {
 // 10 AP over eight cards, eight Epics spends all 10 over five, and one number
 // cannot describe both. That is a different model class, not another constant,
 // and four attempts at constants have each been measured and rejected.
+//
+// tools/duel-sim/fit-power.mts is how the next attempt tests a model class
+// against peer-informed ratings rather than against a weak reference.
 
 function powerOf(heroId: string, owned: Record<string, boolean>,
                  carried: BuffItem[] = []): number {
@@ -757,9 +734,9 @@ function powerOf(heroId: string, owned: Record<string, boolean>,
 //
 // This used to open at 2 and widen by 1 every twenty seconds, then return 99
 // after two minutes - at which point any gap at all was accepted. With power
-// now measured, 99 is indefensible: the spread is 26 points across the 231
-// loadouts a player can reach, so "99" paired the weakest against the strongest,
-// for money, because somebody had waited.
+// now measured, 99 is indefensible: power runs from 0 for a starter owning
+// nothing to the fifties for a full shelf, so "99" paired the weakest against the
+// strongest, for money, because somebody had waited.
 //
 // One point is ln(1.5)/3 of log-odds, so a real gap of 3 is exactly the 60%
 // edge of the band fairness.mts enforces, and rounding to integers can hide
