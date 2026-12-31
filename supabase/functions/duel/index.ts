@@ -61,11 +61,16 @@ const HAND_SIZE = 4;
 // only in flavour - valen carries 41 raw and no burn, and armour where the
 // others heal.
 //
-// The paid skills are generated from those same base numbers, so the shop
-// ladder cannot invert and a paid skill is never a downgrade. Their ceiling is
-// the 150 HP pool: base burst already reaches 137 at the top of the ladder, so
-// a 3-AP paid skill can add only a few points of damage before it one-shots
-// from full health. Four of them sit pinned at that cap.
+// Each hero also has a FIFTH card, granted with the hero, so the roster offers
+// 5 base plus 95 in the market. That changed the game it was added to: deal()
+// draws 4, so a 4-card deck drew itself whole every turn and a 5-card one draws
+// 4 of 5. Valen's fifth is dearer than its own strike because dilution costs a
+// burst hero more - see TIER_POWER below for what that cost and how it was
+// measured.
+//
+// The 22 older paid skills (shop-X-2, shop-X-3) are retired from sale and kept
+// here only so an account that owns one is still recognised. Nothing can buy or
+// carry them; the market catalogue replaced them.
 const CARD_TABLE = "pyra-1,1,31,0,0,0,FLAME DART|pyra-2,1,0,17,0,0,FIRE SHIELD|pyra-3,2,36,0,0,6,SCORCH|pyra-4,2,27,0,17,0,BLAZING HEAL|pyra-5,1,31,0,0,0,FIRE FANG|sylph-1,1,31,0,0,0,GALE SLASH|sylph-2,1,0,17,0,0,WIND STEP|sylph-3,2,36,0,0,6,GALE ARROW|sylph-4,2,27,0,17,0,WIND MEND|sylph-5,1,31,0,0,0,WIND CUT|valen-1,1,31,0,0,0,SHIELD BASH|valen-2,1,0,17,0,0,IRON BASTION|valen-3,2,41,0,0,0,HEAVY SLAM|valen-4,2,27,20,0,0,FORTIFY|valen-5,1,37,0,0,0,STEEL JAB|nyx-1,1,31,0,0,0,SHADOW STAB|nyx-2,1,0,17,0,0,SMOKE CLOAK|nyx-3,2,36,0,0,6,VENOM BLADE|nyx-4,2,27,0,17,0,LIFE SIPHON|nyx-5,1,31,0,0,0,DUSK NICK|storm-1,1,36,0,0,0,SPARK STRIKE|storm-2,1,0,20,0,0,STATIC GUARD|storm-3,2,46,0,0,0,LIGHTNING BOLT|storm-4,2,36,0,33,0,ELECTRO MEND|storm-5,1,36,0,0,0,ARC TAP|titan-1,1,40,0,0,0,STONE SMASH|titan-2,1,0,22,0,0,TECTONIC BLOCK|titan-3,2,51,0,0,0,EARTHQUAKE|titan-4,2,40,28,0,0,TITAN MEND|titan-5,1,40,0,0,0,ROCK HOOK|chrono-1,1,44,0,0,0,TIME SLASH|chrono-2,1,0,24,0,0,TEMPORAL WARD|chrono-3,2,56,0,0,0,TIME WARP|chrono-4,2,44,0,39,0,HOURGLASS HEAL|chrono-5,1,44,0,0,0,SECOND CUT|valkyrie-1,1,48,0,0,0,HOLY SPEAR|valkyrie-2,1,0,26,0,0,RADIANT SHIELD|valkyrie-3,2,61,0,0,0,CELESTIAL STRIKE|valkyrie-4,2,48,0,43,0,DIVINE MEND|valkyrie-5,1,48,0,0,0,WING EDGE|void-1,1,52,0,0,0,DARK BOLT|void-2,1,0,28,0,0,SOUL BARRIER|void-3,2,66,0,0,12,PLAGUE WAVE|void-4,2,45,0,28,0,ABYSSAL DRAIN|void-5,1,52,0,0,0,GRAVE TAP|berserk-1,1,57,0,0,0,BLOOD AXE|berserk-2,1,0,31,0,0,FRENZIED BLOCK|berserk-3,2,72,0,0,0,BLOODY RAMPAGE|berserk-4,2,57,0,51,0,BLOOD FEAST|berserk-5,1,57,0,0,0,RED NICK|astral-1,1,60,0,0,0,STELLAR RAY|astral-2,1,0,32,0,0,COSMIC BARRIER|astral-3,2,77,0,0,0,SUPERNOVA|astral-4,2,60,0,54,0,ASTRAL MEND|astral-5,1,60,0,0,0,STAR MOTE|shop-pyra-2,2,42,0,0,6,INFERNAL HELLFIRE|shop-pyra-3,3,77,0,0,19,SOLAR SUPERNOVA|shop-sylph-2,2,45,0,0,6,HURRICANE BARRAGE|shop-sylph-3,3,83,0,0,20,HURRICANE APOCALYPSE|shop-valen-2,2,50,8,0,0,AEGIS FORTRESS|shop-valen-3,3,92,27,0,0,DIVINE INVINCIBILITY|shop-nyx-2,2,54,0,0,7,SHADOW ASSASSINATION|shop-nyx-3,3,98,0,0,24,ABSOLUTE SHADOW ECLIPSE|shop-storm-2,2,59,0,0,8,THUNDER GODS WRATH|shop-storm-3,3,108,0,0,26,ZEUS THUNDERSTORM|shop-titan-2,2,65,11,0,0,CONTINENTAL CRUSH|shop-titan-3,3,119,35,0,0,WORLD SHATTERING METEOR|shop-chrono-2,2,72,0,12,0,TEMPORAL REWIND|shop-chrono-3,3,131,0,40,0,ETERNAL TIME COLLAPSE|shop-valkyrie-2,2,78,0,13,0,DIVINE JUDGMENT|shop-valkyrie-3,3,142,0,44,0,HEAVENLY RAGNAROK|shop-void-2,2,82,0,15,0,SOUL HARVEST|shop-void-3,3,142,0,0,38,VOID REALM ANNIHILATION|shop-berserk-2,2,82,0,16,0,APOCALYPSE FRENZY|shop-berserk-3,3,142,0,52,0,RAGING BLOOD GOD RAMPAGE|shop-astral-2,2,82,0,17,0,GALAXY COLLAPSE|shop-astral-3,3,142,0,55,0,BIG BANG UNIVERSE STRIKE";
 
 const BASE_TABLE = "pyra:pyra-1,pyra-2,pyra-3,pyra-4,pyra-5|sylph:sylph-1,sylph-2,sylph-3,sylph-4,sylph-5|valen:valen-1,valen-2,valen-3,valen-4,valen-5|nyx:nyx-1,nyx-2,nyx-3,nyx-4,nyx-5|storm-knight:storm-1,storm-2,storm-3,storm-4,storm-5|ironclad-titan:titan-1,titan-2,titan-3,titan-4,titan-5|chrono-warden:chrono-1,chrono-2,chrono-3,chrono-4,chrono-5|sky-valkyrie:valkyrie-1,valkyrie-2,valkyrie-3,valkyrie-4,valkyrie-5|void-necromancer:void-1,void-2,void-3,void-4,void-5|blood-berserker:berserk-1,berserk-2,berserk-3,berserk-4,berserk-5|astral-archmage:astral-1,astral-2,astral-3,astral-4,astral-5";
@@ -109,8 +114,6 @@ const HERO_SHOP = parseDecks(SHOP_TABLE);
 // what each one cost to get wrong.
 const MARKET_LEX = "pyra:EMBER,CINDER,ASH,KINDLED,SCORCHING,PYRE,MAGMA,SOLAR,INFERNAL,PHOENIX:SPARK,LASH,BRAND,BURST,PLUME,WAVE,STORM,CROWN,NOVA,CATACLYSM|sylph:BREEZE,GALE,ZEPHYR,CUTTING,HOWLING,CYCLONE,TEMPEST,SKYBORNE,HURRICANE,HEAVENWIND:DART,SLASH,VOLLEY,STEP,SHRIEK,SPIRAL,BARRAGE,TALON,MAELSTROM,APOCALYPSE|valen:IRON,TEMPERED,WARDED,BULWARK,ADAMANT,SANCTUM,OATHBOUND,RADIANT,AEGIS,INVICTUS:BASH,GUARD,SLAM,WALL,VIGIL,HAMMER,BASTION,JUDGEMENT,FORTRESS,RECKONING|nyx:SHADOW,VEILED,CREEPING,SILENT,UMBRAL,NIGHTFALL,ECLIPSING,DREAD,ABYSSAL,VOIDBORN:STAB,CLOAK,FANG,WHISPER,GARROTE,VENOM,ASSASSINATION,SHROUD,ECLIPSE,ANNIHILATION|storm-knight:STATIC,CHARGED,ARCING,CRACKLING,VOLTAIC,THUNDERING,TEMPESTUOUS,STORMCLAD,LEVIN,ZEUSBORN:JOLT,GUARD,LANCE,CHAIN,SURGE,PEAL,BOLT,MANTLE,THUNDERHEAD,WRATH|ironclad-titan:STONE,GRANITE,TECTONIC,CRUSHING,SEISMIC,MOUNTAINOUS,COLOSSAL,TITANIC,CONTINENTAL,WORLDBREAKER:SMASH,BLOCK,FIST,FAULT,TREMOR,QUAKE,AVALANCHE,MONOLITH,UPHEAVAL,METEOR|chrono-warden:FLEETING,WOUND,SHIFTING,STILLED,LOOPING,PARADOX,TIMELESS,ETERNAL,AEONIC,ENTROPIC:TICK,WARD,SLASH,ECHO,RECALL,REWIND,HOURGLASS,STASIS,COLLAPSE,ZEROHOUR|sky-valkyrie:FEATHERED,GILDED,SOARING,HALLOWED,SERAPHIC,EMPYREAN,CELESTIAL,DIVINE,HEAVENLY,VALHALLAN:SPEAR,SHIELD,DIVE,HYMN,PINION,VERDICT,JUDGEMENT,CHOIR,RAGNAROK,ASCENSION|void-necromancer:HOLLOW,WITHERED,CREEPING,SEPULCHRAL,PLAGUED,GRAVEBORN,SOULRENT,ENTROPIC,VOIDWROUGHT,OBLIVION:BOLT,BARRIER,GRASP,ROT,TOLL,HARVEST,PLAGUE,OSSUARY,UNMAKING,ANNULMENT|blood-berserker:RAGGED,BLOODY,SAVAGE,FRENZIED,RAVENOUS,BERSERK,CARNAGE,WARBORN,APOCALYPTIC,GODSLAYER:AXE,BLOCK,CLEAVE,HOWL,GORGE,RAMPAGE,FEAST,SLAUGHTER,BLOODTIDE,EXECUTION|astral-archmage:FADED,GLIMMERING,STELLAR,COSMIC,NEBULAR,GALACTIC,ASTRAL,INFINITE,UNIVERSAL,SINGULAR:RAY,BARRIER,ARC,SIGIL,ORBIT,FLARE,SUPERNOVA,CONSTELLATION,BIGBANG,GENESIS";
 
-// count, AP and price a tier. The damage multiple is set against AP, because
-// AP is what really gates a card - a 3 AP skill is the whole turn.
 // A card has to beat what the SAME AP buys from the base deck, or buying it
 // makes you worse. The first version scaled tiers off the hero's strike alone
 // while their AP cost rose with the tier: a 3 AP Legendary for Pyra dealt 65
@@ -133,8 +136,8 @@ const MARKET_TIERS: Array<{ key: string; rank: string; count: number; ap: number
 // 1000 AC card that was a downgrade depending only on which shape it landed
 // on. Sweeping the rate put face value at 44-50%, a free rider at 50.7-54.5%
 // and a half at a mean of 50.3%. The duel is decided by burst: heal only fires
-// below 35% HP and armour absorbs once, so neither buys back the turn the lost
-// damage would have ended the duel in.
+// below 35% HP and armour absorbs once, so neither buys back the turn that the
+// lost damage would have ended the duel in.
 const MARKET_RIDER_COST = 0.5;
 
 // How much of the budget goes to the rider, so cards of one tier and shape are
@@ -261,7 +264,6 @@ const MARKET_BY_ID: Record<string, MarketSkill> = {};
   }
 })();
 
-
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -316,33 +318,28 @@ const TOSS_SECONDS = 20;
 
 // How many bought skills a player may take into one duel.
 //
-// deckFor builds the deck as the base four plus whatever is passed to it, and
+// deckFor builds the deck as the base five plus whatever is passed to it, and
 // deal draws four cards at random from the whole of it, so every extra card
-// thins the odds on the ones that matter. At two skills a given card reaches
-// your hand 66.7% of the time; at ten, 28.6%; at a hundred, 3.8%. Measured
-// head to head, buying a second skill already costs about two points of win
-// rate - clearly negative for titan, chrono, valkyrie, void and astral -
-// because the cheap card dilutes the draw on the dear one.
+// thins the odds on the ones that matter. Carrying one leaves a 6-card deck and
+// two leaves 7, so a named card reaches the hand 67% of turns against 80%.
 //
-// Two is deliberately the most anybody owns today, so nothing changes for a
-// current player: equipping defaults to everything they have. What it adds is
-// the ability to bring FEWER - one strong skill in a five-card deck draws at
-// 80% where two in a six-card deck draw at 67% each - which turns the shop
-// from "buy a card you cannot refuse to draw" into a choice.
+// With 95 skills a hero on sale this is the whole system rather than a detail:
+// without it every purchase past the first would be a downgrade, because each
+// one dilutes the draw on the rest.
 //
 // Raising this is not a free parameter. Each slot widens the loadout space the
-// power table has to cover, and the table is what keeps the bracket honest, so
-// a new slot means a new calibration run before it ships.
+// power table has to cover - 21 tier combinations a hero at two slots, 56 at
+// three - and the table is what keeps the bracket honest, so a new slot means a
+// new calibration run before it ships.
 const EQUIP_SLOTS = 2;
 
 // Which of a hero's bought skills this player is actually bringing.
 //
-// An absent or malformed entry means "bring everything you own", which is what
-// every player does today. An entry that is present but empty means they chose
-// to bring nothing, and that is a legitimate choice: the base four alone draw
-// at 100%. Anything they do not own is dropped rather than trusted, so a
-// tampered list cannot equip a skill that was never paid for, and the list is
-// cut to EQUIP_SLOTS so it cannot be used to stuff a deck either.
+// An absent or malformed entry means "bring the best you own". An entry that is
+// present but empty means they chose to bring nothing, and that is a legitimate
+// choice: the base five alone draw 4 of 5. Anything they do not own is dropped
+// rather than trusted, so a tampered list cannot equip a skill that was never
+// paid for, and the list is cut to EQUIP_SLOTS so it cannot stuff a deck either.
 function equippedFor(
   heroId: string,
   owned: Record<string, boolean>,
@@ -407,52 +404,11 @@ const HERO_LADDER = Object.keys(HERO_BASE);
 //
 // This used to be a formula: a rung on the hero ladder cost 2 power, a bought
 // shop skill cost 3. Both numbers were argued for in a comment and neither was
-// ever measured. tools/duel-sim/fairness.mts says what that cost players. At
-// the opening bracket, where the matchmaker calls two people evenly matched:
-//
-//   pyra+2  (owns the 150 AC skill)  won 20.1% of its duels
-//   valen+3 (owns the 500 AC skill)  won 66.0%
-//
-// Both were charged the same +3. One buyer was overcharged into a bracket they
-// lose in, the other undercharged into one they dominate, and in an arena
-// where every duel carries a wager that is money moved by the pairing rule
-// rather than by the cards.
-//
-// The numbers below come from tools/duel-sim/calibrate.mts, which plays every
-// reachable loadout against every other and fits a Bradley-Terry strength
-// rating to 285,000 duels. The scale is pinned to the band fairness.mts
-// enforces: 60% is a 1.5x strength ratio, so one point is ln(1.5)/3 and a
-// charged gap of 2 cannot hide more than ln(1.5) of real difference once
-// rounding is allowed for. That is what makes the bracket mean something.
-//
-// Two things the measurement showed that a formula could not say:
-//
-//   * the true spread is 32 points where the formula used 20, and a starter
-//     sits ~17 points below Storm Knight where the formula said 2 - which is
-//     exactly why the opening bracket was pairing them
-//   * strength is NOT additive. valen measures +12 for the cheap skill and
-//     +20 for the dear one but +19 for both, not +32, because a second skill
-//     competes with the first for the four slots a hand has. So this is a
-//     table of loadouts, not a sum of weights.
-//
-// Recalibrated in December for the 5-card base deck. deal() draws 4, so a
-// 4-card deck drew itself whole every turn and a 5-card one draws 4 of 5: every
-// base card fell from certain to 80%, which moved every number in this table.
-// The spread widened from 22 points to 22 with the floor reset to 0, and the
-// mean value of a bought skill came out at 3.3 rather than 4.6.
-//
-// valen+0 is listed at 0 rather than the 3 its global rating fits - the third
-// time this hero has needed it, and for the same reason every time. The fit is Bradley-Terry,
-// which assumes one number can describe a loadout against every opponent, and
-// valen breaks that assumption: no burn, and armour where the others heal,
-// which holds up better against the ranked field than against its fellow
-// starters. Swept directly against pyra, sylph and nyx at 4,000 duels a
-// pairing, valen wins 50.6%. Charging it the fitted 3 against their 0 would put
-// it outside the bracket of 2 from the only opponents it can actually meet, so
-// a new Valen player could not duel a new Pyra player - the precise failure the
-// bracket exists to prevent. Within the bracket valen meets only those three
-// and the two cheapest first purchases, and fairness.mts checks every one of
-// those pairings rather than taking this on trust.
+// ever measured. At the opening bracket, where the matchmaker calls two people
+// evenly matched, that paired a buyer who won 20.1% of their duels against one
+// who won 66.0% - both charged the same +3. In an arena where every duel
+// carries a wager, that is money moved by the pairing rule rather than by the
+// cards.
 //
 // A hundred skills a hero cannot be tabulated by identity: with 95 on sale and
 // 2 slots the reachable loadouts are C(95,2) + 95 + 1 = 4,561 a hero, 50,171 in
@@ -461,6 +417,34 @@ const HERO_LADDER = Object.keys(HERO_BASE);
 // power depends on WHICH TIERS are carried. That is 21 combinations a hero and
 // 231 in all, which is what this table holds - measured the same way, by
 // round-robin over all 26,565 pairs.
+//
+// The scale is pinned to the band fairness.mts enforces: 60% is a 1.5x strength
+// ratio, so one point is ln(1.5)/3 and a charged gap of 2 cannot hide more than
+// ln(1.5) of real difference once rounding is allowed for. That is what makes
+// the bracket mean something.
+//
+// Recalibrated in December for the 5-card base deck. deal() draws 4, so a
+// 4-card deck drew itself whole every turn and a 5-card one draws 4 of 5: every
+// base card fell from certain to 80%, which moved every number here. That cost
+// Valen 5.3 power against the other three starters, because dilution is dearest
+// for a burst hero - Valen wins on a 41-damage signature with no burn to fall
+// back on when the draw misses. Its fifth card deals 37 rather than 31 to put it
+// back: swept against the three starters it meets, 4,000 duels a pairing, 31
+// gives 44.6%, 36 gives 47.8%, 37 gives 50.6%, 38 gives 49.2% and 39 jumps to
+// 54.5% - a kill threshold, not a gradient, so 37 was chosen for sitting
+// furthest below the cliff.
+//
+// valen+0 is listed at 0 rather than the 3 its global rating fits - the third
+// time this hero has needed it, and for the same reason every time. The fit is
+// Bradley-Terry, which assumes one number can describe a loadout against every
+// opponent, and valen breaks that assumption: no burn, and armour where the
+// others heal, which holds up better against the ranked field than against its
+// fellow starters. Charged the fitted 3 against their 0 it sits outside the
+// bracket of 2 from the only opponents it can actually meet, so a new Valen
+// player could not duel a new Pyra player - the precise failure the bracket
+// exists to prevent. Hand-set, valen+0 went from 41.0% to 48.5% and the four
+// starters now read 48.5 to 49.6%. fairness.mts checks every pairing this
+// produces rather than taking it on trust.
 const TIER_POWER: Record<string, number> = {
   "pyra"                    :   0,   // pyra+0
   "pyra|I"                  :   2,   // pyra+I
@@ -696,12 +680,11 @@ const TIER_POWER: Record<string, number> = {
 };
 
 // Only ever reached by a loadout the calibration has not seen, which today
-// means none: every hero and every subset of its shop skills is in the table
-// above. It exists for the next skill added, and it deliberately prices an
-// unmeasured skill at the mean measured value of a bought skill (4.2) rather than
-// at zero, so a new skill cannot be used to sit in a bracket below where it
-// plays. Any skill added in bulk must ship with its own calibrated power
-// instead of leaning on this.
+// means none: every hero and every combination of tiers it can carry is in the
+// table above. It exists for the next TIER added - not the next skill, since a
+// new skill inherits its tier's price already - and it deliberately charges an
+// unknown tier the mean value of a bought skill (4.2) rather than zero, so a
+// new tier cannot be used to sit in a bracket below where it plays.
 const UNMEASURED_SKILL_POWER = 4;
 
 // Sorted by rank, not alphabetically. The roman numerals happen to sort
@@ -734,9 +717,9 @@ function powerOf(heroId: string, owned: Record<string, boolean>): number {
 //
 // This used to open at 2 and widen by 1 every twenty seconds, then return 99
 // after two minutes - at which point any gap at all was accepted. With power
-// now measured, 99 is indefensible: the spread is 32 points, so "99" paired a
-// loadout that wins 8% of its duels against one that wins 73%, for money,
-// because somebody had waited.
+// now measured, 99 is indefensible: the spread is 26 points across the 231
+// loadouts a player can reach, so "99" paired the weakest against the strongest,
+// for money, because somebody had waited.
 //
 // One point is ln(1.5)/3 of log-odds, so a real gap of 3 is exactly the 60%
 // edge of the band fairness.mts enforces, and rounding to integers can hide
@@ -1032,8 +1015,8 @@ Deno.serve(async (req: Request) => {
     const owned = (profile.unlocked_skills ?? {}) as Record<string, boolean>;
     // Power is what you BRING, not what you own. Pricing the collection would
     // push a player into a harder bracket for skills sitting on the shelf, and
-    // the power table is keyed on subsets of a hero's shop skills - which is
-    // exactly what an equipped set is - so the same table serves both.
+    // the power table is keyed on the tiers carried - which is exactly what an
+    // equipped set reduces to - so the same table serves both.
     const myEquipped = equippedFor(myHero, owned, (profile.equipped_skills ?? {}) as Record<string, unknown>);
 
     const myPower = powerOf(myHero, myEquipped);
