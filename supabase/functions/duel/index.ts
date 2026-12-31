@@ -408,6 +408,17 @@ function deal(deck: string[]): string[] {
   return hand;
 }
 
+// Extra cards, for the items that hand them out. Drawn from the deck the same
+// way a hand is, so an insight on a big collection draws from that collection.
+function drawExtra(deck: string[], n: number): string[] {
+  const pool = [...deck];
+  const out: string[] = [];
+  for (let i = 0; i < n && pool.length; i++) {
+    out.push(pool.splice(rnd(pool.length), 1)[0]);
+  }
+  return out;
+}
+
 // Armour absorbs damage first, exactly as the UI shows. Nothing in this engine
 // bypasses it, which is why no card text claims to.
 function hit(dmg: number, armor: number) {
@@ -777,11 +788,39 @@ function pvpPublicState(s: PvpState, duelId: string, seq: number, stake: number,
     enemyPoison: foe.poison,
     hand: me.hand,                 // never the opponent's
     enemyHandCount: foe.hand.length,
+    // Items are shown for BOTH sides. A hand is secret because it is a
+    // decision not yet taken; a carried item is a standing capability, and
+    // hiding it would only mean the player guesses at what the board already
+    // knows. Each carries whether it is ready and how many turns until it is.
+    items: itemsView(me, s.turnNo),
+    enemyItems: itemsView(foe, s.turnNo),
+    myEmpower: me.empower ?? 0,
+    enemyEmpower: foe.empower ?? 0,
     turn: s.turnNo, log: s.log,
     myTurn: s.phase === "awaiting_toss" ? false : seat === s.turn,
     phase: s.phase ?? "playing",
     toss: tossView(s, seat),
   };
+}
+
+// What a side's items look like from outside: what they do, and when they can
+// be used again. readyIn is in turns, 0 meaning now.
+function itemsView(side: PvpSide, turnNo: number) {
+  const ids = side.items ?? [];
+  const ready = side.readyOn ?? [];
+  return ids.map((id, i) => {
+    const it = ITEM_BY_ID[id];
+    if (!it) return null;
+    const readyOn = ready[i] ?? 0;
+    return {
+      id: it.id, name: it.name, kind: it.kind, tier: it.tier, rank: it.rank,
+      cooldown: it.cooldown,
+      heal: it.heal, armor: it.armor, damage: it.damage, empower: it.empower,
+      ap: it.ap, draw: it.draw, purge: it.purge,
+      ready: turnNo >= readyOn,
+      readyIn: Math.max(0, readyOn - turnNo),
+    };
+  }).filter((x) => x !== null);
 }
 
 // Before the reveal this hands out the commit and nothing else - the same
@@ -1161,7 +1200,7 @@ Deno.serve(async (req: Request) => {
 
   // Everything past this point needs a duel to act on, so an action that is
   // not one of these is a bad request, not a missing duel.
-  if (!["start", "getState", "surrender", "playCard", "endTurn", "tossCall"].includes(action)) {
+  if (!["start", "getState", "surrender", "playCard", "endTurn", "tossCall", "useItem"].includes(action)) {
     return json({ error: `Unknown action: ${action}` }, 400);
   }
 
@@ -1243,7 +1282,7 @@ Deno.serve(async (req: Request) => {
         return sendState();
       }
 
-      if (action === "playCard" || action === "endTurn" || action === "surrender") {
+      if (action === "playCard" || action === "endTurn" || action === "surrender" || action === "useItem") {
         return json({ error: "The coin has not landed yet" }, 409);
       }
     } else if (action === "tossCall") {
@@ -1263,7 +1302,7 @@ Deno.serve(async (req: Request) => {
 
     // Acting out of turn is refused outright: the board only ever moves on
     // the move of whoever the server says is up.
-    if (action === "playCard" || action === "endTurn") {
+    if (action === "playCard" || action === "endTurn" || action === "useItem") {
       if (ps.turn !== seat) return json({ error: "It is not your turn" }, 409);
 
       const clientSeq = Number(body.seq ?? -1);
@@ -1271,6 +1310,69 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Out of sync",
                       resync: pvpPublicState(ps, duel.id, duel.seq, stake, uid) }, 409);
       }
+    }
+
+    // ---- use a carried item --------------------------------------------
+    // Every number an item applies is applied HERE. The panel shows what an
+    // item does, but it is a label on a server decision - a client that claimed
+    // to have healed itself would be claiming to have changed the duel.
+    if (action === "useItem") {
+      const slot = Number(body.slot);
+      const mine = me.items ?? [];
+      if (!Number.isInteger(slot) || slot < 0 || slot >= mine.length) {
+        return json({ error: "No such item" }, 400);
+      }
+      const it = ITEM_BY_ID[mine[slot]];
+      if (!it) return json({ error: "Unknown item" }, 400);
+
+      const ready = me.readyOn ?? mine.map(() => 0);
+      if (ps.turnNo < (ready[slot] ?? 0)) {
+        return json({ error: `${it.name} is not ready for ${(ready[slot] ?? 0) - ps.turnNo} more turn(s)` }, 409);
+      }
+
+      let msg = `${me.nick} used ${it.name}. `;
+      if (it.heal)   { const before = me.hp; me.hp = Math.min(MAX_HP, me.hp + it.heal); msg += `Restored ${me.hp - before} HP. `; }
+      if (it.armor)  { me.armor += it.armor; msg += `Gained ${it.armor} armor. `; }
+      if (it.ap)     { me.ap += it.ap; msg += `Gained ${it.ap} AP. `; }
+      if (it.empower) { me.empower = (me.empower ?? 0) + it.empower; msg += `Banked ${it.empower} damage for the next strike. `; }
+      if (it.purge)  {
+        // Clears what is burning now. The healing attached to it is paid above,
+        // which is where most of a purge's value actually sits.
+        if (me.poison > 0) { msg += `Cleansed ${me.poison} burn/poison. `; me.poison = 0; }
+        else msg += "Nothing to cleanse. ";
+      }
+      if (it.draw)   {
+        const extra = drawExtra(me.deck, it.draw);
+        me.hand.push(...extra);
+        msg += `Drew ${extra.length} card(s). `;
+      }
+      if (it.damage) {
+        const r = hit(it.damage, foe.armor);
+        foe.armor = r.armor;
+        foe.hp = Math.max(0, foe.hp - r.dmg);
+        msg += `Dealt ${r.dmg} damage. `;
+      }
+
+      const nextReady = mine.map((_, i) => (i === slot ? ps.turnNo + it.cooldown : (ready[i] ?? 0)));
+      if (seat === "a") ps.a.readyOn = nextReady; else ps.b.readyOn = nextReady;
+      ps.log = msg;
+
+      // An item that deals damage can finish a duel, so it settles exactly as a
+      // card does - including losing the settle race.
+      if (foe.hp <= 0) {
+        const out = await settlePvp(sb, duel, seat, `finished them with ${it.name}`);
+        if (!out) {
+          const view = await settledPvpView(sb, duel.id, uid);
+          return view ? json(view) : json({ error: "Duel already finished" }, 409);
+        }
+        return sendState({ finished: true, result: "VICTORY",
+                           payout: out.payout, netGain: out.payout - stake });
+      }
+
+      await sb.from("duel_sessions")
+        .update({ state: ps, seq: duel.seq + 1, last_action_at: new Date().toISOString() })
+        .eq("id", duel.id);
+      return json(pvpPublicState(ps, duel.id, duel.seq + 1, stake, uid));
     }
 
     if (action === "playCard") {
@@ -1285,7 +1387,12 @@ Deno.serve(async (req: Request) => {
       me.ap -= card.ap;
       let msg = `${me.nick} played ${card.name}! `;
       if (card.damage) {
-        const r = hit(card.damage, foe.armor);
+        // Bonus damage banked by an item rides on the next DAMAGING card, and
+        // is spent whether or not it kills. It is not applied to a pure guard,
+        // which would waste it on a card that deals nothing.
+        const banked = me.empower ?? 0;
+        if (banked > 0) { me.empower = 0; msg += `Unleashed ${banked} banked damage. `; }
+        const r = hit(card.damage + banked, foe.armor);
         foe.armor = r.armor;
         foe.hp = Math.max(0, foe.hp - r.dmg);
         msg += `Dealt ${r.dmg} damage. `;
