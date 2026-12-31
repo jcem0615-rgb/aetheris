@@ -44,39 +44,39 @@ ok('price is set by tier, the same for every hero');
 const prices = G.TIERS.map((t) => t.price);
 if (prices.some((p, i) => i && p <= prices[i - 1])) fail('tier prices do not rise'); else ok('tier prices rise: ' + prices.join(' / ') + ' AC');
 
-// --- a dearer card must be worth more than a cheaper one, PER AP SPENT
+// --- a dearer card must be worth more than a cheaper one, PER TURN
 //
-// This used to compare raw damage, which was right when tiers differed only in
-// damage. They no longer do: a rider-heavy Rare can deal less damage than a
-// plain Common while being worth more, and above the damage cap a tier's whole
-// gain is in its rider. Damage alone would now fail on cards that are strictly
-// better.
+// Per AP was the right measure when a turn gave 3 AP and a hand held 4: AP was
+// what bound. With 10 AP and a hand of 8 the hand binds for cheap cards and AP
+// binds for dear ones - eight 1 AP cards spend 8 of 10, five 2 AP cards spend
+// all 10 - so what a card is worth is what it contributes to a TURN.
 //
-// Per AP is the part that matters and the part the first version of this
-// catalogue got wrong. Tiers were scaled off the hero's strike while their AP
-// cost rose, so a 3 AP Legendary for Pyra dealt 65 where 3 AP of base strikes
-// deal 93. Measured, Pyra carrying two Legendaries won 16.1% against 25.2% for
-// carrying nothing at all: every purchase was a downgrade and the dearer the
-// worse. A card has to beat what the same AP buys from the base deck.
+// Measured under the old per-AP pricing, four Epics beat the same hero owning
+// nothing 75.3% of the time and eight beat it 96.2%, while thirty Commons
+// managed 50.5%. One tier did nothing and three decided the duel.
 const RIDER_COST = 0.5;
 const value = (s) => s.damage + Math.round((G.burnTotal(s.poison) + s.heal + s.armor) * RIDER_COST);
+const AP_PER_TURN = 10, HAND_SIZE = 8;
+const perTurn = (v, ap) => Math.min(HAND_SIZE, AP_PER_TURN / ap) * v;
 for (const h of G.HEROES) {
   const keys = G.TIERS.map((t) => t.key);
-  const perAp = keys.map((k) => {
+  const baseTurn = perTurn(G.HERO_STRIKE[h], 1);
+  const turns = keys.map((k) => {
     const l = G.marketSkills(h).filter((s) => s.tier === k);
     const t = G.TIERS.find((x) => x.key === k);
-    return (l.reduce((a, b) => a + value(b), 0) / l.length) / t.ap;
+    return perTurn(l.reduce((a, b) => a + value(b), 0) / l.length, t.ap);
   });
-  for (let i = 1; i < perAp.length; i++) {
-    if (perAp[i] < perAp[i - 1] - 0.6) { fail(`${h}: tier ${keys[i]} is worth less per AP than tier ${keys[i - 1]}`); break; }
+  for (let i = 0; i < turns.length; i++) {
+    const floor = i === 0 ? baseTurn : turns[i - 1];
+    if (turns[i] < floor - 2) {
+      fail(`${h}: tier ${keys[i]} is worth less a turn than ${i === 0 ? 'the base deck' : 'tier ' + keys[i - 1]}`);
+      break;
+    }
   }
-  // And every tier must beat simply spending that AP on the hero's own strike,
-  // or the card is worse than not buying it.
-  for (let i = 0; i < perAp.length; i++) {
-    if (perAp[i] < G.HERO_STRIKE[h] - 0.6) { fail(`${h}: tier ${keys[i]} is worth less per AP than its own base strike`); break; }
-  }
+  // The cheapest tier must be a real upgrade, not a sidegrade dressed as one.
+  if (turns[0] <= baseTurn + 1) { fail(`${h}: tier I is no better a turn than the base deck`); break; }
 }
-ok('value per AP rises with every tier, and every tier beats the base strike');
+ok('value a turn rises with every tier, and the cheapest still beats the base deck');
 
 // --- equal value inside a (hero, tier): the claim that lets power be a
 //     property of tier at all

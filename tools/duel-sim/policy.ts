@@ -11,10 +11,11 @@
 // actually running.
 import * as B from './botlogic.ts';
 
-const { CARDS, HERO_BASE, HERO_SHOP, MAX_HP, AP_PER_TURN,
-        deal, hit, deckFor, rnd } = B as any;
+const { CARDS, HERO_BASE, HERO_SHOP, MAX_HP, AP_PER_TURN, HAND_SIZE,
+        deal, hit, deckFor, rnd, MARKET, MARKET_BY_ID, MARKET_TIERS } = B as any;
 
-export { CARDS, HERO_BASE, HERO_SHOP, MAX_HP, AP_PER_TURN };
+export { CARDS, HERO_BASE, HERO_SHOP, MAX_HP, AP_PER_TURN, HAND_SIZE, deal, deckFor,
+         MARKET, MARKET_BY_ID, MARKET_TIERS };
 export const HEROES: string[] = Object.keys(HERO_BASE);
 
 export type Side = {
@@ -117,33 +118,26 @@ export type Loadout = {
   mask: number;
 };
 
-// Every hero at every combination of purchases it can reach - by TIER.
+// Every hero at a spread of the collections it can reach.
 //
-// This used to enumerate subsets of a hero's shop skills, which was right when
-// a hero had two of them: 2^2 = 4 cases, and it replaced an older prefix walk
-// that had assumed players buy the cheap skill first and so never measured
-// "owns the 500 AC skill and not the 150 AC one".
+// This has been subsets of two shop skills (4 a hero), then combinations of two
+// carried tiers (21 a hero). Neither survives the deck being everything owned:
+// a collection is (count of tier I, ..., count of tier V), about 1.7 million
+// shapes a hero, and they cannot be enumerated.
 //
-// With 95 skills a hero, 2^95 subsets cannot be enumerated, counted, or stored,
-// let alone played. The catalogue is built so they do not have to be: every
-// skill of one (hero, tier) is generated to the same value, so what a loadout
-// is worth depends on WHICH TIERS are carried, not which cards. That turns
-// 4,561 subsets a hero into 21 - nothing, one of five tiers, or two of them
-// with repeats allowed - and 50,171 loadouts into 231, which can be measured.
-//
-// Two cards of the same tier is a real loadout (buy two Epics, carry both), so
-// pairs are enumerated with repetition, taking two different cards of that
-// tier. Every tier holds at least six skills, so there is always a second one.
+// So this SAMPLES the space instead of covering it. Power is computed from the
+// deck rather than looked up, so fairness does not need every shape - it needs
+// enough shapes, spread widely enough, that a mispricing anywhere in the space
+// shows up in some pairing. Single tiers at rising counts find a tier that is
+// priced wrong; mixtures find a combination that is worth more or less than its
+// parts; owning everything finds the top of the curve.
 export function loadouts(): Loadout[] {
   const out: Loadout[] = [];
   const TIER_KEYS = ['I', 'II', 'III', 'IV', 'V'];
 
   for (const hero of HEROES) {
-    const shop: string[] = HERO_SHOP[hero] ?? [];
-    // Representatives: the first two ids of each tier. Index order is the
-    // generator's, so tier boundaries fall at the cumulative counts.
     const byTier: Record<string, string[]> = {};
-    for (const id of shop) {
+    for (const id of (HERO_SHOP[hero] ?? [])) {
       const t = tierOfSkillId(id);
       if (t) (byTier[t] ||= []).push(id);
     }
@@ -155,19 +149,28 @@ export function loadouts(): Loadout[] {
     };
 
     add([], `${hero}+0`);
+    // One tier at a time, at counts that span the curve.
     for (const t of TIER_KEYS) {
-      if (byTier[t]?.length) add([byTier[t][0]], `${hero}+${t}`);
-    }
-    for (let a = 0; a < TIER_KEYS.length; a++) {
-      for (let b = a; b < TIER_KEYS.length; b++) {
-        const ta = TIER_KEYS[a], tb = TIER_KEYS[b];
-        if (!byTier[ta]?.length || !byTier[tb]?.length) continue;
-        const picked = ta === tb
-          ? (byTier[ta].length > 1 ? [byTier[ta][0], byTier[ta][1]] : null)
-          : [byTier[ta][0], byTier[tb][0]];
-        if (picked) add(picked, `${hero}+${ta}&${tb}`);
+      const pool = byTier[t] ?? [];
+      for (const n of [1, 2, 4, 8, 16]) {
+        if (n <= pool.length) add(pool.slice(0, n), `${hero}+${n}x${t}`);
+      }
+      if (pool.length && ![1, 2, 4, 8, 16].includes(pool.length)) {
+        add(pool.slice(), `${hero}+all${t}`);
       }
     }
+    // A few mixtures, to catch a combination worth more than its parts.
+    const mix = (spec: Array<[string, number]>) => {
+      const picked: string[] = [];
+      for (const [t, n] of spec) picked.push(...(byTier[t] ?? []).slice(0, n));
+      if (picked.length) add(picked, `${hero}+${spec.map(([t, n]) => n + 'x' + t).join('/')}`);
+    };
+    mix([['I', 8], ['II', 4]]);
+    mix([['II', 8], ['III', 4]]);
+    mix([['III', 4], ['IV', 2], ['V', 1]]);
+    mix([['I', 16], ['III', 8]]);
+    // And the whole shelf.
+    add((HERO_SHOP[hero] ?? []).slice(), `${hero}+all95`);
   }
   return out;
 }

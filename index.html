@@ -2309,8 +2309,8 @@
         // Mirrors the board the server sends back. The deck, the enemy's hand
         // and the opponent's identity all live server-side.
         let duelState = {
-            playerHp: 100, playerMaxHp: 100, playerArmor: 0, playerAp: 3, playerPoison: 0,
-            enemyHp: 100, enemyMaxHp: 100, enemyArmor: 0, enemyPoison: 0,
+            playerHp: 500, playerMaxHp: 500, playerArmor: 0, playerAp: 10, playerPoison: 0,
+            enemyHp: 500, enemyMaxHp: 500, enemyArmor: 0, enemyPoison: 0,
             opponent: '', hand: [], turn: 1, log: '',
             turnTimeRemaining: 30, turnTimerInterval: null
         };
@@ -2515,7 +2515,7 @@
         // on top. 3 AP cards are gone: one must beat THREE base strikes, which the cap
         // that stops a card killing from full health makes impossible at the top.
         const MARKET_TIERS = [
-            { key: 'I',   rank: 'COMMON',    count: 30, ap: 1, mult: 1.00, price:  100 },
+            { key: 'I',   rank: 'COMMON',    count: 30, ap: 1, mult: 1.05, price:  100 },
             { key: 'II',  rank: 'RARE',      count: 25, ap: 1, mult: 1.12, price:  250 },
             { key: 'III', rank: 'EPIC',      count: 20, ap: 2, mult: 1.18, price:  500 },
             { key: 'IV',  rank: 'LEGENDARY', count: 14, ap: 2, mult: 1.26, price: 1000 },
@@ -2529,6 +2529,25 @@
             'IV':  [0.06, 0.09, 0.12, 0.15, 0.18],
             'V':   [0.06, 0.09, 0.12, 0.15, 0.18],
         };
+        // What a card's AP is actually worth, which is NOT what it costs.
+        //
+        // A turn gives 10 AP but a hand only holds 8 cards, so the two bind differently:
+        // eight 1 AP cards spend 8 of the 10 and waste 2, while five 2 AP cards spend all
+        // 10. A 2 AP card therefore only has to be worth 8/5 = 1.6 times a 1 AP card to
+        // break even, not 2 times.
+        //
+        // Priced at 2x it was worth 1.48 times what it should be, and the measurement was
+        // brutal: against the same hero owning nothing, four Epics won 75.3%, eight won
+        // 96.2% and sixteen won 99.8%, while thirty Commons won 50.5% - break-even,
+        // because a Common at parity IS a base strike. The shop sold one tier that did
+        // nothing and three that decided the duel.
+        //
+        // Derived from AP_PER_TURN and HAND_SIZE rather than written down, so changing
+        // either cannot leave the catalogue silently mispriced the way 3 AP -> 10 AP did.
+        const MARKET_AP_PER_TURN = 10, MARKET_HAND_SIZE = 8;
+        function marketApFactor(ap) {
+            return MARKET_HAND_SIZE / Math.min(MARKET_HAND_SIZE, MARKET_AP_PER_TURN / ap);
+        }
         const MARKET_ARCHETYPES = ['strike', 'burn', 'leech', 'bulwark'];
         const MARKET_DAMAGE_CAP = 142;
         const MARKET_PER_HERO = 95;
@@ -2573,7 +2592,7 @@
                 const used = {};
                 for (let i = 0; i < MARKET_PER_HERO; i++) {
                     const t = marketTierOf(i);
-                    const budget = Math.round(strike * t.ap * t.mult);
+                    const budget = Math.round(strike * marketApFactor(t.ap) * t.mult);
                     const spread = MARKET_RIDER_SPREAD[t.key];
                     const riderFrac = spread[Math.floor(i / MARKET_ARCHETYPES.length) % spread.length];
                     let kind = MARKET_ARCHETYPES[i % MARKET_ARCHETYPES.length];
@@ -2869,7 +2888,7 @@
            Articulated figures drawn entirely in code: each limb is a segment
            with its own world angle, and a pose is just a set of those angles,
            blended over a move. Ported from the promo renderer, which drew a
-           full 150 HP duel this way - so a swing is a swing, rather than a
+           full duel this way - so a swing is a swing, rather than a
            picture being slid about.
 
            It replaces the <img> body art and nothing else. The FX layer
@@ -4410,48 +4429,18 @@
         }
         window.purchaseHero = purchaseHero;
 
-        // Must match EQUIP_SLOTS in the duel and shop functions. The duel engine
-        // clamps to its own value whatever this sends, so a drift here cannot
-        // get a bigger deck into a duel - it would only mislead the player.
-        const EQUIP_SLOTS = 2;
-
-        // Which owned skills this hero is carrying. Mirrors equippedFor() on the
-        // server: an absent entry means "everything you own", which is what every
-        // player starts out doing, and anything no longer owned is dropped.
-        function equippedList(heroId) {
-            if (!currentUser) return [];
-            const ownedIds = (marketSkillsMap[heroId] || [])
-                .map(sk => sk.id)
-                .filter(id => (currentUser.unlockedSkills || {})[id]);
-            const chosen = (currentUser.equipped_skills || {})[heroId];
-            // Mirrors equippedFor() on the server, including its default: with
-            // no choice made, carry the BEST owned rather than the first, or a
-            // player who owns fifty skills would be handed their two oldest
-            // Commons and wonder what their Mythic bought them.
-            const rank = { 'I': 0, 'II': 1, 'III': 2, 'IV': 3, 'V': 4 };
-            const list = Array.isArray(chosen)
-                ? chosen.filter(id => ownedIds.includes(id))
-                : ownedIds.slice().sort((a, b) =>
-                    (rank[(marketById[b] || {}).tier] || 0) - (rank[(marketById[a] || {}).tier] || 0));
-            return list.slice(0, EQUIP_SLOTS);
+        // Every skill a player owns goes into the deck. There used to be a cap
+        // of two, with controls here to choose which to carry; it is gone,
+        // because a 500 HP pool, 10 AP a turn and a hand of 8 make a large deck
+        // playable rather than diluting. The base five are shuffled in twice, so
+        // a player who owns nothing can still fill a hand of 8 - without that,
+        // owning a single Common won 83% of duels.
+        const BASE_COPIES = 2;
+        function deckSize(heroId) {
+            const owned = (marketSkillsMap[heroId] || [])
+                .filter(sk => (currentUser.unlockedSkills || {})[sk.id]).length;
+            return (((heroes.find(h => h.id === heroId) || {}).baseSkills || []).length * BASE_COPIES) + owned;
         }
-
-        // Four cards are drawn from a deck of four base skills plus whatever is
-        // equipped, so the chance of seeing any ONE named card is 4/deck. This is
-        // the whole reason equipping exists and the player is shown the actual
-        // number rather than being told to trust that less can be more.
-        function drawOdds(equippedCount) {
-            return Math.round((4 / (4 + equippedCount)) * 100);
-        }
-
-        // What the market is filtered to. 95 skills a hero will not fit a phone
-        // screen as one list, and a player hunting a Mythic should not have to
-        // scroll past 30 Commons to find it.
-        let marketFilter = { tier: 'ALL', q: '', ownedOnly: false, limit: 24 };
-        window.setMarketTier = (t) => { marketFilter.tier = t; marketFilter.limit = 24; renderShopSkills(); };
-        window.setMarketQuery = (v) => { marketFilter.q = String(v || '').toUpperCase(); marketFilter.limit = 24; renderShopSkills(); };
-        window.toggleMarketOwned = () => { marketFilter.ownedOnly = !marketFilter.ownedOnly; marketFilter.limit = 24; renderShopSkills(); };
-        window.showMoreMarket = () => { marketFilter.limit += 24; renderShopSkills(); };
 
         function renderShopSkills() {
             const container = document.getElementById('shop-skills-container');
@@ -4461,27 +4450,23 @@
             if (!currentUser.unlockedSkills) currentUser.unlockedSkills = {};
             if (!currentUser.equipped_skills) currentUser.equipped_skills = {};
 
-            const equipped = equippedList(activeHero);
             const ownedCount = all.filter(sk => currentUser.unlockedSkills[sk.id]).length;
+            const deck = deckSize(activeHero);
 
-            // Always shown now: with 95 on sale the slot count is the first
-            // thing a buyer needs, not something that appears once they own one.
             const header = `
                 <div class="bg-slate-900/60 border border-amber-500/30 rounded-2xl p-3 mb-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="font-cinzel text-xs font-bold text-amber-400">
-                            CARRYING ${equipped.length} OF ${EQUIP_SLOTS}
+                            YOUR DECK: ${deck} CARDS
                         </span>
                         <span class="text-[10px] text-slate-300">
-                            Owned ${ownedCount} of ${all.length} &bull; deck ${5 + equipped.length} cards &bull;
-                            you draw any one card ${drawOdds(equipped.length)}% of turns
+                            Owned ${ownedCount} of ${all.length} &bull; you draw 8 cards and spend 10 AP a turn
                         </span>
                     </div>
                     <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
-                        You may own every skill here, but you carry ${EQUIP_SLOTS} into a duel. Each one you
-                        carry is shuffled into the same deck you draw four cards from, so carrying more
-                        thins the odds on each: one draws it ${drawOdds(1)}% of turns, two draw each ${drawOdds(2)}%.
-                        Carrying fewer is often the stronger play, and what you carry is what you are matched on.
+                        Every skill you buy is shuffled straight into your deck - there is nothing to equip.
+                        A turn draws 8 cards and gives 10 AP, so dearer cards are worth more per turn even
+                        though they cost more AP. What you own is what you are matched on.
                     </p>
                 </div>`;
 
@@ -4509,9 +4494,9 @@
             if (marketFilter.ownedOnly) list = list.filter(sk => currentUser.unlockedSkills[sk.id]);
             // Carried first, then owned, then cheapest - a player's own cards
             // should not be buried under 90 they have not bought.
+            // Owned first, then cheapest - a player's own cards should not be
+            // buried under ninety they have not bought.
             list = list.slice().sort((a, b) => {
-                const ea = equipped.includes(a.id) ? 0 : 1, eb = equipped.includes(b.id) ? 0 : 1;
-                if (ea !== eb) return ea - eb;
                 const oa = currentUser.unlockedSkills[a.id] ? 0 : 1, ob = currentUser.unlockedSkills[b.id] ? 0 : 1;
                 if (oa !== ob) return oa - ob;
                 return a.index - b.index;
@@ -4521,23 +4506,15 @@
             const shown = list.slice(0, marketFilter.limit);
             const cards = shown.map(skill => {
                 const isOwned = currentUser.unlockedSkills[skill.id];
-                const isEquipped = equipped.includes(skill.id);
-                const full = equipped.length >= EQUIP_SLOTS && !isEquipped;
-                let right;
-                if (!isOwned) {
-                    right = `<button onclick="window.purchaseSkill('${skill.id}', ${skill.cost})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Buy ${coins(skill.cost)}</button>`;
-                } else if (isEquipped) {
-                    right = `<button onclick="window.toggleEquip('${skill.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Carrying</button>`;
-                } else {
-                    right = `<button onclick="window.toggleEquip('${skill.id}')" ${full ? 'disabled' : ''} class="px-3 py-1.5 ${full ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-white'} text-xs font-bold rounded-xl shadow whitespace-nowrap">${full ? 'Slots full' : 'Carry'}</button>`;
-                }
+                const right = isOwned
+                    ? '<span class="text-xs text-emerald-400 font-bold whitespace-nowrap">In deck &check;</span>'
+                    : `<button onclick="window.purchaseSkill('${skill.id}', ${skill.cost})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Buy ${coins(skill.cost)}</button>`;
                 return `
-                    <div class="bg-slate-900 border ${isEquipped ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 card-hover">
+                    <div class="bg-slate-900 border ${isOwned ? 'border-emerald-600/40' : 'border-slate-800'} rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 card-hover">
                         <div class="space-y-0.5 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${TIER_STYLE[skill.tier]}">${skill.rank}</span>
                                 <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">${skill.ap} AP &bull; ${skill.archetype}</span>
-                                ${isOwned ? '<span class="text-[9px] text-emerald-400 font-bold">OWNED</span>' : ''}
                             </div>
                             <h3 class="font-cinzel text-sm font-bold text-white">${skill.name}</h3>
                             <p class="text-[10px] text-slate-400">${skill.desc}</p>
@@ -4557,31 +4534,6 @@
         }
         window.renderShopSkills = renderShopSkills;
 
-        // Equipping spends nothing, but it sets matchmaking power, so the server
-        // decides it. The reply is authoritative: the local copy is replaced with
-        // what was actually stored rather than with what was clicked.
-        async function toggleEquip(skillId) {
-            if (!currentUser) return;
-            const heroId = currentUser.active_hero || 'pyra';
-            const cur = equippedList(heroId);
-            let next;
-            if (cur.includes(skillId)) {
-                next = cur.filter(id => id !== skillId);
-            } else {
-                if (cur.length >= EQUIP_SLOTS) {
-                    alert(`You can carry ${EQUIP_SLOTS} skills into a duel. Leave one behind first.`);
-                    return;
-                }
-                next = cur.concat([skillId]);
-            }
-            const { data, error } = await callFunction('shop', {
-                action: 'equipSkills', heroId, skillIds: next,
-            });
-            if (error) { alert(error); return; }
-            currentUser.equipped_skills = data.equipped_skills || {};
-            renderShopSkills();
-        }
-        window.toggleEquip = toggleEquip;
 
         async function purchaseSkill(skillId, cost) {
             if (!currentUser) return;
@@ -4603,14 +4555,7 @@
 
             updateWalletDisplay();
             renderShopSkills();
-            // A fresh purchase is carried by default, because equipped_skills has
-            // no entry for this hero yet and an absent entry means "everything you
-            // own" on both sides. Say so, or a player who just spent 500 AC is
-            // left wondering whether they have to arm it before it counts.
-            const carried = equippedList(currentUser.active_hero || 'pyra');
-            alert(carried.includes(skillId)
-                ? `Skill purchased. You are carrying it into your next duel (${carried.length} of ${EQUIP_SLOTS}).`
-                : 'Skill purchased. Your slots are full, so tap Carry this to swap it in.');
+            alert(`Skill purchased and shuffled into your deck (${deckSize(currentUser.active_hero || 'pyra')} cards).`);
         }
         window.purchaseSkill = purchaseSkill;
 
@@ -4635,8 +4580,8 @@
             // would cancel and requeue until they liked their hand. Clear the
             // last duel's board too, so nothing of it survives into this one.
             duelState = Object.assign({}, duelState, {
-                playerHp: 100, playerMaxHp: 100, playerArmor: 0, playerAp: 3, playerPoison: 0,
-                enemyHp: 100, enemyMaxHp: 100, enemyArmor: 0, enemyPoison: 0,
+                playerHp: 500, playerMaxHp: 500, playerArmor: 0, playerAp: 10, playerPoison: 0,
+                enemyHp: 500, enemyMaxHp: 500, enemyArmor: 0, enemyPoison: 0,
                 heroId: null, enemyHeroId: null, opponent: '', hand: [], turn: 1, log: ''
             });
             duelSeq = 0;
@@ -5090,8 +5035,8 @@
 
         function updateDuelUI() {
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
-            const maxP = duelState.playerMaxHp || 100;
-            const maxE = duelState.enemyMaxHp || 100;
+            const maxP = duelState.playerMaxHp || 500;
+            const maxE = duelState.enemyMaxHp || 500;
 
             const pBar = document.getElementById('fs-player-hp-bar');
             if (pBar) pBar.style.width = `${Math.max(0, (duelState.playerHp / maxP) * 100)}%`;
