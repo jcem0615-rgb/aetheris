@@ -31,6 +31,6 @@ writeFileSync(resolve(here, 'botlogic.ts'), slice + `
 export { PLATFORM_FEE,
          CARDS, HERO_BASE, HERO_SHOP, HERO_LADDER, MAX_HP, AP_PER_TURN, HAND_SIZE,
          deal, hit, deckFor, rnd, powerOf, toleranceFor,
-         EQUIP_SLOTS, equippedFor };
+         MARKET, MARKET_BY_ID, MARKET_TIERS };
 `);
 console.log('botlogic.ts written from the deployed function source');

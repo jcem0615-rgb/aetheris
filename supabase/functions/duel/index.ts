@@ -37,9 +37,19 @@ const payoutFor = (stake: number) => stake * (2 - PLATFORM_FEE);
 // a run of wins before they can take anything out, which is worth saying on
 // the page rather than letting them discover it.
 const ALLOWED_STAKES = [5, 10, 20, 50, 100, 200, 500, 1000];
-const MAX_HP = 150;
-const AP_PER_TURN = 3;
-const HAND_SIZE = 4;
+// A duel is now fought over a 500 HP pool with 10 AP a turn and a hand of 8.
+//
+// These three move together and none of them means anything alone. 10 AP buys
+// roughly 6 to 8 cards a turn, which needs a hand big enough to choose from -
+// at a hand of 4 the whole hand costs about 7 AP and AP stops being a
+// constraint at all. 500 HP is what keeps a duel from ending in two turns once
+// a turn can put 300 damage on the board.
+//
+// Every card number, the power table and the bracket were calibrated against
+// 150 HP and 3 AP, so all of it had to be measured again from scratch.
+const MAX_HP = 500;
+const AP_PER_TURN = 10;
+const HAND_SIZE = 8;
 
 // The server's own copy of every card's effect, generated from the game
 // tables. The browser receives card IDs only and looks names up locally for
@@ -65,7 +75,7 @@ const HAND_SIZE = 4;
 // 5 base plus 95 in the market. That changed the game it was added to: deal()
 // draws 4, so a 4-card deck drew itself whole every turn and a 5-card one draws
 // 4 of 5. Valen's fifth is dearer than its own strike because dilution costs a
-// burst hero more - see TIER_POWER below for what that cost and how it was
+// burst hero more - see powerOf below for what that cost and how it was
 // measured.
 //
 // The 22 older paid skills (shop-X-2, shop-X-3) are retired from sale and kept
@@ -124,7 +134,7 @@ const MARKET_LEX = "pyra:EMBER,CINDER,ASH,KINDLED,SCORCHING,PYRE,MAGMA,SOLAR,INF
 // on top. 3 AP cards are gone: one must beat THREE base strikes, which the cap
 // that stops a card killing from full health makes impossible at the top.
 const MARKET_TIERS: Array<{ key: string; rank: string; count: number; ap: number; mult: number; price: number }> = [
-  { key: "I",   rank: "COMMON",    count: 30, ap: 1, mult: 1.00, price:  100 },
+  { key: "I",   rank: "COMMON",    count: 30, ap: 1, mult: 1.05, price:  100 },
   { key: "II",  rank: "RARE",      count: 25, ap: 1, mult: 1.12, price:  250 },
   { key: "III", rank: "EPIC",      count: 20, ap: 2, mult: 1.18, price:  500 },
   { key: "IV",  rank: "LEGENDARY", count: 14, ap: 2, mult: 1.26, price: 1000 },
@@ -153,6 +163,28 @@ const MARKET_RIDER_SPREAD: Record<string, number[]> = {
   "V":   [0.06, 0.09, 0.12, 0.15, 0.18],
 };
 
+// What a card's AP is actually worth, which is NOT what it costs.
+//
+// A turn gives 10 AP but a hand only holds 8 cards, so the two bind differently:
+// eight 1 AP cards spend 8 of the 10 and waste 2, while five 2 AP cards spend all
+// 10. A 2 AP card therefore only has to be worth 8/5 = 1.6 times a 1 AP card to
+// break even, not 2 times.
+//
+// Priced at 2x it was worth 1.48 times what it should be, and the measurement was
+// brutal: against the same hero owning nothing, four Epics won 75.3%, eight won
+// 96.2% and sixteen won 99.8%, while thirty Commons won 50.5% - break-even,
+// because a Common at parity IS a base strike. The shop sold one tier that did
+// nothing and three that decided the duel.
+//
+// Derived from AP_PER_TURN and HAND_SIZE rather than written down, so changing
+// either cannot leave the catalogue silently mispriced the way 3 AP -> 10 AP did.
+function marketApFactor(ap: number): number {
+  const playable = Math.min(HAND_SIZE, AP_PER_TURN / ap);
+  return HAND_SIZE / playable;
+}
+
+// Common is 1.05 rather than 1.00, because at parity a 100 AC card changes
+// nothing - thirty of them measured 50.5% against owning none.
 const MARKET_ARCHETYPES = ["strike", "burn", "leech", "bulwark"];
 // The 150 HP pool is the ceiling. A card dealing 150 kills from full health and
 // turns the duel into a coin toss on who draws it first.
@@ -205,7 +237,7 @@ const MARKET_BY_ID: Record<string, MarketSkill> = {};
     const used: Record<string, boolean> = {};
     for (let i = 0; i < MARKET_PER_HERO; i++) {
       const t = marketTierOf(i);
-      const budget = Math.round(strike * t.ap * t.mult);
+      const budget = Math.round(strike * marketApFactor(t.ap) * t.mult);
       const spread = MARKET_RIDER_SPREAD[t.key];
       const riderFrac = spread[Math.floor(i / MARKET_ARCHETYPES.length) % spread.length];
 
@@ -316,60 +348,46 @@ async function tossFace(serverSeed: string, clientSeed: string, duelId: string) 
 
 const TOSS_SECONDS = 20;
 
-// How many bought skills a player may take into one duel.
+// Every skill a player owns goes into the deck.
 //
-// deckFor builds the deck as the base five plus whatever is passed to it, and
-// deal draws four cards at random from the whole of it, so every extra card
-// thins the odds on the ones that matter. Carrying one leaves a 6-card deck and
-// two leaves 7, so a named card reaches the hand 67% of turns against 80%.
+// There used to be a cap of two. It existed because deal() drew 4 cards from a
+// 5-card base deck, so each skill owned thinned the odds on the rest and a
+// large collection made every individual card unlikely - at a hundred skills a
+// named card reached the hand 4% of turns, which made each purchase past the
+// first a downgrade.
 //
-// With 95 skills a hero on sale this is the whole system rather than a detail:
-// without it every purchase past the first would be a downgrade, because each
-// one dilutes the draw on the rest.
+// A 500 HP pool, 10 AP a turn and a hand of 8 change that arithmetic. A duel
+// now runs long enough to draw a large part of the deck, and a hand of 8 drawn
+// from a big collection is on average a BETTER hand, because the cards being
+// shuffled in are worth more than the five the hero started with. Owning more
+// is simply stronger, which is what a shop is for.
 //
-// Raising this is not a free parameter. Each slot widens the loadout space the
-// power table has to cover - 21 tier combinations a hero at two slots, 56 at
-// three - and the table is what keeps the bracket honest, so a new slot means a
-// new calibration run before it ships.
-const EQUIP_SLOTS = 2;
+// What that costs is the bracket's job: power can no longer be read off two
+// slots, it has to price the whole collection. See powerOf below.
+//
+// equipped_skills stays on the profile unused rather than being dropped, so no
+// migration is needed if a future change wants a cap again.
 
-// Which of a hero's bought skills this player is actually bringing.
+// The five skills granted with a hero go into the deck TWICE.
 //
-// An absent or malformed entry means "bring the best you own". An entry that is
-// present but empty means they chose to bring nothing, and that is a legitimate
-// choice: the base five alone draw 4 of 5. Anything they do not own is dropped
-// rather than trusted, so a tampered list cannot equip a skill that was never
-// paid for, and the list is cut to EQUIP_SLOTS so it cannot stuff a deck either.
-function equippedFor(
-  heroId: string,
-  owned: Record<string, boolean>,
-  equipped: Record<string, unknown>,
-): Record<string, boolean> {
-  const shop = HERO_SHOP[heroId] ?? [];
-  const ownedHere = shop.filter((id) => owned && owned[id]);
-  const chosen = equipped ? equipped[heroId] : undefined;
-  let list: string[];
-  if (Array.isArray(chosen)) {
-    list = chosen.filter((id): id is string => typeof id === "string" && ownedHere.includes(id));
-  } else {
-    // No choice made yet, so carry the BEST owned rather than the first.
-    //
-    // HERO_SHOP is in catalogue order, which is cheapest first, so taking the
-    // first two would hand a player who owns fifty skills their two oldest
-    // Commons and leave the Mythic they just paid 2,000 AC for on the shelf
-    // until they happened to find the equip screen. Sorted by tier, buying
-    // something better takes effect the moment it is bought, which is what a
-    // buyer expects and what the price implies.
-    list = ownedHere.slice().sort((a, b) =>
-      (TIER_ORDER[tierOfSkill(b) ?? "I"] ?? 0) - (TIER_ORDER[tierOfSkill(a) ?? "I"] ?? 0));
-  }
-  const out: Record<string, boolean> = {};
-  for (const id of list.slice(0, EQUIP_SLOTS)) out[String(id)] = true;
-  return out;
-}
+// A hand of 8 cannot be filled from a 5-card deck. deal() takes
+// min(HAND_SIZE, deck), so a player who owns nothing played five cards a turn
+// against an opponent's eight, and measured it was not close: owning a single
+// Common won 83.2% and owning five won 99.6%. The first purchase decided the
+// duel outright, which is not a shop, it is a toll.
+//
+// Two copies of each makes the starting deck ten cards. The hero still grants
+// five SKILLS - that is what a player learns and what the roster shows - but
+// there are enough cards to draw a full hand, so a purchase adds quality and
+// variety instead of fixing a structural hole. The same measurement then reads
+// 50.1% for the first skill and 92.4% for all ninety-five: a gradient, which is
+// what a shop is supposed to sell against.
+const BASE_COPIES = 2;
 
 function deckFor(heroId: string, owned: Record<string, boolean>): string[] {
-  const deck = [...(HERO_BASE[heroId] ?? HERO_BASE["pyra"])];
+  const base = HERO_BASE[heroId] ?? HERO_BASE["pyra"];
+  const deck: string[] = [];
+  for (let c = 0; c < BASE_COPIES; c++) deck.push(...base);
   for (const id of (HERO_SHOP[heroId] ?? [])) {
     if (owned && owned[id]) deck.push(id);
   }
@@ -400,317 +418,105 @@ function hit(dmg: number, armor: number) {
 // HERO_BASE is ordered weakest to strongest, so a hero's index is its tier.
 const HERO_LADDER = Object.keys(HERO_BASE);
 
-// How strong a loadout actually is, measured rather than reasoned about.
+// How strong a collection actually is, measured rather than reasoned about.
 //
-// This used to be a formula: a rung on the hero ladder cost 2 power, a bought
-// shop skill cost 3. Both numbers were argued for in a comment and neither was
-// ever measured. At the opening bracket, where the matchmaker calls two people
-// evenly matched, that paired a buyer who won 20.1% of their duels against one
-// who won 66.0% - both charged the same +3. In an arena where every duel
-// carries a wager, that is money moved by the pairing rule rather than by the
-// cards.
+// This has been a formula, then a 44-entry table of shop-skill subsets, then a
+// 231-entry table of carried tiers. None of those survive the deck being
+// everything a player owns: a collection is (count of tier I, ..., count of
+// tier V), about 1.7 million shapes a hero, so there is nothing left to
+// tabulate and it has to be computed.
 //
-// A hundred skills a hero cannot be tabulated by identity: with 95 on sale and
-// 2 slots the reachable loadouts are C(95,2) + 95 + 1 = 4,561 a hero, 50,171 in
-// all, and calibrating them would be 1.26 billion pairings. So the catalogue is
-// generated so that every skill of one (hero, tier) is worth the same, and
-// power depends on WHICH TIERS are carried. That is 21 combinations a hero and
-// 231 in all, which is what this table holds - measured the same way, by
-// round-robin over all 26,565 pairs.
+// WHAT IT COMPUTES, AND WHY THIS AND NOT SOMETHING SIMPLER
 //
-// The scale is pinned to the band fairness.mts enforces: 60% is a 1.5x strength
-// ratio, so one point is ln(1.5)/3 and a charged gap of 2 cannot hide more than
-// ln(1.5) of real difference once rounding is allowed for. That is what makes
-// the bracket mean something.
+// The obvious statistic - the average card in the deck - is wrong, and
+// measurably so: sixteen Commons average HIGHER than four Mythics and win
+// fourteen points less. A turn plays the BEST cards in the hand, not a random
+// sample of the deck, so a big cheap collection lifts the mean while adding
+// nothing anybody would choose to play.
 //
-// Recalibrated in December for the 5-card base deck. deal() draws 4, so a
-// 4-card deck drew itself whole every turn and a 5-card one draws 4 of 5: every
-// base card fell from certain to 80%, which moved every number here. That cost
-// Valen 5.3 power against the other three starters, because dilution is dearest
-// for a burst hero - Valen wins on a 41-damage signature with no burn to fall
-// back on when the draw misses. Its fifth card deals 37 rather than 31 to put it
-// back: swept against the three starters it meets, 4,000 duels a pairing, 31
-// gives 44.6%, 36 gives 47.8%, 37 gives 50.6%, 38 gives 49.2% and 39 jumps to
-// 54.5% - a kill threshold, not a gradient, so 37 was chosen for sitting
-// furthest below the cliff.
+// So this models the choice takeTurn() actually makes. A hand of 8 drawn from
+// the deck holds, in expectation, 8 * count/deckSize of each card type; spend
+// the 10 AP on them best-value-first; total what lands. Fractional counts keep
+// it deterministic, which matters - a collection has to price the same on every
+// search or a player's bracket would wobble between them. Checked against
+// 4,000 sampled hands a shape, the two agree to within 2.3%.
 //
-// valen+0 is listed at 0 rather than the 3 its global rating fits - the third
-// time this hero has needed it, and for the same reason every time. The fit is
-// Bradley-Terry, which assumes one number can describe a loadout against every
-// opponent, and valen breaks that assumption: no burn, and armour where the
-// others heal, which holds up better against the ranked field than against its
-// fellow starters. Charged the fitted 3 against their 0 it sits outside the
-// bracket of 2 from the only opponents it can actually meet, so a new Valen
-// player could not duel a new Pyra player - the precise failure the bracket
-// exists to prevent. Hand-set, valen+0 went from 41.0% to 48.5% and the four
-// starters now read 48.5 to 49.6%. fairness.mts checks every pairing this
-// produces rather than taking it on trust.
-const TIER_POWER: Record<string, number> = {
-  "pyra"                    :   0,   // pyra+0
-  "pyra|I"                  :   2,   // pyra+I
-  "pyra|II"                 :   3,   // pyra+II
-  "pyra|I,I"                :   4,   // pyra+I&I
-  "pyra|I,II"               :   5,   // pyra+I&II
-  "pyra|II,II"              :   5,   // pyra+II&II
-  "pyra|III"                :   8,   // pyra+III
-  "pyra|I,III"              :   8,   // pyra+I&III
-  "pyra|II,III"             :   8,   // pyra+II&III
-  "pyra|IV"                 :   9,   // pyra+IV
-  "pyra|I,IV"               :   9,   // pyra+I&IV
-  "pyra|II,IV"              :   9,   // pyra+II&IV
-  "pyra|V"                  :  10,   // pyra+V
-  "pyra|I,V"                :  10,   // pyra+I&V
-  "pyra|II,V"               :  10,   // pyra+II&V
-  "pyra|III,III"            :  10,   // pyra+III&III
-  "pyra|III,IV"             :  10,   // pyra+III&IV
-  "pyra|III,V"              :  11,   // pyra+III&V
-  "pyra|IV,IV"              :  11,   // pyra+IV&IV
-  "pyra|IV,V"               :  11,   // pyra+IV&V
-  "pyra|V,V"                :  11,   // pyra+V&V
-  "sylph"                   :   0,   // sylph+0
-  "sylph|I"                 :   2,   // sylph+I
-  "sylph|II"                :   3,   // sylph+II
-  "sylph|I,I"               :   4,   // sylph+I&I
-  "sylph|I,II"              :   5,   // sylph+I&II
-  "sylph|II,II"             :   5,   // sylph+II&II
-  "sylph|III"               :   8,   // sylph+III
-  "sylph|I,III"             :   8,   // sylph+I&III
-  "sylph|IV"                :   9,   // sylph+IV
-  "sylph|I,IV"              :   9,   // sylph+I&IV
-  "sylph|II,III"            :   9,   // sylph+II&III
-  "sylph|II,IV"             :   9,   // sylph+II&IV
-  "sylph|V"                 :  10,   // sylph+V
-  "sylph|I,V"               :  10,   // sylph+I&V
-  "sylph|II,V"              :  10,   // sylph+II&V
-  "sylph|III,III"           :  10,   // sylph+III&III
-  "sylph|III,IV"            :  10,   // sylph+III&IV
-  "sylph|III,V"             :  11,   // sylph+III&V
-  "sylph|IV,IV"             :  11,   // sylph+IV&IV
-  "sylph|IV,V"              :  11,   // sylph+IV&V
-  "sylph|V,V"               :  11,   // sylph+V&V
-  "valen"                   :   0,   // valen+0  (fit says 3; hand-set, see above)
-  "valen|I"                 :   4,   // valen+I
-  "valen|II"                :   5,   // valen+II
-  "valen|I,I"               :   6,   // valen+I&I
-  "valen|I,II"              :   6,   // valen+I&II
-  "valen|II,II"             :   6,   // valen+II&II
-  "valen|I,III"             :  11,   // valen+I&III
-  "valen|II,III"            :  11,   // valen+II&III
-  "valen|III"               :  12,   // valen+III
-  "valen|I,IV"              :  12,   // valen+I&IV
-  "valen|I,V"               :  12,   // valen+I&V
-  "valen|II,IV"             :  12,   // valen+II&IV
-  "valen|II,V"              :  12,   // valen+II&V
-  "valen|IV"                :  13,   // valen+IV
-  "valen|V"                 :  13,   // valen+V
-  "valen|III,III"           :  13,   // valen+III&III
-  "valen|III,IV"            :  14,   // valen+III&IV
-  "valen|III,V"             :  14,   // valen+III&V
-  "valen|IV,IV"             :  14,   // valen+IV&IV
-  "valen|IV,V"              :  14,   // valen+IV&V
-  "valen|V,V"               :  14,   // valen+V&V
-  "nyx"                     :   0,   // nyx+0
-  "nyx|I"                   :   2,   // nyx+I
-  "nyx|II"                  :   3,   // nyx+II
-  "nyx|I,I"                 :   4,   // nyx+I&I
-  "nyx|I,II"                :   5,   // nyx+I&II
-  "nyx|II,II"               :   5,   // nyx+II&II
-  "nyx|III"                 :   8,   // nyx+III
-  "nyx|I,III"               :   8,   // nyx+I&III
-  "nyx|IV"                  :   9,   // nyx+IV
-  "nyx|I,IV"                :   9,   // nyx+I&IV
-  "nyx|II,III"              :   9,   // nyx+II&III
-  "nyx|II,IV"               :   9,   // nyx+II&IV
-  "nyx|V"                   :  10,   // nyx+V
-  "nyx|I,V"                 :  10,   // nyx+I&V
-  "nyx|II,V"                :  10,   // nyx+II&V
-  "nyx|III,III"             :  10,   // nyx+III&III
-  "nyx|III,IV"              :  11,   // nyx+III&IV
-  "nyx|III,V"               :  11,   // nyx+III&V
-  "nyx|IV,IV"               :  11,   // nyx+IV&IV
-  "nyx|IV,V"                :  11,   // nyx+IV&V
-  "nyx|V,V"                 :  11,   // nyx+V&V
-  "storm-knight"            :   7,   // storm-knight+0
-  "storm-knight|I"          :   8,   // storm-knight+I
-  "storm-knight|II"         :   8,   // storm-knight+II
-  "storm-knight|I,I"        :   9,   // storm-knight+I&I
-  "storm-knight|I,II"       :   9,   // storm-knight+I&II
-  "storm-knight|II,II"      :  10,   // storm-knight+II&II
-  "storm-knight|III"        :  13,   // storm-knight+III
-  "storm-knight|IV"         :  13,   // storm-knight+IV
-  "storm-knight|V"          :  13,   // storm-knight+V
-  "storm-knight|I,III"      :  13,   // storm-knight+I&III
-  "storm-knight|I,IV"       :  13,   // storm-knight+I&IV
-  "storm-knight|I,V"        :  13,   // storm-knight+I&V
-  "storm-knight|II,III"     :  13,   // storm-knight+II&III
-  "storm-knight|II,V"       :  13,   // storm-knight+II&V
-  "storm-knight|III,III"    :  13,   // storm-knight+III&III
-  "storm-knight|II,IV"      :  14,   // storm-knight+II&IV
-  "storm-knight|III,V"      :  14,   // storm-knight+III&V
-  "storm-knight|IV,IV"      :  14,   // storm-knight+IV&IV
-  "storm-knight|IV,V"       :  14,   // storm-knight+IV&V
-  "storm-knight|V,V"        :  14,   // storm-knight+V&V
-  "storm-knight|III,IV"     :  15,   // storm-knight+III&IV
-  "ironclad-titan"          :  12,   // ironclad-titan+0
-  "ironclad-titan|I"        :  12,   // ironclad-titan+I
-  "ironclad-titan|II"       :  13,   // ironclad-titan+II
-  "ironclad-titan|I,I"      :  13,   // ironclad-titan+I&I
-  "ironclad-titan|I,II"     :  13,   // ironclad-titan+I&II
-  "ironclad-titan|I,V"      :  14,   // ironclad-titan+I&V
-  "ironclad-titan|II,II"    :  14,   // ironclad-titan+II&II
-  "ironclad-titan|V"        :  15,   // ironclad-titan+V
-  "ironclad-titan|II,V"     :  15,   // ironclad-titan+II&V
-  "ironclad-titan|III"      :  16,   // ironclad-titan+III
-  "ironclad-titan|IV"       :  16,   // ironclad-titan+IV
-  "ironclad-titan|I,III"    :  16,   // ironclad-titan+I&III
-  "ironclad-titan|I,IV"     :  16,   // ironclad-titan+I&IV
-  "ironclad-titan|II,III"   :  16,   // ironclad-titan+II&III
-  "ironclad-titan|II,IV"    :  16,   // ironclad-titan+II&IV
-  "ironclad-titan|III,III"  :  16,   // ironclad-titan+III&III
-  "ironclad-titan|III,V"    :  16,   // ironclad-titan+III&V
-  "ironclad-titan|IV,IV"    :  16,   // ironclad-titan+IV&IV
-  "ironclad-titan|IV,V"     :  16,   // ironclad-titan+IV&V
-  "ironclad-titan|V,V"      :  16,   // ironclad-titan+V&V
-  "ironclad-titan|III,IV"   :  17,   // ironclad-titan+III&IV
-  "chrono-warden"           :  13,   // chrono-warden+0
-  "chrono-warden|I"         :  14,   // chrono-warden+I
-  "chrono-warden|I,I"       :  14,   // chrono-warden+I&I
-  "chrono-warden|II"        :  15,   // chrono-warden+II
-  "chrono-warden|I,II"      :  15,   // chrono-warden+I&II
-  "chrono-warden|II,II"     :  15,   // chrono-warden+II&II
-  "chrono-warden|I,III"     :  16,   // chrono-warden+I&III
-  "chrono-warden|I,IV"      :  16,   // chrono-warden+I&IV
-  "chrono-warden|III,III"   :  16,   // chrono-warden+III&III
-  "chrono-warden|III"       :  17,   // chrono-warden+III
-  "chrono-warden|IV"        :  17,   // chrono-warden+IV
-  "chrono-warden|II,III"    :  17,   // chrono-warden+II&III
-  "chrono-warden|II,IV"     :  17,   // chrono-warden+II&IV
-  "chrono-warden|III,IV"    :  17,   // chrono-warden+III&IV
-  "chrono-warden|V"         :  19,   // chrono-warden+V
-  "chrono-warden|I,V"       :  19,   // chrono-warden+I&V
-  "chrono-warden|II,V"      :  20,   // chrono-warden+II&V
-  "chrono-warden|III,V"     :  20,   // chrono-warden+III&V
-  "chrono-warden|IV,IV"     :  20,   // chrono-warden+IV&IV
-  "chrono-warden|IV,V"      :  20,   // chrono-warden+IV&V
-  "chrono-warden|V,V"       :  21,   // chrono-warden+V&V
-  "sky-valkyrie"            :  16,   // sky-valkyrie+0
-  "sky-valkyrie|I"          :  16,   // sky-valkyrie+I
-  "sky-valkyrie|II"         :  16,   // sky-valkyrie+II
-  "sky-valkyrie|I,I"        :  16,   // sky-valkyrie+I&I
-  "sky-valkyrie|I,II"       :  16,   // sky-valkyrie+I&II
-  "sky-valkyrie|II,II"      :  17,   // sky-valkyrie+II&II
-  "sky-valkyrie|III"        :  20,   // sky-valkyrie+III
-  "sky-valkyrie|I,III"      :  20,   // sky-valkyrie+I&III
-  "sky-valkyrie|I,IV"       :  20,   // sky-valkyrie+I&IV
-  "sky-valkyrie|IV"         :  21,   // sky-valkyrie+IV
-  "sky-valkyrie|V"          :  21,   // sky-valkyrie+V
-  "sky-valkyrie|I,V"        :  21,   // sky-valkyrie+I&V
-  "sky-valkyrie|II,III"     :  21,   // sky-valkyrie+II&III
-  "sky-valkyrie|II,IV"      :  21,   // sky-valkyrie+II&IV
-  "sky-valkyrie|II,V"       :  21,   // sky-valkyrie+II&V
-  "sky-valkyrie|III,III"    :  22,   // sky-valkyrie+III&III
-  "sky-valkyrie|III,IV"     :  22,   // sky-valkyrie+III&IV
-  "sky-valkyrie|III,V"      :  23,   // sky-valkyrie+III&V
-  "sky-valkyrie|IV,IV"      :  23,   // sky-valkyrie+IV&IV
-  "sky-valkyrie|IV,V"       :  23,   // sky-valkyrie+IV&V
-  "sky-valkyrie|V,V"        :  23,   // sky-valkyrie+V&V
-  "void-necromancer"        :  16,   // void-necromancer+0
-  "void-necromancer|I"      :  17,   // void-necromancer+I
-  "void-necromancer|II"     :  18,   // void-necromancer+II
-  "void-necromancer|I,I"    :  18,   // void-necromancer+I&I
-  "void-necromancer|I,II"   :  18,   // void-necromancer+I&II
-  "void-necromancer|II,II"  :  19,   // void-necromancer+II&II
-  "void-necromancer|III"    :  21,   // void-necromancer+III
-  "void-necromancer|IV"     :  21,   // void-necromancer+IV
-  "void-necromancer|I,III"  :  21,   // void-necromancer+I&III
-  "void-necromancer|II,III" :  21,   // void-necromancer+II&III
-  "void-necromancer|V"      :  22,   // void-necromancer+V
-  "void-necromancer|I,IV"   :  22,   // void-necromancer+I&IV
-  "void-necromancer|I,V"    :  22,   // void-necromancer+I&V
-  "void-necromancer|II,IV"  :  22,   // void-necromancer+II&IV
-  "void-necromancer|II,V"   :  22,   // void-necromancer+II&V
-  "void-necromancer|III,III":  23,   // void-necromancer+III&III
-  "void-necromancer|III,IV" :  23,   // void-necromancer+III&IV
-  "void-necromancer|III,V"  :  23,   // void-necromancer+III&V
-  "void-necromancer|IV,IV"  :  23,   // void-necromancer+IV&IV
-  "void-necromancer|IV,V"   :  23,   // void-necromancer+IV&V
-  "void-necromancer|V,V"    :  23,   // void-necromancer+V&V
-  "blood-berserker"         :  18,   // blood-berserker+0
-  "blood-berserker|I"       :  19,   // blood-berserker+I
-  "blood-berserker|II"      :  19,   // blood-berserker+II
-  "blood-berserker|I,I"     :  20,   // blood-berserker+I&I
-  "blood-berserker|I,II"    :  20,   // blood-berserker+I&II
-  "blood-berserker|II,II"   :  21,   // blood-berserker+II&II
-  "blood-berserker|III"     :  23,   // blood-berserker+III
-  "blood-berserker|IV"      :  23,   // blood-berserker+IV
-  "blood-berserker|V"       :  23,   // blood-berserker+V
-  "blood-berserker|I,III"   :  23,   // blood-berserker+I&III
-  "blood-berserker|I,IV"    :  23,   // blood-berserker+I&IV
-  "blood-berserker|I,V"     :  23,   // blood-berserker+I&V
-  "blood-berserker|II,III"  :  24,   // blood-berserker+II&III
-  "blood-berserker|II,IV"   :  24,   // blood-berserker+II&IV
-  "blood-berserker|II,V"    :  24,   // blood-berserker+II&V
-  "blood-berserker|III,III" :  25,   // blood-berserker+III&III
-  "blood-berserker|III,IV"  :  25,   // blood-berserker+III&IV
-  "blood-berserker|III,V"   :  25,   // blood-berserker+III&V
-  "blood-berserker|IV,IV"   :  25,   // blood-berserker+IV&IV
-  "blood-berserker|IV,V"    :  25,   // blood-berserker+IV&V
-  "blood-berserker|V,V"     :  25,   // blood-berserker+V&V
-  "astral-archmage"         :  18,   // astral-archmage+0
-  "astral-archmage|I"       :  19,   // astral-archmage+I
-  "astral-archmage|II"      :  20,   // astral-archmage+II
-  "astral-archmage|I,I"     :  20,   // astral-archmage+I&I
-  "astral-archmage|I,II"    :  20,   // astral-archmage+I&II
-  "astral-archmage|II,II"   :  21,   // astral-archmage+II&II
-  "astral-archmage|III"     :  24,   // astral-archmage+III
-  "astral-archmage|IV"      :  24,   // astral-archmage+IV
-  "astral-archmage|V"       :  24,   // astral-archmage+V
-  "astral-archmage|I,III"   :  24,   // astral-archmage+I&III
-  "astral-archmage|I,IV"    :  24,   // astral-archmage+I&IV
-  "astral-archmage|I,V"     :  24,   // astral-archmage+I&V
-  "astral-archmage|II,III"  :  24,   // astral-archmage+II&III
-  "astral-archmage|II,IV"   :  24,   // astral-archmage+II&IV
-  "astral-archmage|II,V"    :  24,   // astral-archmage+II&V
-  "astral-archmage|III,III" :  25,   // astral-archmage+III&III
-  "astral-archmage|III,IV"  :  25,   // astral-archmage+III&IV
-  "astral-archmage|IV,IV"   :  25,   // astral-archmage+IV&IV
-  "astral-archmage|V,V"     :  25,   // astral-archmage+V&V
-  "astral-archmage|III,V"   :  26,   // astral-archmage+III&V
-  "astral-archmage|IV,V"    :  26,   // astral-archmage+IV&V
-};
+// THE SCALE
+//
+// One point is ln(1.5)/3 of log-odds as it has always been, but the anchor is
+// now a turn value rather than a table row, so SCALE is set by what has to be
+// pairable and what must not be. Measured against pyra owning nothing: four
+// Commons won 49.7% and must be pairable; sixteen Commons won 52.0% and must be
+// pairable; four Mythics won 64.2% and must NOT be. At 20 points per e-fold
+// those price at 1, 2 and 3 against a bracket of 2, which admits the first two
+// and refuses the third. fairness.mts checks every pairing this produces.
+//
+// REFERENCE is the weakest deck in the game - a starter hero owning nothing -
+// so power starts at 0 and rises. It is a measured constant, not a choice: if
+// the base decks change, it changes with them, and tools/duel-sim re-derives it.
+//
+// WHAT THIS MODEL STILL GETS WRONG
+//
+// fairness.mts samples 363 collections and 355 of them sit inside 40-60%. The
+// eight that do not are mild - the worst is blood-berserker owning all 95 at
+// 63.6% - and seven of the eight are UNDERcharged, every one of them a
+// collection concentrated in high tiers: all six Mythics, eight Legendaries,
+// all fourteen Legendaries.
+//
+// That is Jensen's inequality, not noise. This computes the greedy spend on the
+// EXPECTED hand, f(E[hand]), but the truth is the expected value OF the greedy,
+// E[f(hand)], and f is convex in how many good cards turn up. Six Mythics in a
+// sixteen-card deck average three a hand but sometimes deal five, and a duel is
+// a race, so the good hands are worth more than the bad ones cost. Averaging
+// first throws that away and undervalues exactly the concentrated collections
+// the measurement flags.
+//
+// Narrowing the bracket does NOT fix it and was tried. At a gap of 1 the eight
+// become two - valen with eight Epics at 61.3% and valen's mixed shelf at 61.6%
+// are still outside - while a player who bought sixteen Commons can no longer
+// be paired with a new player at all, and that pairing measures 52.0%. So it
+// buys a partial fix at the price of refusing a fair duel, which is the wrong
+// way round: a bracket is for refusing uneven duels, not even ones.
+//
+// The fix is to take the expectation over the draw rather than at its mean -
+// exactly, for the top card types, weighted hypergeometrically. Until that
+// lands, the eight shapes are charged 1 to 2 points less than they are worth.
+const POWER_SCALE = 20;
+const POWER_REFERENCE = 228;
 
-// Only ever reached by a loadout the calibration has not seen, which today
-// means none: every hero and every combination of tiers it can carry is in the
-// table above. It exists for the next TIER added - not the next skill, since a
-// new skill inherits its tier's price already - and it deliberately charges an
-// unknown tier the mean value of a bought skill (4.2) rather than zero, so a
-// new tier cannot be used to sit in a bracket below where it plays.
-const UNMEASURED_SKILL_POWER = 4;
+// A card's worth, counting burn at what it ticks rather than face value, and
+// heal and armour at the measured half of their face. Same accounting the
+// catalogue is generated to.
+function cardValue(c: Card): number {
+  let burn = 0;
+  for (let v = c.poison; v > 0; v -= 2) burn += v;
+  return c.damage + Math.round((burn + c.heal + c.armor) * 0.5);
+}
 
-// Sorted by rank, not alphabetically. The roman numerals happen to sort
-// correctly as strings today, which is exactly the kind of accident that breaks
-// silently the moment a tier is renamed, and a wrong key here means a player
-// charged the wrong bracket.
-const TIER_ORDER: Record<string, number> = { "I": 0, "II": 1, "III": 2, "IV": 3, "V": 4 };
+// Expected value of one turn from this deck.
+function turnValueOf(deck: string[]): number {
+  const counts: Record<string, number> = {};
+  for (const id of deck) counts[id] = (counts[id] ?? 0) + 1;
+  const types = Object.keys(counts)
+    .map((id) => ({ c: CARDS[id], n: counts[id] * HAND_SIZE / deck.length }))
+    .filter((t) => t.c)
+    .sort((a, b) => cardValue(b.c) - cardValue(a.c));
 
-// Which tier a market skill belongs to, read out of its own id. The boundaries
-// are MARKET_TIERS' cumulative counts, the same ones the catalogue was built
-// from, so a card cannot be sold as one tier and fought as another.
-function tierOfSkill(id: string): string | null {
-  const sk = MARKET_BY_ID[id];
-  return sk ? sk.tier : null;
+  let ap = AP_PER_TURN, cards = HAND_SIZE, got = 0;
+  for (const t of types) {
+    if (ap <= 0 || cards <= 0) break;
+    const take = Math.min(t.n, ap / t.c.ap, cards);
+    got += take * cardValue(t.c);
+    ap -= take * t.c.ap;
+    cards -= take;
+  }
+  return got;
 }
 
 function powerOf(heroId: string, owned: Record<string, boolean>): number {
-  const tiers = (HERO_SHOP[heroId] ?? [])
-    .filter((id) => owned && owned[id])
-    .map((id) => tierOfSkill(id))
-    .filter((t): t is string => t !== null)
-    .sort((a, b) => (TIER_ORDER[a] ?? 0) - (TIER_ORDER[b] ?? 0));
-  const key = tiers.length ? `${heroId}|${tiers.join(",")}` : heroId;
-  const measured = TIER_POWER[key];
-  if (measured !== undefined) return measured;
-  return (TIER_POWER[heroId] ?? 0) + tiers.length * UNMEASURED_SKILL_POWER;
+  const tv = turnValueOf(deckFor(heroId, owned));
+  if (!(tv > 0)) return 0;
+  return Math.max(0, Math.round(POWER_SCALE * Math.log(tv / POWER_REFERENCE)));
 }
 
 // How far apart two players may be and still be called an even match.
@@ -1013,13 +819,9 @@ Deno.serve(async (req: Request) => {
     const myHero = profile.active_hero;
     const myNick = profile.nickname ?? "Challenger";
     const owned = (profile.unlocked_skills ?? {}) as Record<string, boolean>;
-    // Power is what you BRING, not what you own. Pricing the collection would
-    // push a player into a harder bracket for skills sitting on the shelf, and
-    // the power table is keyed on the tiers carried - which is exactly what an
-    // equipped set reduces to - so the same table serves both.
-    const myEquipped = equippedFor(myHero, owned, (profile.equipped_skills ?? {}) as Record<string, unknown>);
-
-    const myPower = powerOf(myHero, myEquipped);
+    // Power is the whole collection now, because the whole collection is in
+    // the deck. Nothing sits on the shelf any more.
+    const myPower = powerOf(myHero, owned);
 
     // Everyone waiting at this stake, oldest first, and then the first one
     // close enough in power to be a fair fight. The bracket used is the WIDER
@@ -1052,7 +854,6 @@ Deno.serve(async (req: Request) => {
 
         const foeOwned = (foe?.unlocked_skills ?? {}) as Record<string, boolean>;
         const foeHero = foe?.active_hero ?? waiting.hero ?? "pyra";
-        const foeEquipped = equippedFor(foeHero, foeOwned, (foe?.equipped_skills ?? {}) as Record<string, unknown>);
 
         // They may have spent their balance while waiting. Drop them and let
         // the caller search again rather than pairing into a duel that cannot
@@ -1063,8 +864,8 @@ Deno.serve(async (req: Request) => {
         }
 
         const iAmA = rnd(2) === 0;
-        const meSide  = newSide(uid, myNick, myHero, myEquipped);
-        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeEquipped);
+        const meSide  = newSide(uid, myNick, myHero, owned);
+        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeOwned);
 
         // Draw the seed and publish only its hash. Turn order is no longer
         // decided here at all - it comes out of the toss, after one of them

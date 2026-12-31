@@ -70,13 +70,40 @@ const SHORT = {
 // damage over time on top of its 77), which cannot be matched by a 3 AP strike
 // and so cannot be made equal across archetypes. Two AP is the most a market
 // card costs.
+// Common is 1.05 rather than 1.00. At parity a Common IS a base strike, and
+// the measurement said exactly that: thirty of them won 50.5% against owning
+// none. A 100 AC card that changes nothing is not a cheap card, it is a card
+// that should not be for sale.
 const TIERS = [
-  { key: 'I',   rank: 'COMMON',    count: 30, ap: 1, mult: 1.00, price:  100 },
+  { key: 'I',   rank: 'COMMON',    count: 30, ap: 1, mult: 1.05, price:  100 },
   { key: 'II',  rank: 'RARE',      count: 25, ap: 1, mult: 1.12, price:  250 },
   { key: 'III', rank: 'EPIC',      count: 20, ap: 2, mult: 1.18, price:  500 },
   { key: 'IV',  rank: 'LEGENDARY', count: 14, ap: 2, mult: 1.26, price: 1000 },
   { key: 'V',   rank: 'MYTHIC',    count:  6, ap: 2, mult: 1.34, price: 2000 },
 ];
+
+// What a card's AP is actually worth, which is NOT what it costs.
+//
+// A turn gives 10 AP but a hand only holds 8 cards, so the two constraints bind
+// differently: eight 1 AP cards spend 8 of the 10 AP and waste 2, while five
+// 2 AP cards spend all 10. A 2 AP card therefore only has to be worth 8/5 =
+// 1.6 times a 1 AP card to break even - not 2 times.
+//
+// Priced at 2x it was worth 1.48 times what it should be, and the measurement
+// was brutal: against the same hero owning nothing, four Epics won 75.3%, eight
+// won 96.2% and sixteen won 99.8%, while thirty Commons won 50.5% - exactly
+// break-even, because a Common IS a base strike. The shop sold one tier that
+// did nothing and three that decided the duel.
+//
+// This factor is derived from the engine's own AP_PER_TURN and HAND_SIZE rather
+// than written down, so changing either cannot silently leave the catalogue
+// mispriced the way 3 AP -> 10 AP just did.
+const AP_PER_TURN = 10;
+const HAND_SIZE = 8;
+function apFactor(ap) {
+  const playable = Math.min(HAND_SIZE, AP_PER_TURN / ap);
+  return HAND_SIZE / playable;
+}
 
 // The 150 HP pool is the real ceiling. Base burst already reaches 137 at the
 // top of the roster, so a skill that deals 150 kills from full health and ends
@@ -243,7 +270,7 @@ export function marketSkills(hero) {
   const used = new Set();
   for (let i = 0; i < 95; i++) {
     const t = tierOf(i);
-    const budget = Math.round(strike * t.ap * t.mult);
+    const budget = Math.round(strike * apFactor(t.ap) * t.mult);
     const archetype = ARCHETYPES[i % ARCHETYPES.length];
     // Walks the spread independently of the archetype cycle, so consecutive
     // cards of one archetype get different splits rather than repeating.
@@ -271,7 +298,7 @@ export function marketSkills(hero) {
 }
 
 export const HEROES = Object.keys(HERO_STRIKE);
-export { HERO_STRIKE, TIERS, DAMAGE_CAP, burnTotal, RIDER_COST, ARCHETYPES };
+export { HERO_STRIKE, TIERS, DAMAGE_CAP, burnTotal, RIDER_COST, ARCHETYPES, apFactor };
 
 // ---- the five granted with the hero ---------------------------------------
 // Buying a hero grants 5 skills; the other 95 are bought in the market. The
