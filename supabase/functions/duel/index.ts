@@ -418,6 +418,154 @@ function hit(dmg: number, armor: number) {
 // HERO_BASE is ordered weakest to strongest, so a hero's index is its tier.
 const HERO_LADDER = Object.keys(HERO_BASE);
 
+// ---- buff items -----------------------------------------------------------
+// 200 items sold in the market, activated during a duel and then on cooldown.
+//
+// An item is not a card: it costs no AP and sits outside the deck, so what it is
+// worth is what it adds to an average turn - its effect divided by its cooldown.
+// A 90-point heal every 3 turns and a 30-point heal every turn are the same
+// item priced differently, and the shop has to treat them alike or one is a trap.
+//
+// That is also how items reach the bracket. powerOf reads a player's expected
+// turn value; a carried item adds its value/cooldown to that number, so items
+// are charged for. Without it they would be an advantage bought with money that
+// matchmaking cannot see, which is the single thing this whole calibration
+// exists to prevent.
+//
+// Every item of one tier is worth the same per turn and differs only in WHAT it
+// does - the same discipline the skills follow, and what keeps 200 items across
+// 3 slots from being 1.3 million combinations to measure.
+//
+// Universal rather than per-hero: 200 a hero would be 2,200. The cost is real -
+// a flat 40-point heal is a larger share of Pyra's turn than of Astral
+// Archmage's, so items lean slightly toward the weaker heroes.
+const ITEM_SLOTS = 3;
+
+const ITEM_TIERS: Array<{ key: string; rank: string; count: number; perTurn: number; price: number }> = [
+  { key: "I",   rank: "COMMON",    count: 56, perTurn:  6, price:  150 },
+  { key: "II",  rank: "RARE",      count: 48, perTurn: 10, price:  350 },
+  { key: "III", rank: "EPIC",      count: 40, perTurn: 15, price:  700 },
+  { key: "IV",  rank: "LEGENDARY", count: 32, perTurn: 22, price: 1400 },
+  { key: "V",   rank: "MYTHIC",    count: 24, perTurn: 30, price: 2800 },
+];
+const ITEM_COOLDOWNS = [2, 3, 4, 5, 6, 7, 8];
+
+// What a point of AP and an extra card are worth in damage, for the kinds that
+// hand those back. Mid-roster figures: a turn is 10 AP and worth 250 to 650
+// depending on hero. Absolute, because the items are universal.
+const ITEM_AP_WORTH = 30;
+const ITEM_CARD_WORTH = 40;
+// What clearing burn is worth. An ESTIMATE, and the softest number here: against
+// a burn-heavy opponent a purge is worth far more, against Valen nothing at all.
+const ITEM_CLEANSE_SHARE = 0.25;
+
+const ITEM_KINDS = ["mend", "ward", "siphon", "thorns", "bulwark", "rally",
+                    "empower", "surge", "insight", "purge"];
+const ITEM_ADJ: Record<string, string[]> = {
+  "I":   ["WORN", "PLAIN", "CHIPPED", "SIMPLE", "ROUGH", "FADED", "DULL"],
+  "II":  ["POLISHED", "KEEN", "SILVERED", "TEMPERED", "BRIGHT", "FINE"],
+  "III": ["RUNED", "GILDED", "ARCANE", "BLESSED", "ETCHED"],
+  "IV":  ["ANCIENT", "RADIANT", "SOVEREIGN", "ASTRAL"],
+  "V":   ["ETERNAL", "GODFORGED", "PRIMORDIAL"],
+};
+const ITEM_NOUN: Record<string, string> = {
+  mend: "POULTICE", ward: "AEGIS", siphon: "LEECHSTONE", thorns: "BRIAR",
+  bulwark: "BASTION", rally: "WARHORN", empower: "WHETSTONE",
+  surge: "ADRENAL", insight: "LENS", purge: "CLEANSER",
+};
+
+interface BuffItem {
+  id: string; tier: string; rank: string; price: number; kind: string;
+  cooldown: number; name: string;
+  heal: number; armor: number; damage: number; empower: number;
+  ap: number; draw: number; purge: number;
+}
+
+const ITEMS: BuffItem[] = [];
+const ITEM_BY_ID: Record<string, BuffItem> = {};
+
+// AP and cards come in whole units, so an item worth 12 cannot grant "0.4 AP".
+// A chunky kind takes as many whole units as its value affords and the rest is
+// paid as healing; one that cannot afford a single unit is not offered at that
+// cooldown rather than being rounded up into something dearer than it sells as.
+function itemOfferable(kind: string, value: number): boolean {
+  if (kind === "surge") return value >= ITEM_AP_WORTH;
+  if (kind === "insight") return value >= ITEM_CARD_WORTH;
+  return true;
+}
+
+(function buildItems() {
+  let n = 0;
+  for (const t of ITEM_TIERS) {
+    const offers: Array<{ kind: string; cooldown: number; value: number }> = [];
+    for (const cooldown of ITEM_COOLDOWNS) {
+      for (const kind of ITEM_KINDS) {
+        const value = t.perTurn * cooldown;
+        if (itemOfferable(kind, value)) offers.push({ kind, cooldown, value });
+      }
+    }
+    for (let v = 0; v < t.count; v++) {
+      const o = offers[v % offers.length];
+      const half = Math.max(1, Math.round(o.value / 2));
+      let heal = 0, armor = 0, damage = 0, empower = 0, ap = 0, draw = 0, purge = 0;
+      if (o.kind === "mend") heal = o.value;
+      else if (o.kind === "ward") armor = o.value;
+      else if (o.kind === "siphon") { damage = half; heal = o.value - half; }
+      else if (o.kind === "thorns") { armor = half; damage = o.value - half; }
+      else if (o.kind === "bulwark") { armor = half; heal = o.value - half; }
+      else if (o.kind === "rally") { heal = half; empower = o.value - half; }
+      else if (o.kind === "empower") empower = o.value;
+      else if (o.kind === "surge") { ap = Math.floor(o.value / ITEM_AP_WORTH); heal = o.value - ap * ITEM_AP_WORTH; }
+      else if (o.kind === "insight") { draw = Math.floor(o.value / ITEM_CARD_WORTH); heal = o.value - draw * ITEM_CARD_WORTH; }
+      else if (o.kind === "purge") { purge = Math.round(o.value * ITEM_CLEANSE_SHARE); heal = o.value - purge; }
+
+      const adj = ITEM_ADJ[t.key][(o.cooldown - ITEM_COOLDOWNS[0]) % ITEM_ADJ[t.key].length];
+      const it: BuffItem = {
+        id: `it-${String(++n).padStart(3, "0")}`,
+        tier: t.key, rank: t.rank, price: t.price, kind: o.kind, cooldown: o.cooldown,
+        name: `${adj} ${ITEM_NOUN[o.kind]}`,
+        heal, armor, damage, empower, ap, draw, purge,
+      };
+      ITEMS.push(it);
+      ITEM_BY_ID[it.id] = it;
+    }
+  }
+})();
+
+// What an item is worth, in the same damage-equivalent the cards use.
+function itemValue(it: BuffItem): number {
+  return it.heal + it.armor + it.damage + it.empower + it.purge
+       + it.ap * ITEM_AP_WORTH + it.draw * ITEM_CARD_WORTH;
+}
+
+// Which items a player actually takes in. Anything they do not own is dropped
+// rather than trusted, and the list is cut to ITEM_SLOTS, so a tampered list
+// cannot carry an item that was never paid for or fill more slots than exist.
+function carriedItemsFor(owned: Record<string, boolean>, carried: unknown): BuffItem[] {
+  const list = Array.isArray(carried) ? carried : [];
+  const out: BuffItem[] = [];
+  const seen: Record<string, boolean> = {};
+  for (const raw of list) {
+    const id = String(raw);
+    if (seen[id]) continue;
+    if (!owned || !owned[id]) continue;
+    const it = ITEM_BY_ID[id];
+    if (!it) continue;
+    seen[id] = true;
+    out.push(it);
+    if (out.length >= ITEM_SLOTS) break;
+  }
+  return out;
+}
+
+// What the carried items add to a turn. This is what makes items visible to the
+// bracket.
+function itemTurnValue(carried: BuffItem[]): number {
+  let t = 0;
+  for (const it of carried) t += itemValue(it) / it.cooldown;
+  return t;
+}
+
 // How strong a collection actually is, measured rather than reasoned about.
 //
 // This has been a formula, then a 44-entry table of shop-skill subsets, then a
@@ -513,8 +661,9 @@ function turnValueOf(deck: string[]): number {
   return got;
 }
 
-function powerOf(heroId: string, owned: Record<string, boolean>): number {
-  const tv = turnValueOf(deckFor(heroId, owned));
+function powerOf(heroId: string, owned: Record<string, boolean>,
+                 carried: BuffItem[] = []): number {
+  const tv = turnValueOf(deckFor(heroId, owned)) + itemTurnValue(carried);
   if (!(tv > 0)) return 0;
   return Math.max(0, Math.round(POWER_SCALE * Math.log(tv / POWER_REFERENCE)));
 }
@@ -559,6 +708,12 @@ interface PvpSide {
   userId: string; nick: string; heroId: string;
   hp: number; armor: number; ap: number; poison: number;
   deck: string[]; hand: string[];
+  // Buff items carried into this duel, and the turn each is usable again.
+  // Older duels have neither; both default empty so a duel in flight when this
+  // shipped simply has no items rather than failing to load.
+  items?: string[]; readyOn?: number[];
+  // Bonus damage banked by a rally or whetstone, spent on the next card played.
+  empower?: number;
 }
 interface TossInfo {
   commit: string;              // SHA-256 of the seed, published up front
@@ -710,10 +865,15 @@ async function resolveToss(sb: any, duelId: string, ps: PvpState, seq: number,
   return { next, seq: seq + 1 };
 }
 
-function newSide(userId: string, nick: string, heroId: string, owned: Record<string, boolean>): PvpSide {
+function newSide(userId: string, nick: string, heroId: string,
+                 owned: Record<string, boolean>, items: BuffItem[] = []): PvpSide {
   const deck = deckFor(heroId, owned);
   return { userId, nick, heroId, hp: MAX_HP, armor: 0, ap: AP_PER_TURN, poison: 0,
-           deck, hand: deal(deck) };
+           deck, hand: deal(deck),
+           // Items are fixed at pairing, like the deck, so a player cannot swap
+           // one in mid-duel. readyOn is the turn number each becomes usable
+           // again; 0 means ready now.
+           items: items.map((it) => it.id), readyOn: items.map(() => 0), empower: 0 };
 }
 
 // Pays the winner out of BOTH stakes, less the fee on one wager: 1.9x the
@@ -777,7 +937,7 @@ Deno.serve(async (req: Request) => {
   const action = String(body.action ?? "");
 
   const { data: profile } = await sb.from("profiles")
-    .select("user_id, email, nickname, wallet, wins, xp, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills")
+    .select("user_id, email, nickname, wallet, wins, xp, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items")
     .eq("user_id", uid).maybeSingle();
 
   if (!profile) return json({ error: "No profile" }, 403);
@@ -820,8 +980,11 @@ Deno.serve(async (req: Request) => {
     const myNick = profile.nickname ?? "Challenger";
     const owned = (profile.unlocked_skills ?? {}) as Record<string, boolean>;
     // Power is the whole collection now, because the whole collection is in
-    // the deck. Nothing sits on the shelf any more.
-    const myPower = powerOf(myHero, owned);
+    // the deck - plus whatever items are carried, which add to a turn without
+    // being in the deck at all.
+    const myItems = carriedItemsFor(
+      (profile.owned_items ?? {}) as Record<string, boolean>, profile.carried_items);
+    const myPower = powerOf(myHero, owned, myItems);
 
     // Everyone waiting at this stake, oldest first, and then the first one
     // close enough in power to be a fair fight. The bracket used is the WIDER
@@ -849,11 +1012,13 @@ Deno.serve(async (req: Request) => {
 
       if (claimed?.length) {
         const { data: foe } = await sb.from("profiles")
-          .select("user_id, nickname, wallet, active_hero, unlocked_skills, equipped_skills")
+          .select("user_id, nickname, wallet, active_hero, unlocked_skills, owned_items, carried_items")
           .eq("user_id", waiting.user_id).maybeSingle();
 
         const foeOwned = (foe?.unlocked_skills ?? {}) as Record<string, boolean>;
         const foeHero = foe?.active_hero ?? waiting.hero ?? "pyra";
+        const foeItems = carriedItemsFor(
+          (foe?.owned_items ?? {}) as Record<string, boolean>, foe?.carried_items);
 
         // They may have spent their balance while waiting. Drop them and let
         // the caller search again rather than pairing into a duel that cannot
@@ -864,8 +1029,8 @@ Deno.serve(async (req: Request) => {
         }
 
         const iAmA = rnd(2) === 0;
-        const meSide  = newSide(uid, myNick, myHero, owned);
-        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeOwned);
+        const meSide  = newSide(uid, myNick, myHero, owned, myItems);
+        const foeSide = newSide(foe.user_id, foe.nickname ?? "Challenger", foeHero, foeOwned, foeItems);
 
         // Draw the seed and publish only its hash. Turn order is no longer
         // decided here at all - it comes out of the toss, after one of them

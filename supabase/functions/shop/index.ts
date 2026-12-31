@@ -89,6 +89,37 @@ function marketSkill(id: string): { hero: string; tier: string; price: number } 
   return null;
 }
 
+// ---- buff items -----------------------------------------------------------
+// 200 items, sold by tier like the skills. The price is set entirely by which
+// tier the id's index falls in, so there is no second list of 200 prices to
+// disagree with the duel function's.
+//
+// Boundaries are the cumulative counts: 56 Commons, then 48 Rares, 40 Epics,
+// 32 Legendaries, 24 Mythics.
+const ITEM_TIER_PRICE: Array<{ upto: number; key: string; price: number }> = [
+  { upto:  56, key: "I",   price:  150 },
+  { upto: 104, key: "II",  price:  350 },
+  { upto: 144, key: "III", price:  700 },
+  { upto: 176, key: "IV",  price: 1400 },
+  { upto: 200, key: "V",   price: 2800 },
+];
+
+// How many a player may take into a duel. The duel function clamps to its own
+// ITEM_SLOTS, so a drift here cannot smuggle a fourth item into a duel - it is
+// repeated so the player is TOLD the limit rather than having a choice silently
+// dropped.
+const ITEM_SLOTS = 3;
+
+// An item's tier and price, read out of its own id, or null if it is not one.
+function buffItem(id: string): { tier: string; price: number } | null {
+  const m = /^it-(\d{3})$/.exec(id);
+  if (!m) return null;
+  const i = Number(m[1]) - 1;
+  if (!Number.isInteger(i) || i < 0 || i >= 200) return null;
+  for (const t of ITEM_TIER_PRICE) if (i < t.upto) return { tier: t.key, price: t.price };
+  return null;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -130,7 +161,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: p } = await sb
     .from("profiles")
-    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, equipped_skills, approved, frozen")
+    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, approved, frozen")
     .eq("user_id", uid)
     .maybeSingle();
 
@@ -263,6 +294,56 @@ Deno.serve(async (req: Request) => {
     if (error) return json({ error: error.message }, 400);
 
     return json({ heroId, skillIds: list, slots: EQUIP_SLOTS, equipped_skills: nextEquipped });
+  }
+
+  // ---- buy a buff item ----------------------------------------------------
+  if (action === "buyItem") {
+    const itemId = String(body.itemId ?? "");
+    const item = buffItem(itemId);
+    if (!item) return json({ error: "Unknown item" }, 400);
+    const ownedItems = (p.owned_items as Record<string, boolean>) ?? {};
+    if (ownedItems[itemId]) return json({ error: "Already owned" }, 409);
+    if (Number(p.wallet ?? 0) < item.price) return json({ error: "Insufficient balance" }, 400);
+
+    const { data: bal, error } = await sb.rpc("apply_wallet_delta", {
+      p_user_id: uid,
+      p_delta: -item.price,
+      p_reason: `Purchased item: ${itemId}`,
+      p_type: "DEBIT",
+    });
+    if (error) return json({ error: error.message }, 400);
+
+    const nextItems = { ...ownedItems, [itemId]: true };
+    await sb.from("profiles").update({ owned_items: nextItems }).eq("user_id", uid);
+    return json({ itemId, price: item.price, balance: bal?.[0]?.post_balance, owned_items: nextItems });
+  }
+
+  // ---- choose which items to take into a duel ------------------------------
+  // Items are not cards: they cost no AP and sit outside the deck, so what they
+  // are worth is their effect divided by their cooldown, and powerOf adds that
+  // to a player's turn value. That is why this is server-side even though it
+  // spends nothing - the choice sets matchmaking power, so being able to write
+  // it from a browser would be being able to choose your own bracket.
+  if (action === "carryItems") {
+    const wanted = Array.isArray(body.itemIds) ? body.itemIds : [];
+    if (wanted.length > ITEM_SLOTS) {
+      return json({ error: `You can carry ${ITEM_SLOTS} items into a duel` }, 400);
+    }
+    const ownedItems = (p.owned_items as Record<string, boolean>) ?? {};
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const raw of wanted) {
+      const id = String(raw);
+      if (!buffItem(id)) return json({ error: `Unknown item: ${id}` }, 400);
+      if (!ownedItems[id]) return json({ error: `You do not own ${id}` }, 403);
+      if (seen.has(id)) return json({ error: `${id} listed twice` }, 400);
+      seen.add(id);
+      list.push(id);
+    }
+    const { error } = await sb.from("profiles")
+      .update({ carried_items: list }).eq("user_id", uid);
+    if (error) return json({ error: error.message }, 400);
+    return json({ itemIds: list, slots: ITEM_SLOTS, carried_items: list });
   }
 
   return json({ error: `Unknown action: ${action}` }, 400);
