@@ -493,13 +493,18 @@
             <div id="hero-cards-container" class="space-y-2.5 pb-6"></div>
         </div>
 
-        <!-- Skill Shop View -->
+        <!-- Marketplace: skills and buff items -->
         <div id="view-shop" class="hidden space-y-3 py-2">
             <div class="text-center max-w-lg mx-auto mb-2">
-                <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-400 glow-gold mb-1">HERO SKILL MARKETPLACE</h2>
-                <p class="text-slate-400 text-xs">Purchase elite Tier-2 skills (150&ndash;350 AC) and Tier-3 Ultimate Super Skills (500 AC) that cost 3 AP to unleash!</p>
+                <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-400 glow-gold mb-1">MARKETPLACE</h2>
+                <p class="text-slate-400 text-xs">95 skills for every hero, shuffled into your deck the moment you buy them, and 200 buff items you activate mid-duel.</p>
+            </div>
+            <div class="flex gap-1.5 justify-center">
+                <button id="shop-tab-skills" onclick="window.setShopTab('skills')" class="px-4 py-1.5 rounded-xl text-xs font-bold border bg-amber-600 border-amber-400 text-white">SKILLS</button>
+                <button id="shop-tab-items" onclick="window.setShopTab('items')" class="px-4 py-1.5 rounded-xl text-xs font-bold border bg-slate-900 border-slate-700 text-slate-300">BUFF ITEMS</button>
             </div>
             <div id="shop-skills-container" class="space-y-2.5 pb-6"></div>
+            <div id="shop-items-container" class="space-y-2.5 pb-6 hidden"></div>
         </div>
 
         <!-- Player Hub View (Optimized for Mobile Layout) -->
@@ -3817,13 +3822,15 @@
             if (!supabaseClient || !authSession) return null;
             const { data, error } = await supabaseClient
                 .from('profiles')
-                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, registration_ref, role')
+                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, registration_ref, role')
                 .eq('user_id', authSession.user.id)
                 .maybeSingle();
             if (error || !data) return null;
 
             data.unlockedSkills = data.unlocked_skills || {};
             data.equipped_skills = data.equipped_skills || {};
+            data.owned_items = data.owned_items || {};
+            data.carried_items = Array.isArray(data.carried_items) ? data.carried_items : [];
             data.unlocked_heroes = data.unlocked_heroes || [];
             return data;
         }
@@ -4667,6 +4674,218 @@
             alert(`Successfully purchased and equipped ${heroId.toUpperCase()}!`);
         }
         window.purchaseHero = purchaseHero;
+
+        // ---- the buff item market ------------------------------------
+        // Built from the same rule the duel function and the shop use, so the
+        // three cannot disagree about what an item does or costs. 200 items is
+        // too many for one list, so it filters by tier as the skills do.
+        const ITEM_SLOTS = 3;
+        const ITEM_TIERS_UI = [
+            { key: 'I',   rank: 'COMMON',    count: 56, perTurn:  6, price:  150 },
+            { key: 'II',  rank: 'RARE',      count: 48, perTurn: 10, price:  350 },
+            { key: 'III', rank: 'EPIC',      count: 40, perTurn: 15, price:  700 },
+            { key: 'IV',  rank: 'LEGENDARY', count: 32, perTurn: 22, price: 1400 },
+            { key: 'V',   rank: 'MYTHIC',    count: 24, perTurn: 30, price: 2800 },
+        ];
+        const ITEM_COOLDOWNS_UI = [2, 3, 4, 5, 6, 7, 8];
+        const ITEM_AP_WORTH = 30, ITEM_CARD_WORTH = 40, ITEM_CLEANSE_SHARE = 0.25;
+        const ITEM_KINDS_UI = ['mend', 'ward', 'siphon', 'thorns', 'bulwark', 'rally',
+                               'empower', 'surge', 'insight', 'purge'];
+        const ITEM_ADJ_UI = {
+            'I':   ['WORN', 'PLAIN', 'CHIPPED', 'SIMPLE', 'ROUGH', 'FADED', 'DULL'],
+            'II':  ['POLISHED', 'KEEN', 'SILVERED', 'TEMPERED', 'BRIGHT', 'FINE'],
+            'III': ['RUNED', 'GILDED', 'ARCANE', 'BLESSED', 'ETCHED'],
+            'IV':  ['ANCIENT', 'RADIANT', 'SOVEREIGN', 'ASTRAL'],
+            'V':   ['ETERNAL', 'GODFORGED', 'PRIMORDIAL'],
+        };
+        const ITEM_NOUN_UI = {
+            mend: 'POULTICE', ward: 'AEGIS', siphon: 'LEECHSTONE', thorns: 'BRIAR',
+            bulwark: 'BASTION', rally: 'WARHORN', empower: 'WHETSTONE',
+            surge: 'ADRENAL', insight: 'LENS', purge: 'CLEANSER',
+        };
+        function itemOfferableUI(kind, value) {
+            if (kind === 'surge') return value >= ITEM_AP_WORTH;
+            if (kind === 'insight') return value >= ITEM_CARD_WORTH;
+            return true;
+        }
+
+        const ALL_ITEMS = [];
+        const ITEM_INDEX = {};
+        (function buildItemCatalogue() {
+            let n = 0;
+            for (const t of ITEM_TIERS_UI) {
+                const offers = [];
+                for (const cooldown of ITEM_COOLDOWNS_UI) {
+                    for (const kind of ITEM_KINDS_UI) {
+                        const value = t.perTurn * cooldown;
+                        if (itemOfferableUI(kind, value)) offers.push({ kind, cooldown, value });
+                    }
+                }
+                for (let v = 0; v < t.count; v++) {
+                    const o = offers[v % offers.length];
+                    const half = Math.max(1, Math.round(o.value / 2));
+                    let heal = 0, armor = 0, damage = 0, empower = 0, ap = 0, draw = 0, purge = 0;
+                    if (o.kind === 'mend') heal = o.value;
+                    else if (o.kind === 'ward') armor = o.value;
+                    else if (o.kind === 'siphon') { damage = half; heal = o.value - half; }
+                    else if (o.kind === 'thorns') { armor = half; damage = o.value - half; }
+                    else if (o.kind === 'bulwark') { armor = half; heal = o.value - half; }
+                    else if (o.kind === 'rally') { heal = half; empower = o.value - half; }
+                    else if (o.kind === 'empower') empower = o.value;
+                    else if (o.kind === 'surge') { ap = Math.floor(o.value / ITEM_AP_WORTH); heal = o.value - ap * ITEM_AP_WORTH; }
+                    else if (o.kind === 'insight') { draw = Math.floor(o.value / ITEM_CARD_WORTH); heal = o.value - draw * ITEM_CARD_WORTH; }
+                    else if (o.kind === 'purge') { purge = Math.round(o.value * ITEM_CLEANSE_SHARE); heal = o.value - purge; }
+                    const adj = ITEM_ADJ_UI[t.key][(o.cooldown - ITEM_COOLDOWNS_UI[0]) % ITEM_ADJ_UI[t.key].length];
+                    const it = {
+                        id: 'it-' + String(++n).padStart(3, '0'),
+                        tier: t.key, rank: t.rank, price: t.price, kind: o.kind,
+                        cooldown: o.cooldown, name: adj + ' ' + ITEM_NOUN_UI[o.kind],
+                        heal, armor, damage, empower, ap, draw, purge, index: n - 1,
+                    };
+                    ALL_ITEMS.push(it);
+                    ITEM_INDEX[it.id] = it;
+                }
+            }
+        })();
+
+        let shopTab = 'skills';
+        window.setShopTab = (tab) => {
+            shopTab = tab;
+            const sk = document.getElementById('shop-skills-container');
+            const im = document.getElementById('shop-items-container');
+            const bs = document.getElementById('shop-tab-skills');
+            const bi = document.getElementById('shop-tab-items');
+            const on = 'bg-amber-600 border-amber-400 text-white';
+            const off = 'bg-slate-900 border-slate-700 text-slate-300';
+            if (sk) sk.classList.toggle('hidden', tab !== 'skills');
+            if (im) im.classList.toggle('hidden', tab !== 'items');
+            if (bs) bs.className = `px-4 py-1.5 rounded-xl text-xs font-bold border ${tab === 'skills' ? on : off}`;
+            if (bi) bi.className = `px-4 py-1.5 rounded-xl text-xs font-bold border ${tab === 'items' ? on : off}`;
+            if (tab === 'items') renderShopItems(); else renderShopSkills();
+        };
+
+        let itemFilter = { tier: 'ALL', ownedOnly: false, limit: 24 };
+        window.setItemTier = (t) => { itemFilter.tier = t; itemFilter.limit = 24; renderShopItems(); };
+        window.toggleItemOwned = () => { itemFilter.ownedOnly = !itemFilter.ownedOnly; itemFilter.limit = 24; renderShopItems(); };
+        window.showMoreItems = () => { itemFilter.limit += 24; renderShopItems(); };
+
+        const carriedIds = () => (currentUser && Array.isArray(currentUser.carried_items)) ? currentUser.carried_items : [];
+        const ownsItem = (id) => !!((currentUser && currentUser.owned_items) || {})[id];
+
+        function renderShopItems() {
+            const box = document.getElementById('shop-items-container');
+            if (!box || !currentUser) return;
+            const carried = carriedIds();
+            const ownedCount = ALL_ITEMS.filter(it => ownsItem(it.id)).length;
+
+            const header = `
+                <div class="bg-slate-900/60 border border-amber-500/30 rounded-2xl p-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="font-cinzel text-xs font-bold text-amber-400">CARRYING ${carried.length} OF ${ITEM_SLOTS}</span>
+                        <span class="text-[10px] text-slate-300">Owned ${ownedCount} of ${ALL_ITEMS.length}</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
+                        Items are used during a duel from the panel beside your skills, then wait out their
+                        cooldown. You may own every one but carry ${ITEM_SLOTS} into a duel, and what you carry
+                        counts towards who you are matched against.
+                    </p>
+                </div>`;
+
+            const tiers = [['ALL', 'ALL']].concat(ITEM_TIERS_UI.map(t => [t.key, t.rank]));
+            const chips = tiers.map(([k, label]) => {
+                const on = itemFilter.tier === k;
+                const n = k === 'ALL' ? ALL_ITEMS.length : ALL_ITEMS.filter(i => i.tier === k).length;
+                return `<button onclick="window.setItemTier('${k}')" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${on ? 'bg-amber-600 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}">${label} ${n}</button>`;
+            }).join('');
+            const filters = `
+                <div class="flex flex-wrap gap-1.5 items-center">
+                    ${chips}
+                    <button onclick="window.toggleItemOwned()" class="px-3 py-1 rounded-lg text-[10px] font-bold border ${itemFilter.ownedOnly ? 'bg-emerald-700 border-emerald-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}">Owned</button>
+                </div>`;
+
+            let list = ALL_ITEMS;
+            if (itemFilter.tier !== 'ALL') list = list.filter(i => i.tier === itemFilter.tier);
+            if (itemFilter.ownedOnly) list = list.filter(i => ownsItem(i.id));
+            list = list.slice().sort((a, b) => {
+                const ca = carried.includes(a.id) ? 0 : 1, cb = carried.includes(b.id) ? 0 : 1;
+                if (ca !== cb) return ca - cb;
+                const oa = ownsItem(a.id) ? 0 : 1, ob = ownsItem(b.id) ? 0 : 1;
+                if (oa !== ob) return oa - ob;
+                return a.index - b.index;
+            });
+
+            const total = list.length;
+            const shown = list.slice(0, itemFilter.limit);
+            const cards = shown.map(it => {
+                const owned = ownsItem(it.id);
+                const isCarried = carried.includes(it.id);
+                const full = carried.length >= ITEM_SLOTS && !isCarried;
+                let right;
+                if (!owned) {
+                    right = `<button onclick="window.purchaseItem('${it.id}', ${it.price})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Buy ${coins(it.price)}</button>`;
+                } else if (isCarried) {
+                    right = `<button onclick="window.toggleCarryItem('${it.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Carrying</button>`;
+                } else {
+                    right = `<button onclick="window.toggleCarryItem('${it.id}')" ${full ? 'disabled' : ''} class="px-3 py-1.5 ${full ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-white'} text-xs font-bold rounded-xl shadow whitespace-nowrap">${full ? 'Slots full' : 'Carry'}</button>`;
+                }
+                return `
+                    <div class="bg-slate-900 border ${isCarried ? 'border-amber-500/50' : owned ? 'border-emerald-600/40' : 'border-slate-800'} rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 card-hover">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${TIER_STYLE[it.tier]}">${it.rank}</span>
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">${it.kind} &bull; every ${it.cooldown} turns</span>
+                                ${owned ? '<span class="text-[9px] text-emerald-400 font-bold">OWNED</span>' : ''}
+                            </div>
+                            <h3 class="font-cinzel text-sm font-bold text-white">${it.name}</h3>
+                            <p class="text-[10px] text-slate-400">${itemEffectText(it)}</p>
+                        </div>
+                        <div class="shrink-0">${right}</div>
+                    </div>`;
+            }).join('');
+
+            const more = total > shown.length
+                ? `<button onclick="window.showMoreItems()" class="w-full mt-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-slate-300">Show more (${total - shown.length} left)</button>`
+                : '';
+            box.innerHTML = header + filters + `<div class="space-y-2.5">${cards}</div>`
+                + (total === 0 ? '<p class="text-xs text-slate-500 text-center py-6">Nothing matches that filter.</p>' : '') + more;
+        }
+        window.renderShopItems = renderShopItems;
+
+        async function purchaseItem(itemId, price) {
+            if (!currentUser) return;
+            if ((currentUser.wallet || 0) < price) {
+                alert(`You have ${coins(currentUser.wallet || 0)}. Add more coins to buy this.`);
+                openModal('topup');
+                return;
+            }
+            const { data, error } = await callFunction('shop', { action: 'buyItem', itemId });
+            if (error) { alert(error); return; }
+            currentUser.wallet = Number(data.balance);
+            currentUser.owned_items = data.owned_items || {};
+            updateWalletDisplay();
+            renderShopItems();
+            alert('Item purchased. Tap Carry to take it into your next duel.');
+        }
+        window.purchaseItem = purchaseItem;
+
+        // Carrying spends nothing but sets matchmaking power, so the server
+        // decides it and its reply is authoritative - the local copy is replaced
+        // with what was actually stored, never with what was clicked.
+        async function toggleCarryItem(itemId) {
+            if (!currentUser) return;
+            const cur = carriedIds();
+            let next;
+            if (cur.includes(itemId)) next = cur.filter(id => id !== itemId);
+            else {
+                if (cur.length >= ITEM_SLOTS) { alert(`You can carry ${ITEM_SLOTS} items. Leave one behind first.`); return; }
+                next = cur.concat([itemId]);
+            }
+            const { data, error } = await callFunction('shop', { action: 'carryItems', itemIds: next });
+            if (error) { alert(error); return; }
+            currentUser.carried_items = data.carried_items || [];
+            renderShopItems();
+        }
+        window.toggleCarryItem = toggleCarryItem;
 
         // Every skill a player owns goes into the deck. There used to be a cap
         // of two, with controls here to choose which to carry; it is gone,
