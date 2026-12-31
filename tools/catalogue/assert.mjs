@@ -44,22 +44,42 @@ ok('price is set by tier, the same for every hero');
 const prices = G.TIERS.map((t) => t.price);
 if (prices.some((p, i) => i && p <= prices[i - 1])) fail('tier prices do not rise'); else ok('tier prices rise: ' + prices.join(' / ') + ' AC');
 
-// --- a higher tier must never deal less than a lower one, or a dearer card is
-//     a downgrade
+// --- a dearer card must be worth more than a cheaper one, PER AP SPENT
+//
+// This used to compare raw damage, which was right when tiers differed only in
+// damage. They no longer do: a rider-heavy Rare can deal less damage than a
+// plain Common while being worth more, and above the damage cap a tier's whole
+// gain is in its rider. Damage alone would now fail on cards that are strictly
+// better.
+//
+// Per AP is the part that matters and the part the first version of this
+// catalogue got wrong. Tiers were scaled off the hero's strike while their AP
+// cost rose, so a 3 AP Legendary for Pyra dealt 65 where 3 AP of base strikes
+// deal 93. Measured, Pyra carrying two Legendaries won 16.1% against 25.2% for
+// carrying nothing at all: every purchase was a downgrade and the dearer the
+// worse. A card has to beat what the same AP buys from the base deck.
+const RIDER_COST = 0.5;
+const value = (s) => s.damage + Math.round((G.burnTotal(s.poison) + s.heal + s.armor) * RIDER_COST);
 for (const h of G.HEROES) {
-  const by = {};
-  for (const s of G.marketSkills(h)) (by[s.tier] ||= []).push(s.damage);
   const keys = G.TIERS.map((t) => t.key);
-  for (let i = 1; i < keys.length; i++) {
-    if (Math.min(...by[keys[i]]) < Math.max(...by[keys[i - 1]])) { fail(`${h}: tier ${keys[i]} can deal less than tier ${keys[i - 1]}`); break; }
+  const perAp = keys.map((k) => {
+    const l = G.marketSkills(h).filter((s) => s.tier === k);
+    const t = G.TIERS.find((x) => x.key === k);
+    return (l.reduce((a, b) => a + value(b), 0) / l.length) / t.ap;
+  });
+  for (let i = 1; i < perAp.length; i++) {
+    if (perAp[i] < perAp[i - 1] - 0.6) { fail(`${h}: tier ${keys[i]} is worth less per AP than tier ${keys[i - 1]}`); break; }
+  }
+  // And every tier must beat simply spending that AP on the hero's own strike,
+  // or the card is worse than not buying it.
+  for (let i = 0; i < perAp.length; i++) {
+    if (perAp[i] < G.HERO_STRIKE[h] - 0.6) { fail(`${h}: tier ${keys[i]} is worth less per AP than its own base strike`); break; }
   }
 }
-ok('no tier inversion: every tier out-damages the one below, for all 11 heroes');
+ok('value per AP rises with every tier, and every tier beats the base strike');
 
 // --- equal value inside a (hero, tier): the claim that lets power be a
 //     property of tier at all
-const RIDER_COST = 0.5;
-const value = (s) => s.damage + Math.round((G.burnTotal(s.poison) + s.heal + s.armor) * RIDER_COST);
 for (const h of G.HEROES) {
   for (const t of G.TIERS) {
     const vs = G.marketSkills(h).filter((s) => s.tier === t.key).map(value);

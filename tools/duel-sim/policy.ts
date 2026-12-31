@@ -117,32 +117,70 @@ export type Loadout = {
   mask: number;
 };
 
-// Every hero at every combination of purchases it can reach.
+// Every hero at every combination of purchases it can reach - by TIER.
 //
-// This used to enumerate PREFIXES - own the first n shop skills - which quietly
-// assumed a player buys the cheap skill before the dear one. The shop enforces
-// no such order: buySkill checks only that you own the hero and can afford it,
-// so "owns the 500 AC skill and not the 150 AC one" is a loadout a player can
-// reach today and neither tool had ever measured. With two shop skills per
-// hero the prefix walk covered 3 of the 4 cases per hero and missed the one a
-// player who saves up for the good skill would actually be in.
+// This used to enumerate subsets of a hero's shop skills, which was right when
+// a hero had two of them: 2^2 = 4 cases, and it replaced an older prefix walk
+// that had assumed players buy the cheap skill first and so never measured
+// "owns the 500 AC skill and not the 150 AC one".
 //
-// Subsets are 2^k, so this enumeration is for the current two-skill shop. A
-// hundred skills a hero cannot be enumerated at all, and power there has to
-// come from a formula over tier and rank that the generator also emits.
+// With 95 skills a hero, 2^95 subsets cannot be enumerated, counted, or stored,
+// let alone played. The catalogue is built so they do not have to be: every
+// skill of one (hero, tier) is generated to the same value, so what a loadout
+// is worth depends on WHICH TIERS are carried, not which cards. That turns
+// 4,561 subsets a hero into 21 - nothing, one of five tiers, or two of them
+// with repeats allowed - and 50,171 loadouts into 231, which can be measured.
+//
+// Two cards of the same tier is a real loadout (buy two Epics, carry both), so
+// pairs are enumerated with repetition, taking two different cards of that
+// tier. Every tier holds at least six skills, so there is always a second one.
 export function loadouts(): Loadout[] {
   const out: Loadout[] = [];
+  const TIER_KEYS = ['I', 'II', 'III', 'IV', 'V'];
+
   for (const hero of HEROES) {
     const shop: string[] = HERO_SHOP[hero] ?? [];
-    for (let mask = 0; mask < (1 << shop.length); mask++) {
+    // Representatives: the first two ids of each tier. Index order is the
+    // generator's, so tier boundaries fall at the cumulative counts.
+    const byTier: Record<string, string[]> = {};
+    for (const id of shop) {
+      const t = tierOfSkillId(id);
+      if (t) (byTier[t] ||= []).push(id);
+    }
+
+    const add = (picked: string[], label: string) => {
       const owned: Record<string, boolean> = {};
-      const picked: string[] = [];
-      for (let i = 0; i < shop.length; i++) {
-        if (mask & (1 << i)) { owned[shop[i]] = true; picked.push(String(i + 2)); }
+      for (const id of picked) owned[id] = true;
+      out.push({ hero, owned, label, buys: picked.length, mask: out.length });
+    };
+
+    add([], `${hero}+0`);
+    for (const t of TIER_KEYS) {
+      if (byTier[t]?.length) add([byTier[t][0]], `${hero}+${t}`);
+    }
+    for (let a = 0; a < TIER_KEYS.length; a++) {
+      for (let b = a; b < TIER_KEYS.length; b++) {
+        const ta = TIER_KEYS[a], tb = TIER_KEYS[b];
+        if (!byTier[ta]?.length || !byTier[tb]?.length) continue;
+        const picked = ta === tb
+          ? (byTier[ta].length > 1 ? [byTier[ta][0], byTier[ta][1]] : null)
+          : [byTier[ta][0], byTier[tb][0]];
+        if (picked) add(picked, `${hero}+${ta}&${tb}`);
       }
-      const label = picked.length ? `${hero}+${picked.join('&')}` : `${hero}+0`;
-      out.push({ hero, owned, label, buys: picked.length, mask });
     }
   }
   return out;
+}
+
+// Which tier a generated skill id belongs to. The id carries its index and the
+// tier boundaries are the generator's cumulative counts, so this needs no
+// table - and the duel function derives it the same way, from the same
+// boundaries, which is why a player's bracket cannot disagree with this.
+const TIER_BOUNDS: Array<[string, number]> = [['I', 30], ['II', 55], ['III', 75], ['IV', 89], ['V', 95]];
+export function tierOfSkillId(id: string): string | null {
+  const m = /^sk-[a-z]+-(\d+)$/.exec(id);
+  if (!m) return null;
+  const i = Number(m[1]) - 1;
+  for (const [key, upto] of TIER_BOUNDS) if (i < upto) return key;
+  return 'V';
 }

@@ -47,12 +47,35 @@ const SHORT = {
 // collection reads as a collection: commons are the bulk, a Mythic is an event.
 // AP is what really gates a card - a 3 AP skill is the whole turn - so the
 // damage multiple is set against the AP it costs rather than against the tier.
+// A card has to beat what the SAME AP buys from the base deck, or buying it
+// makes you worse. This is where the first version went wrong and the mistake
+// was expensive enough to be worth stating plainly.
+//
+// Tiers were scaled off the hero's strike alone - 2.10x for a Legendary - while
+// their AP cost rose with the tier. A 3 AP Legendary for Pyra dealt 65, but
+// 3 AP of Pyra's own 1 AP strikes deal 93, so the dearest card in the shop was
+// a third weaker than playing nothing from it. Measured over 231 loadouts:
+// Pyra carrying nothing won 25.2%, carrying two Commons 35.6%, carrying one
+// Legendary 20.0%, carrying two Legendaries 16.1%. Every purchase past Common
+// was a downgrade, and the dearer it was the worse it got.
+//
+// So the budget is now AP x strike x a tier multiple, which makes AP the
+// baseline and the tier the premium on top of it. Value per AP rises with
+// tier, which is the only thing that makes a dearer card worth playing.
+//
+// 3 AP cards are gone. A 3 AP card has to beat THREE base strikes - 180 damage
+// for Astral Archmage - and the 142 cap that stops a card killing from full
+// health makes that impossible at the top of the roster. The old paid skills
+// got away with 3 AP only by carrying enormous burn (shop-pyra-3 ticks 100
+// damage over time on top of its 77), which cannot be matched by a 3 AP strike
+// and so cannot be made equal across archetypes. Two AP is the most a market
+// card costs.
 const TIERS = [
   { key: 'I',   rank: 'COMMON',    count: 30, ap: 1, mult: 1.00, price:  100 },
-  { key: 'II',  rank: 'RARE',      count: 25, ap: 2, mult: 1.35, price:  250 },
-  { key: 'III', rank: 'EPIC',      count: 20, ap: 2, mult: 1.60, price:  500 },
-  { key: 'IV',  rank: 'LEGENDARY', count: 14, ap: 3, mult: 2.10, price: 1000 },
-  { key: 'V',   rank: 'MYTHIC',    count:  6, ap: 3, mult: 2.50, price: 2000 },
+  { key: 'II',  rank: 'RARE',      count: 25, ap: 1, mult: 1.12, price:  250 },
+  { key: 'III', rank: 'EPIC',      count: 20, ap: 2, mult: 1.18, price:  500 },
+  { key: 'IV',  rank: 'LEGENDARY', count: 14, ap: 2, mult: 1.26, price: 1000 },
+  { key: 'V',   rank: 'MYTHIC',    count:  6, ap: 2, mult: 1.34, price: 2000 },
 ];
 
 // The 150 HP pool is the real ceiling. Base burst already reaches 137 at the
@@ -121,18 +144,49 @@ const RIDER_SPREAD_BY_TIER = {
   'V':   [0.06, 0.09, 0.12, 0.15, 0.18],
 };
 
+// Budget above the damage cap flows into the rider instead of being thrown
+// away.
+//
+// The cap stops one card dealing 150 and killing from full health, but it also
+// flattened the top of the roster: Astral Archmage's Epic, Legendary and
+// Mythic all computed past 142, so all three would have been the same card and
+// the 2000 AC Mythic would have added nothing to the 500 AC Epic. The rider is
+// not capped - burn ticks over several turns and healing is bounded by the HP
+// pool, neither of which one-shots anyone - so the overflow goes there, and a
+// capped hero's Mythic is a Epic-sized hit with a far larger rider on it.
+//
+// The arithmetic keeps total value exactly equal to the budget. A rider R
+// costs R/2 in damage (measured), so damage = budget - R/2 and value =
+// damage + R/2 = budget. When damage would pass the cap, the excess buys more
+// rider at the same rate: R grows by twice the overflow, which is what keeps
+// the identity true.
+//
+// A plain strike has no rider to grow, so a capped strike takes burn. It is
+// the only rider that can absorb any amount without touching the HP pool.
 function shape(archetype, budget, riderFrac = 0.2) {
-  const rider = Math.max(1, Math.round(budget * riderFrac));
-  switch (archetype) {
-    case 'strike':  return { damage: budget, armor: 0, heal: 0, poison: 0 };
-    case 'burn': {
-      const poison = burnFor(rider);
-      return { damage: Math.max(1, budget - Math.round(burnTotal(poison) * RIDER_COST)),
-               armor: 0, heal: 0, poison };
-    }
-    case 'leech':   return { damage: budget - Math.round(rider * RIDER_COST), armor: 0, heal: rider, poison: 0 };
-    case 'bulwark': return { damage: budget - Math.round(rider * RIDER_COST), armor: rider, heal: 0, poison: 0 };
+  let kind = archetype;
+  let rider = kind === 'strike' ? 0 : Math.max(1, Math.round(budget * riderFrac));
+  let damage = budget - Math.round(rider * RIDER_COST);
+
+  // Past the cap the excess buys rider instead of being discarded. A rider
+  // costs half its face value in damage, so twice the overflow in rider is
+  // exactly what keeps total value equal to the budget.
+  if (damage > DAMAGE_CAP) {
+    rider += 2 * (damage - DAMAGE_CAP);
+    damage = DAMAGE_CAP;
+    if (kind === 'strike') kind = 'burn';   // the only rider that can absorb it
   }
+
+  if (kind === 'burn') {
+    // Enough burn to cover both the shape's own rider and any overflow.
+    const need = Math.max(rider, 2 * Math.max(0, budget - DAMAGE_CAP));
+    const poison = burnFor(need);
+    return { kind, damage: Math.max(1, Math.min(DAMAGE_CAP, budget - Math.round(burnTotal(poison) * RIDER_COST))),
+             armor: 0, heal: 0, poison };
+  }
+  if (kind === 'leech')   return { kind, damage, armor: 0, heal: rider, poison: 0 };
+  if (kind === 'bulwark') return { kind, damage, armor: rider, heal: 0, poison: 0 };
+  return { kind, damage, armor: 0, heal: 0, poison: 0 };
 }
 
 // ---- names -----------------------------------------------------------------
@@ -189,7 +243,7 @@ export function marketSkills(hero) {
   const used = new Set();
   for (let i = 0; i < 95; i++) {
     const t = tierOf(i);
-    const budget = Math.min(DAMAGE_CAP, Math.round(strike * t.mult));
+    const budget = Math.round(strike * t.ap * t.mult);
     const archetype = ARCHETYPES[i % ARCHETYPES.length];
     // Walks the spread independently of the archetype cycle, so consecutive
     // cards of one archetype get different splits rather than repeating.
@@ -210,7 +264,7 @@ export function marketSkills(hero) {
     out.push({
       id: `sk-${SHORT[hero]}-${String(i + 1).padStart(2, '0')}`,
       hero, index: i, tier: t.key, rank: t.rank, price: t.price,
-      archetype, riderFrac, ap: t.ap, budget, name, ...s,
+      archetype: s.kind, riderFrac, ap: t.ap, budget, name, ...s,
     });
   }
   return out;

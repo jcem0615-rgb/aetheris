@@ -44,6 +44,46 @@ const SKILLS: Record<string, { price: number; hero: string }> = {
   "shop-astral-3":   { price: 500, hero: "astral-archmage" },
 };
 
+// ---- the market catalogue -------------------------------------------------
+// 95 skills a hero on sale, 1,045 in all. Not listed: a skill's price is set
+// entirely by its tier, and its tier is set entirely by its index in the id, so
+// listing 1,045 prices would be storing 1,045 copies of five numbers and giving
+// each its own chance to disagree with the duel function.
+//
+// The id carries everything needed: sk-<short>-<NN>, where NN is 1-based and the
+// tier boundaries are the generator's cumulative counts. The duel function
+// derives tier from the same boundaries, which is why a card cannot be sold at
+// one tier's price and fought at another's.
+const MARKET_TIER_PRICE: Array<{ upto: number; key: string; price: number }> = [
+  { upto: 30, key: "I",   price:  100 },
+  { upto: 55, key: "II",  price:  250 },
+  { upto: 75, key: "III", price:  500 },
+  { upto: 89, key: "IV",  price: 1000 },
+  { upto: 95, key: "V",   price: 2000 },
+];
+
+// The short prefix each hero's cards carry, which is not the hero id.
+const HERO_FOR_SHORT: Record<string, string> = {
+  "pyra": "pyra", "sylph": "sylph", "valen": "valen", "nyx": "nyx",
+  "storm": "storm-knight", "titan": "ironclad-titan", "chrono": "chrono-warden",
+  "valkyrie": "sky-valkyrie", "void": "void-necromancer",
+  "berserk": "blood-berserker", "astral": "astral-archmage",
+};
+
+// A market skill's hero, tier and price, or null if the id is not one. Every
+// field is read out of the id itself, so a forged id cannot name a cheaper
+// tier than the card it buys.
+function marketSkill(id: string): { hero: string; tier: string; price: number } | null {
+  const m = /^sk-([a-z]+)-(\d{2})$/.exec(id);
+  if (!m) return null;
+  const hero = HERO_FOR_SHORT[m[1]];
+  if (!hero) return null;
+  const i = Number(m[2]) - 1;
+  if (!Number.isInteger(i) || i < 0 || i >= 95) return null;
+  for (const t of MARKET_TIER_PRICE) if (i < t.upto) return { hero, tier: t.key, price: t.price };
+  return null;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -142,7 +182,11 @@ Deno.serve(async (req: Request) => {
   // ---- buy a skill ---------------------------------------------------------
   if (action === "buySkill") {
     const skillId = String(body.skillId ?? "");
-    const skill = SKILLS[skillId];
+    // The 22 older paid skills are retired from sale - 5 granted with the hero
+    // plus 95 in the market is the 100 a hero the roster offers, and the old
+    // pair were priced by a system nothing else uses now. A player who already
+    // owns one keeps it; it simply cannot be bought again.
+    const skill = marketSkill(skillId);
     if (!skill) return json({ error: "Unknown skill" }, 400);
     if (skills[skillId]) return json({ error: "Already owned" }, 409);
     if (!owned.includes(skill.hero)) return json({ error: "You do not own that hero" }, 403);
@@ -191,7 +235,13 @@ Deno.serve(async (req: Request) => {
     const list: string[] = [];
     for (const raw of wanted) {
       const id = String(raw);
-      const skill = SKILLS[id];
+      // Market skills only. The 22 older paid skills are not in the duel
+      // function's HERO_SHOP any more, so equipping one would store a choice
+      // the engine then drops from the deck - and its power is unpriced under
+      // the tier model, which would put a player in a bracket nothing measured.
+      // Checked before retiring them: not one account owns a single skill, so
+      // nobody loses a card they paid for.
+      const skill = marketSkill(id);
       if (!skill) return json({ error: `Unknown skill: ${id}` }, 400);
       if (skill.hero !== heroId) return json({ error: `${id} is not a skill for that hero` }, 400);
       if (!skills[id]) return json({ error: `You do not own ${id}` }, 403);
