@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: p } = await sb
     .from("profiles")
-    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, approved, frozen")
+    .select("user_id, wallet, wins, xp, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, starter_item_claimed, approved, frozen")
     .eq("user_id", uid)
     .maybeSingle();
 
@@ -185,6 +185,45 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", uid);
 
     return json({ heroId, unlocked_heroes: [heroId] });
+  }
+
+  // ---- claim the one free Common item --------------------------------------
+  //
+  // The hero gift and this one are deliberately separate claims. Bundling them
+  // would mean a player who picked a hero before this existed could never take
+  // the item, and every account today is in exactly that position.
+  //
+  // Common only. The tier is read out of the id by the same helper buyItem
+  // uses, so a crafted body asking for a Mythic is refused by the same rule
+  // that prices it - there is no second tier list here to disagree with that
+  // one.
+  if (action === "claimStarterItem") {
+    const itemId = String(body.itemId ?? "");
+    const item = buffItem(itemId);
+    if (!item) return json({ error: "Unknown item" }, 400);
+    if (item.tier !== "I") {
+      return json({ error: "The free starter item must be a Common." }, 400);
+    }
+    if (p.starter_item_claimed === true) {
+      return json({ error: "You have already taken your free item." }, 409);
+    }
+
+    const ownedItems = (p.owned_items as Record<string, boolean>) ?? {};
+    const nextItems = { ...ownedItems, [itemId]: true };
+
+    // The flag is set in the SAME update as the grant, and the update is
+    // conditioned on the flag still being false. Two clicks racing each other
+    // therefore produce one item: the second finds no row to update.
+    const { data: upd } = await sb.from("profiles")
+      .update({ owned_items: nextItems, starter_item_claimed: true })
+      .eq("user_id", uid)
+      .eq("starter_item_claimed", false)
+      .select("user_id");
+    if (!upd?.length) {
+      return json({ error: "You have already taken your free item." }, 409);
+    }
+
+    return json({ itemId, free: true, owned_items: nextItems });
   }
 
   // ---- buy a hero ----------------------------------------------------------

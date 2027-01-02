@@ -3769,7 +3769,7 @@
             if (!supabaseClient || !authSession) return null;
             const { data, error } = await supabaseClient
                 .from('profiles')
-                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, registration_ref, role')
+                .select('user_id, email, name, nickname, phone, birthday, wallet, wins, xp, status, approved, frozen, active_hero, unlocked_heroes, unlocked_skills, equipped_skills, owned_items, carried_items, starter_item_claimed, registration_ref, role')
                 .eq('user_id', authSession.user.id)
                 .maybeSingle();
             if (error || !data) return null;
@@ -3779,6 +3779,7 @@
             data.owned_items = data.owned_items || {};
             data.carried_items = Array.isArray(data.carried_items) ? data.carried_items : [];
             data.unlocked_heroes = data.unlocked_heroes || [];
+            data.starter_item_claimed = data.starter_item_claimed === true;
             return data;
         }
 
@@ -4551,9 +4552,19 @@
             const box = document.getElementById('shop-items-container');
             if (!box || !currentUser) return;
             const carried = carriedIds();
+            // One free Common per account. The server owns the real decision -
+            // profiles.starter_item_claimed, which a browser cannot write - so
+            // this only decides whether to OFFER it. A stale true here costs a
+            // player nothing but a refresh; a stale false is refused server-side.
+            const canClaimFree = currentUser.starter_item_claimed !== true;
             const ownedCount = ALL_ITEMS.filter(it => ownsItem(it.id)).length;
 
             const header = `
+                ${canClaimFree ? `
+                <div class="bg-amber-500/10 border border-amber-400/50 rounded-2xl p-3 mb-2">
+                    <p class="text-xs font-bold text-amber-300">You have one free Common item to claim.</p>
+                    <p class="text-[10px] text-slate-300 mt-0.5">Pick any COMMON below and tap <span class="font-bold text-amber-300">Claim free</span>. One per account - everything else is bought.</p>
+                </div>` : ''}
                 <div class="bg-slate-900/60 border border-amber-500/30 rounded-2xl p-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="font-cinzel text-xs font-bold text-amber-400">CARRYING ${carried.length} OF ${ITEM_SLOTS}</span>
@@ -4596,7 +4607,12 @@
                 const isCarried = carried.includes(it.id);
                 const full = carried.length >= ITEM_SLOTS && !isCarried;
                 let right;
-                if (!owned) {
+                if (!owned && canClaimFree && it.tier === 'I') {
+                    // The gift is offered on the Commons themselves rather than
+                    // in a separate picker, so it works for accounts that chose
+                    // a hero before this existed - which is all of them today.
+                    right = `<button onclick="window.claimStarterItem('${it.id}')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl shadow whitespace-nowrap">Claim free</button>`;
+                } else if (!owned) {
                     right = `<button onclick="window.purchaseItem('${it.id}', ${it.price})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Buy ${coins(it.price)}</button>`;
                 } else if (isCarried) {
                     right = `<button onclick="window.toggleCarryItem('${it.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow whitespace-nowrap">Carrying</button>`;
@@ -4645,6 +4661,28 @@
             alert('Item purchased. Tap Carry to take it into your next duel.');
         }
         window.purchaseItem = purchaseItem;
+
+        // The one free Common. Costs nothing, so there is no wallet check and no
+        // balance to read back - but it still goes to the server, because the
+        // server holds the flag that says whether it has already been taken.
+        // Claiming twice is refused there, not here.
+        async function claimStarterItem(itemId) {
+            if (!currentUser) return;
+            const it = ITEM_INDEX[itemId];
+            if (!it) return;
+            if (!confirm(`Take ${it.name} as your free starter item?\n\n` +
+                         `You get one free Common, once. Every other item is bought.`)) return;
+
+            const { data, error } = await callFunction('shop', { action: 'claimStarterItem', itemId });
+            if (error) { alert(error); return; }
+
+            currentUser.owned_items = data.owned_items || {};
+            currentUser.starter_item_claimed = true;
+            renderShopItems();
+            alert(`${it.name} is yours. Tap Carry to take it into your next duel.`);
+        }
+        window.claimStarterItem = claimStarterItem;
+
 
         // Carrying spends nothing but sets matchmaking power, so the server
         // decides it and its reply is authoritative - the local copy is replaced
