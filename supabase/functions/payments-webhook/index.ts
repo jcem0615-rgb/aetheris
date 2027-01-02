@@ -32,6 +32,19 @@ const db = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSessio
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
+// The audit column is `details`, not `detail`, and PostgREST rejects an insert
+// naming a column that does not exist. Written inline three times, it was wrong
+// three times, and because nothing checked the returned error every one of them
+// failed in silence - including the alert that fires when a player is owed
+// money. One helper, and a log if even this fails, so a missing audit row can
+// never again be invisible.
+// deno-lint-ignore no-explicit-any
+async function auditLog(sb: any, action: string, details: string) {
+  const { error } = await sb.from("audit_logs")
+    .insert([{ action, details, performed_by: "payments-webhook" }]);
+  if (error) console.error(`audit write FAILED (${action}): ${error.message} :: ${details}`);
+}
+
 // Constant-time compare. A plain === leaks, through timing, how much of a
 // forged signature was right, which is enough to find the rest a byte at a time.
 function sameDigest(a: string, b: string): boolean {
@@ -138,7 +151,7 @@ Deno.serve(async (req: Request) => {
     .eq("provider_intent_id", intentId)
     .eq("status", "awaiting_payment")
     .is("provider_payment_id", null)
-    .select("id, user_id, amount, email, nickname");
+    .select("id, user_id, amount, email, nickname, wallet");
 
   if (claimErr) {
     // A unique violation here means this payment was already recorded, which is
@@ -159,37 +172,33 @@ Deno.serve(async (req: Request) => {
   if (Math.abs(Number(row.amount) - pesos) > 0.009) {
     await sb.from("payment_intents")
       .update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", row.id);
-    await sb.from("audit_logs").insert([{
-      action: "Top-Up Amount Mismatch",
-      detail: `${row.email}: asked for ${row.amount} but ${pesos} settled (payment ${paymentId}). Nothing credited.`,
-    }]);
+    await auditLog(sb, "Top-Up Amount Mismatch",
+      `${row.email}: asked for ${row.amount} but ${pesos} settled ` +
+      `(payment ${paymentId}). Nothing credited.`);
     return json({ error: "Amount mismatch" }, 409);
   }
 
   const { data: bal, error: walletErr } = await sb.rpc("apply_wallet_delta", {
     p_user_id: row.user_id,
     p_delta: Number(row.amount),
-    p_reason: `GCash top-up (${paymentId})`,
+    p_reason: `${row.wallet === "maya" ? "Maya" : "GCash"} top-up (${paymentId})`,
     p_type: "CREDIT",
   });
 
   if (walletErr) {
     // The payment is real and the wallet did not move. Leave the row paid but
     // UNcredited so it is findable, and say so loudly - this is money owed.
-    await sb.from("audit_logs").insert([{
-      action: "Top-Up Not Credited",
-      detail: `${row.email}: ${row.amount} settled (payment ${paymentId}) but the wallet ` +
-              `did not move (${walletErr.message}). The player is owed this. Credit by hand.`,
-    }]);
+    await auditLog(sb, "Top-Up Not Credited",
+      `${row.email}: ${row.amount} settled (payment ${paymentId}) but the wallet ` +
+      `did not move (${walletErr.message}). The player is owed this. Credit by hand.`);
     return json({ error: "Credited payment but wallet move failed" }, 500);
   }
 
   await sb.from("payment_intents")
     .update({ credited_at: new Date().toISOString() }).eq("id", row.id);
-  await sb.from("audit_logs").insert([{
-    action: "Top-Up Credited",
-    detail: `${row.email}: ${row.amount} credited automatically from GCash (payment ${paymentId}).`,
-  }]);
+  await auditLog(sb, "Top-Up Credited",
+    `${row.email}: ${row.amount} credited automatically from ` +
+    `${row.wallet === "maya" ? "Maya" : "GCash"} (payment ${paymentId}).`);
 
   return json({ ok: true, credited: Number(row.amount), balance: bal?.[0]?.post_balance });
 });
