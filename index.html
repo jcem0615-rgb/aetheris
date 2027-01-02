@@ -4667,6 +4667,37 @@
             return (((heroes.find(h => h.id === heroId) || {}).baseSkills || []).length * BASE_COPIES) + owned;
         }
 
+        // The skills tab's filter state and its four handlers.
+        //
+        // These were referenced by renderShopSkills and by the onclick strings
+        // it emits, but never declared - so the very first use, marketFilter.tier
+        // while building the tier chips, threw a ReferenceError. That happens
+        // after the early return and before container.innerHTML is assigned, so
+        // the static heading and tabs painted and the grid stayed empty: the
+        // marketplace looked present and sold nothing.
+        //
+        // The catalogue was never the problem. All 95 skills per hero build
+        // correctly at load, which is why the checks that compared catalogue
+        // data across generator, engine and page all passed while the shop
+        // itself was blank. Those checks compared data, not a rendered grid.
+        let marketFilter = { tier: 'ALL', q: '', ownedOnly: false, limit: 24 };
+        window.setMarketTier = (t) => {
+            marketFilter.tier = t; marketFilter.limit = 24; renderShopSkills();
+        };
+        window.toggleMarketOwned = () => {
+            marketFilter.ownedOnly = !marketFilter.ownedOnly; marketFilter.limit = 24; renderShopSkills();
+        };
+        window.showMoreMarket = () => { marketFilter.limit += 24; renderShopSkills(); };
+        window.setMarketQuery = (v) => {
+            marketFilter.q = v; marketFilter.limit = 24;
+            renderShopSkills();
+            // Re-rendering replaces the input element, which drops focus and the
+            // caret. Without putting both back you can type exactly one letter
+            // before the box loses the cursor.
+            const box = document.getElementById('market-search');
+            if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+        };
+
         function renderShopSkills() {
             const container = document.getElementById('shop-skills-container');
             if (!container || !currentUser) return;
