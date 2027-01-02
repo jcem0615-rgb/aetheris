@@ -4645,7 +4645,7 @@
                 return `
                     <div class="bg-slate-900 border ${isCarried ? 'border-amber-500/50' : owned ? 'border-emerald-600/40' : 'border-slate-800'} rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 card-hover">
                         <div class="flex items-center gap-3 min-w-0">
-                        ${glyphSvg(it.kind, it.tier, ITEM_HUE[it.kind], 44)}
+                        ${itemIcon(it.kind, it.tier, 44)}
                         <div class="space-y-0.5 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${TIER_STYLE[it.tier]}">${it.rank}</span>
@@ -4795,6 +4795,42 @@
             bulwark: 'blue', rally: 'amber', empower: 'orange', surge: 'fuchsia',
             insight: 'teal', purge: 'indigo',
         };
+
+        // Real artwork for the ten item kinds, as one sprite.
+        //
+        // The source sheet was a single 180-tile image. Its order matches the
+        // catalogue exactly for tiles 1-56 and drifts after that, because it
+        // assumes ten kinds in every block while offerable() withholds surge
+        // and insight where their price does not work - so the catalogue's
+        // Commons total 56 and the sheet's 60, and everything past that slides.
+        // Both automatic ways of re-identifying the later tiles were tried and
+        // neither was trustworthy: matching on silhouette scored 0.03 for some
+        // kinds because the tiers redraw rather than recolour, and reading the
+        // frame colour called plainly brown Commons "Legendary".
+        //
+        // So the ten icons are taken ONLY from the verified region, keyed on
+        // kind, and the TIER still comes from the frame this already drew. Art
+        // that is certainly right, rarity that is certainly right, and no tile
+        // assigned by guesswork. Per-tier artwork needs a source whose order is
+        // known - fifty separate images, or the sheet regenerated in catalogue
+        // order.
+        const ITEM_SPRITE = 'item-icons.png';
+        const ITEM_SPRITE_ORDER = ['mend','ward','siphon','thorns','bulwark',
+                                   'rally','empower','surge','insight','purge'];
+
+        function itemIcon(kind, tier, px) {
+            const n = ITEM_SPRITE_ORDER.indexOf(kind);
+            if (n < 0) return glyphSvg(kind, tier, ITEM_HUE[kind], px);   // unknown kind: fall back
+            const t = GLYPH_TIER[tier] || GLYPH_TIER['I'];
+            const size = px || 44;
+            // Ten cells side by side, so the sheet is 1000% wide and the cell
+            // offset is n/9 of the travel.
+            return `<span class="inline-block rounded-xl shrink-0" style="width:${size}px;height:${size}px;` +
+                   `background-image:url('${ITEM_SPRITE}');background-size:1000% 100%;` +
+                   `background-position:${(n/9)*100}% 0;` +
+                   `border:1.5px solid ${t.ring};box-shadow:${t.glow}"></span>`;
+        }
+        window.itemIcon = itemIcon;
 
         function glyphSvg(kind, tier, hue, px) {
             const d = GLYPH_D[kind] || GLYPH_D.strike;
