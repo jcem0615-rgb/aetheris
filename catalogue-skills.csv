@@ -1,0 +1,1101 @@
+id,hero,tier,rank,archetype,ap,cost,name,effect
+pyra-1,PYRA,BASE,GRANTED,strike,1,0,FLAME DART,Deal 31 Fire damage.
+pyra-2,PYRA,BASE,GRANTED,defend,1,0,FIRE SHIELD,Gain 17 Armor block.
+pyra-3,PYRA,BASE,GRANTED,poison,2,0,SCORCH,Deal 36 Fire damage & apply 6 Burn stacks.
+pyra-4,PYRA,BASE,GRANTED,heal,2,0,BLAZING HEAL,Deal 27 Fire damage & restore 17 HP.
+pyra-5,PYRA,BASE,GRANTED,strike,1,0,FIRE FANG,Deal 31 Fire damage.
+sylph-1,SYLPH,BASE,GRANTED,strike,1,0,GALE SLASH,Deal 31 Wind damage.
+sylph-2,SYLPH,BASE,GRANTED,defend,1,0,WIND STEP,Gain 17 Armor block.
+sylph-3,SYLPH,BASE,GRANTED,poison,2,0,GALE ARROW,Deal 36 Wind damage & apply 6 Poison.
+sylph-4,SYLPH,BASE,GRANTED,heal,2,0,WIND MEND,Deal 27 Wind damage & restore 17 HP.
+sylph-5,SYLPH,BASE,GRANTED,strike,1,0,WIND CUT,Deal 31 Wind damage.
+valen-1,VALEN,BASE,GRANTED,strike,1,0,SHIELD BASH,Deal 31 Steel damage.
+valen-2,VALEN,BASE,GRANTED,defend,1,0,IRON BASTION,Gain 17 Armor block.
+valen-3,VALEN,BASE,GRANTED,debuff,2,0,HEAVY SLAM,Deal 41 Steel damage.
+valen-4,VALEN,BASE,GRANTED,heal,2,0,FORTIFY,Deal 27 Steel damage & gain 20 Armor block.
+valen-5,VALEN,BASE,GRANTED,strike,1,0,STEEL JAB,Deal 37 Steel damage.
+nyx-1,NYX,BASE,GRANTED,strike,1,0,SHADOW STAB,Deal 31 Shadow damage.
+nyx-2,NYX,BASE,GRANTED,defend,1,0,SMOKE CLOAK,Gain 17 Armor block.
+nyx-3,NYX,BASE,GRANTED,poison,2,0,VENOM BLADE,Deal 36 Shadow damage & apply 6 Poison.
+nyx-4,NYX,BASE,GRANTED,heal,2,0,LIFE SIPHON,Deal 27 Shadow damage & restore 17 HP.
+nyx-5,NYX,BASE,GRANTED,strike,1,0,DUSK NICK,Deal 31 Shadow damage.
+storm-1,STORM KNIGHT,BASE,GRANTED,strike,1,0,SPARK STRIKE,Deal 36 Lightning damage.
+storm-2,STORM KNIGHT,BASE,GRANTED,defend,1,0,STATIC GUARD,Gain 20 Armor block.
+storm-3,STORM KNIGHT,BASE,GRANTED,debuff,2,0,LIGHTNING BOLT,Deal 46 Lightning damage.
+storm-4,STORM KNIGHT,BASE,GRANTED,heal,2,0,ELECTRO MEND,Deal 36 Lightning damage & restore 33 HP.
+storm-5,STORM KNIGHT,BASE,GRANTED,strike,1,0,ARC TAP,Deal 36 Lightning damage.
+titan-1,IRONCLAD TITAN,BASE,GRANTED,strike,1,0,STONE SMASH,Deal 40 Earth damage.
+titan-2,IRONCLAD TITAN,BASE,GRANTED,defend,1,0,TECTONIC BLOCK,Gain 22 Armor block.
+titan-3,IRONCLAD TITAN,BASE,GRANTED,debuff,2,0,EARTHQUAKE,Deal 51 Earth damage.
+titan-4,IRONCLAD TITAN,BASE,GRANTED,heal,2,0,TITAN MEND,Deal 40 Earth damage & gain 28 Armor block.
+titan-5,IRONCLAD TITAN,BASE,GRANTED,strike,1,0,ROCK HOOK,Deal 40 Earth damage.
+chrono-1,CHRONO WARDEN,BASE,GRANTED,strike,1,0,TIME SLASH,Deal 44 Temporal damage.
+chrono-2,CHRONO WARDEN,BASE,GRANTED,defend,1,0,TEMPORAL WARD,Gain 24 Armor block.
+chrono-3,CHRONO WARDEN,BASE,GRANTED,debuff,2,0,TIME WARP,Deal 56 Temporal damage.
+chrono-4,CHRONO WARDEN,BASE,GRANTED,heal,2,0,HOURGLASS HEAL,Deal 44 Temporal damage & restore 39 HP.
+chrono-5,CHRONO WARDEN,BASE,GRANTED,strike,1,0,SECOND CUT,Deal 44 Temporal damage.
+valkyrie-1,SKY VALKYRIE,BASE,GRANTED,strike,1,0,HOLY SPEAR,Deal 48 Holy damage.
+valkyrie-2,SKY VALKYRIE,BASE,GRANTED,defend,1,0,RADIANT SHIELD,Gain 26 Armor block.
+valkyrie-3,SKY VALKYRIE,BASE,GRANTED,debuff,2,0,CELESTIAL STRIKE,Deal 61 Holy damage.
+valkyrie-4,SKY VALKYRIE,BASE,GRANTED,heal,2,0,DIVINE MEND,Deal 48 Holy damage & restore 43 HP.
+valkyrie-5,SKY VALKYRIE,BASE,GRANTED,strike,1,0,WING EDGE,Deal 48 Holy damage.
+void-1,VOID NECROMANCER,BASE,GRANTED,strike,1,0,DARK BOLT,Deal 52 Necrotic damage.
+void-2,VOID NECROMANCER,BASE,GRANTED,defend,1,0,SOUL BARRIER,Gain 28 Armor block.
+void-3,VOID NECROMANCER,BASE,GRANTED,poison,2,0,PLAGUE WAVE,Deal 66 Necrotic damage & apply 12 Plague.
+void-4,VOID NECROMANCER,BASE,GRANTED,heal,2,0,ABYSSAL DRAIN,Deal 45 Necrotic damage & restore 28 HP.
+void-5,VOID NECROMANCER,BASE,GRANTED,strike,1,0,GRAVE TAP,Deal 52 Necrotic damage.
+berserk-1,BLOOD BERSERKER,BASE,GRANTED,strike,1,0,BLOOD AXE,Deal 57 Brutal damage.
+berserk-2,BLOOD BERSERKER,BASE,GRANTED,defend,1,0,FRENZIED BLOCK,Gain 31 Armor block.
+berserk-3,BLOOD BERSERKER,BASE,GRANTED,debuff,2,0,BLOODY RAMPAGE,Deal 72 Brutal damage.
+berserk-4,BLOOD BERSERKER,BASE,GRANTED,heal,2,0,BLOOD FEAST,Deal 57 Brutal damage & restore 51 HP.
+berserk-5,BLOOD BERSERKER,BASE,GRANTED,strike,1,0,RED NICK,Deal 57 Brutal damage.
+astral-1,ASTRAL ARCHMAGE,BASE,GRANTED,strike,1,0,STELLAR RAY,Deal 60 Cosmic damage.
+astral-2,ASTRAL ARCHMAGE,BASE,GRANTED,defend,1,0,COSMIC BARRIER,Gain 32 Armor block.
+astral-3,ASTRAL ARCHMAGE,BASE,GRANTED,debuff,2,0,SUPERNOVA,Deal 77 Cosmic damage.
+astral-4,ASTRAL ARCHMAGE,BASE,GRANTED,heal,2,0,ASTRAL MEND,Deal 60 Cosmic damage & restore 54 HP.
+astral-5,ASTRAL ARCHMAGE,BASE,GRANTED,strike,1,0,STAR MOTE,Deal 60 Cosmic damage.
+sk-pyra-01,PYRA,I,COMMON,strike,1,100,EMBER SPARK,Deal 33 Fire damage.
+sk-pyra-02,PYRA,I,COMMON,burn,1,100,EMBER LASH,Deal 31 Fire damage & apply 3 Burn/Poison.
+sk-pyra-03,PYRA,I,COMMON,leech,1,100,EMBER BRAND,Deal 31 Fire damage & restore 3 HP.
+sk-pyra-04,PYRA,I,COMMON,bulwark,1,100,EMBER BURST,Deal 31 Fire damage & gain 3 Armor.
+sk-pyra-05,PYRA,I,COMMON,strike,1,100,EMBER PLUME,Deal 33 Fire damage.
+sk-pyra-06,PYRA,I,COMMON,burn,1,100,EMBER WAVE,Deal 30 Fire damage & apply 4 Burn/Poison.
+sk-pyra-07,PYRA,I,COMMON,leech,1,100,EMBER STORM,Deal 30 Fire damage & restore 5 HP.
+sk-pyra-08,PYRA,I,COMMON,bulwark,1,100,EMBER CROWN,Deal 30 Fire damage & gain 5 Armor.
+sk-pyra-09,PYRA,I,COMMON,strike,1,100,EMBER NOVA,Deal 33 Fire damage.
+sk-pyra-10,PYRA,I,COMMON,burn,1,100,EMBER CATACLYSM,Deal 28 Fire damage & apply 5 Burn/Poison.
+sk-pyra-11,PYRA,I,COMMON,leech,1,100,CINDER LASH,Deal 29 Fire damage & restore 7 HP.
+sk-pyra-12,PYRA,I,COMMON,bulwark,1,100,CINDER BRAND,Deal 29 Fire damage & gain 7 Armor.
+sk-pyra-13,PYRA,I,COMMON,strike,1,100,CINDER BURST,Deal 33 Fire damage.
+sk-pyra-14,PYRA,I,COMMON,burn,1,100,CINDER PLUME,Deal 28 Fire damage & apply 5 Burn/Poison.
+sk-pyra-15,PYRA,I,COMMON,leech,1,100,CINDER WAVE,Deal 29 Fire damage & restore 8 HP.
+sk-pyra-16,PYRA,I,COMMON,bulwark,1,100,CINDER STORM,Deal 29 Fire damage & gain 8 Armor.
+sk-pyra-17,PYRA,I,COMMON,strike,1,100,CINDER CROWN,Deal 33 Fire damage.
+sk-pyra-18,PYRA,I,COMMON,burn,1,100,CINDER NOVA,Deal 27 Fire damage & apply 6 Burn/Poison.
+sk-pyra-19,PYRA,I,COMMON,leech,1,100,CINDER CATACLYSM,Deal 28 Fire damage & restore 10 HP.
+sk-pyra-20,PYRA,I,COMMON,bulwark,1,100,ASH LASH,Deal 28 Fire damage & gain 10 Armor.
+sk-pyra-21,PYRA,I,COMMON,strike,1,100,ASH BRAND,Deal 33 Fire damage.
+sk-pyra-22,PYRA,I,COMMON,burn,1,100,ASH BURST,Deal 31 Fire damage & apply 3 Burn/Poison.
+sk-pyra-23,PYRA,I,COMMON,leech,1,100,ASH PLUME,Deal 31 Fire damage & restore 3 HP.
+sk-pyra-24,PYRA,I,COMMON,bulwark,1,100,ASH WAVE,Deal 31 Fire damage & gain 3 Armor.
+sk-pyra-25,PYRA,I,COMMON,strike,1,100,ASH STORM,Deal 33 Fire damage.
+sk-pyra-26,PYRA,I,COMMON,burn,1,100,ASH CROWN,Deal 30 Fire damage & apply 4 Burn/Poison.
+sk-pyra-27,PYRA,I,COMMON,leech,1,100,ASH NOVA,Deal 30 Fire damage & restore 5 HP.
+sk-pyra-28,PYRA,I,COMMON,bulwark,1,100,ASH CATACLYSM,Deal 30 Fire damage & gain 5 Armor.
+sk-pyra-29,PYRA,I,COMMON,strike,1,100,ASH SPARK,Deal 33 Fire damage.
+sk-pyra-30,PYRA,I,COMMON,burn,1,100,KINDLED BRAND,Deal 28 Fire damage & apply 5 Burn/Poison.
+sk-pyra-31,PYRA,II,RARE,leech,1,250,KINDLED BURST,Deal 31 Fire damage & restore 7 HP.
+sk-pyra-32,PYRA,II,RARE,bulwark,1,250,KINDLED PLUME,Deal 31 Fire damage & gain 7 Armor.
+sk-pyra-33,PYRA,II,RARE,strike,1,250,KINDLED WAVE,Deal 35 Fire damage.
+sk-pyra-34,PYRA,II,RARE,burn,1,250,KINDLED STORM,Deal 30 Fire damage & apply 5 Burn/Poison.
+sk-pyra-35,PYRA,II,RARE,leech,1,250,KINDLED CROWN,Deal 30 Fire damage & restore 9 HP.
+sk-pyra-36,PYRA,II,RARE,bulwark,1,250,KINDLED NOVA,Deal 30 Fire damage & gain 9 Armor.
+sk-pyra-37,PYRA,II,RARE,strike,1,250,KINDLED CATACLYSM,Deal 35 Fire damage.
+sk-pyra-38,PYRA,II,RARE,burn,1,250,KINDLED SPARK,Deal 29 Fire damage & apply 6 Burn/Poison.
+sk-pyra-39,PYRA,II,RARE,leech,1,250,SCORCHING BRAND,Deal 29 Fire damage & restore 11 HP.
+sk-pyra-40,PYRA,II,RARE,bulwark,1,250,SCORCHING BURST,Deal 29 Fire damage & gain 11 Armor.
+sk-pyra-41,PYRA,II,RARE,strike,1,250,SCORCHING PLUME,Deal 35 Fire damage.
+sk-pyra-42,PYRA,II,RARE,burn,1,250,SCORCHING WAVE,Deal 33 Fire damage & apply 3 Burn/Poison.
+sk-pyra-43,PYRA,II,RARE,leech,1,250,SCORCHING STORM,Deal 33 Fire damage & restore 4 HP.
+sk-pyra-44,PYRA,II,RARE,bulwark,1,250,SCORCHING CROWN,Deal 33 Fire damage & gain 4 Armor.
+sk-pyra-45,PYRA,II,RARE,strike,1,250,SCORCHING NOVA,Deal 35 Fire damage.
+sk-pyra-46,PYRA,II,RARE,burn,1,250,SCORCHING CATACLYSM,Deal 32 Fire damage & apply 4 Burn/Poison.
+sk-pyra-47,PYRA,II,RARE,leech,1,250,SCORCHING SPARK,Deal 32 Fire damage & restore 5 HP.
+sk-pyra-48,PYRA,II,RARE,bulwark,1,250,SCORCHING LASH,Deal 32 Fire damage & gain 5 Armor.
+sk-pyra-49,PYRA,II,RARE,strike,1,250,PYRE BURST,Deal 35 Fire damage.
+sk-pyra-50,PYRA,II,RARE,burn,1,250,PYRE PLUME,Deal 30 Fire damage & apply 5 Burn/Poison.
+sk-pyra-51,PYRA,II,RARE,leech,1,250,PYRE WAVE,Deal 31 Fire damage & restore 7 HP.
+sk-pyra-52,PYRA,II,RARE,bulwark,1,250,PYRE STORM,Deal 31 Fire damage & gain 7 Armor.
+sk-pyra-53,PYRA,II,RARE,strike,1,250,PYRE CROWN,Deal 35 Fire damage.
+sk-pyra-54,PYRA,II,RARE,burn,1,250,PYRE NOVA,Deal 30 Fire damage & apply 5 Burn/Poison.
+sk-pyra-55,PYRA,II,RARE,leech,1,250,PYRE CATACLYSM,Deal 30 Fire damage & restore 9 HP.
+sk-pyra-56,PYRA,III,EPIC,bulwark,2,500,PYRE SPARK,Deal 54 Fire damage & gain 10 Armor.
+sk-pyra-57,PYRA,III,EPIC,strike,2,500,PYRE LASH,Deal 59 Fire damage.
+sk-pyra-58,PYRA,III,EPIC,burn,2,500,MAGMA BURST,Deal 53 Fire damage & apply 6 Burn/Poison.
+sk-pyra-59,PYRA,III,EPIC,leech,2,500,MAGMA PLUME,Deal 53 Fire damage & restore 12 HP.
+sk-pyra-60,PYRA,III,EPIC,bulwark,2,500,MAGMA WAVE,Deal 53 Fire damage & gain 12 Armor.
+sk-pyra-61,PYRA,III,EPIC,strike,2,500,MAGMA STORM,Deal 59 Fire damage.
+sk-pyra-62,PYRA,III,EPIC,burn,2,500,MAGMA CROWN,Deal 56 Fire damage & apply 4 Burn/Poison.
+sk-pyra-63,PYRA,III,EPIC,leech,2,500,MAGMA NOVA,Deal 56 Fire damage & restore 5 HP.
+sk-pyra-64,PYRA,III,EPIC,bulwark,2,500,MAGMA CATACLYSM,Deal 56 Fire damage & gain 5 Armor.
+sk-pyra-65,PYRA,III,EPIC,strike,2,500,MAGMA SPARK,Deal 59 Fire damage.
+sk-pyra-66,PYRA,III,EPIC,burn,2,500,MAGMA LASH,Deal 56 Fire damage & apply 4 Burn/Poison.
+sk-pyra-67,PYRA,III,EPIC,leech,2,500,MAGMA BRAND,Deal 56 Fire damage & restore 6 HP.
+sk-pyra-68,PYRA,III,EPIC,bulwark,2,500,SOLAR PLUME,Deal 56 Fire damage & gain 6 Armor.
+sk-pyra-69,PYRA,III,EPIC,strike,2,500,SOLAR WAVE,Deal 59 Fire damage.
+sk-pyra-70,PYRA,III,EPIC,burn,2,500,SOLAR STORM,Deal 54 Fire damage & apply 5 Burn/Poison.
+sk-pyra-71,PYRA,III,EPIC,leech,2,500,SOLAR CROWN,Deal 55 Fire damage & restore 8 HP.
+sk-pyra-72,PYRA,III,EPIC,bulwark,2,500,SOLAR NOVA,Deal 55 Fire damage & gain 8 Armor.
+sk-pyra-73,PYRA,III,EPIC,strike,2,500,SOLAR CATACLYSM,Deal 59 Fire damage.
+sk-pyra-74,PYRA,III,EPIC,burn,2,500,SOLAR SPARK,Deal 53 Fire damage & apply 6 Burn/Poison.
+sk-pyra-75,PYRA,III,EPIC,leech,2,500,SOLAR LASH,Deal 54 Fire damage & restore 10 HP.
+sk-pyra-76,PYRA,IV,LEGENDARY,bulwark,2,1000,SOLAR BRAND,Deal 57 Fire damage & gain 9 Armor.
+sk-pyra-77,PYRA,IV,LEGENDARY,strike,2,1000,INFERNAL PLUME,Deal 62 Fire damage.
+sk-pyra-78,PYRA,IV,LEGENDARY,burn,2,1000,INFERNAL WAVE,Deal 56 Fire damage & apply 6 Burn/Poison.
+sk-pyra-79,PYRA,IV,LEGENDARY,leech,2,1000,INFERNAL STORM,Deal 56 Fire damage & restore 11 HP.
+sk-pyra-80,PYRA,IV,LEGENDARY,bulwark,2,1000,INFERNAL CROWN,Deal 56 Fire damage & gain 11 Armor.
+sk-pyra-81,PYRA,IV,LEGENDARY,strike,2,1000,INFERNAL NOVA,Deal 62 Fire damage.
+sk-pyra-82,PYRA,IV,LEGENDARY,burn,2,1000,INFERNAL CATACLYSM,Deal 60 Fire damage & apply 3 Burn/Poison.
+sk-pyra-83,PYRA,IV,LEGENDARY,leech,2,1000,INFERNAL SPARK,Deal 60 Fire damage & restore 4 HP.
+sk-pyra-84,PYRA,IV,LEGENDARY,bulwark,2,1000,INFERNAL LASH,Deal 60 Fire damage & gain 4 Armor.
+sk-pyra-85,PYRA,IV,LEGENDARY,strike,2,1000,INFERNAL BRAND,Deal 62 Fire damage.
+sk-pyra-86,PYRA,IV,LEGENDARY,burn,2,1000,INFERNAL BURST,Deal 59 Fire damage & apply 4 Burn/Poison.
+sk-pyra-87,PYRA,IV,LEGENDARY,leech,2,1000,PHOENIX WAVE,Deal 59 Fire damage & restore 6 HP.
+sk-pyra-88,PYRA,IV,LEGENDARY,bulwark,2,1000,PHOENIX STORM,Deal 59 Fire damage & gain 6 Armor.
+sk-pyra-89,PYRA,IV,LEGENDARY,strike,2,1000,PHOENIX CROWN,Deal 62 Fire damage.
+sk-pyra-90,PYRA,V,MYTHIC,burn,2,2000,PHOENIX NOVA,Deal 61 Fire damage & apply 5 Burn/Poison.
+sk-pyra-91,PYRA,V,MYTHIC,leech,2,2000,PHOENIX CATACLYSM,Deal 62 Fire damage & restore 8 HP.
+sk-pyra-92,PYRA,V,MYTHIC,bulwark,2,2000,PHOENIX SPARK,Deal 62 Fire damage & gain 8 Armor.
+sk-pyra-93,PYRA,V,MYTHIC,strike,2,2000,PHOENIX LASH,Deal 66 Fire damage.
+sk-pyra-94,PYRA,V,MYTHIC,burn,2,2000,PHOENIX BRAND,Deal 60 Fire damage & apply 6 Burn/Poison.
+sk-pyra-95,PYRA,V,MYTHIC,leech,2,2000,PHOENIX BURST,Deal 61 Fire damage & restore 10 HP.
+sk-sylph-01,SYLPH,I,COMMON,strike,1,100,BREEZE DART,Deal 33 Wind damage.
+sk-sylph-02,SYLPH,I,COMMON,burn,1,100,BREEZE SLASH,Deal 31 Wind damage & apply 3 Burn/Poison.
+sk-sylph-03,SYLPH,I,COMMON,leech,1,100,BREEZE VOLLEY,Deal 31 Wind damage & restore 3 HP.
+sk-sylph-04,SYLPH,I,COMMON,bulwark,1,100,BREEZE STEP,Deal 31 Wind damage & gain 3 Armor.
+sk-sylph-05,SYLPH,I,COMMON,strike,1,100,BREEZE SHRIEK,Deal 33 Wind damage.
+sk-sylph-06,SYLPH,I,COMMON,burn,1,100,BREEZE SPIRAL,Deal 30 Wind damage & apply 4 Burn/Poison.
+sk-sylph-07,SYLPH,I,COMMON,leech,1,100,BREEZE BARRAGE,Deal 30 Wind damage & restore 5 HP.
+sk-sylph-08,SYLPH,I,COMMON,bulwark,1,100,BREEZE TALON,Deal 30 Wind damage & gain 5 Armor.
+sk-sylph-09,SYLPH,I,COMMON,strike,1,100,BREEZE MAELSTROM,Deal 33 Wind damage.
+sk-sylph-10,SYLPH,I,COMMON,burn,1,100,BREEZE APOCALYPSE,Deal 28 Wind damage & apply 5 Burn/Poison.
+sk-sylph-11,SYLPH,I,COMMON,leech,1,100,GALE SLASH,Deal 29 Wind damage & restore 7 HP.
+sk-sylph-12,SYLPH,I,COMMON,bulwark,1,100,GALE VOLLEY,Deal 29 Wind damage & gain 7 Armor.
+sk-sylph-13,SYLPH,I,COMMON,strike,1,100,GALE STEP,Deal 33 Wind damage.
+sk-sylph-14,SYLPH,I,COMMON,burn,1,100,GALE SHRIEK,Deal 28 Wind damage & apply 5 Burn/Poison.
+sk-sylph-15,SYLPH,I,COMMON,leech,1,100,GALE SPIRAL,Deal 29 Wind damage & restore 8 HP.
+sk-sylph-16,SYLPH,I,COMMON,bulwark,1,100,GALE BARRAGE,Deal 29 Wind damage & gain 8 Armor.
+sk-sylph-17,SYLPH,I,COMMON,strike,1,100,GALE TALON,Deal 33 Wind damage.
+sk-sylph-18,SYLPH,I,COMMON,burn,1,100,GALE MAELSTROM,Deal 27 Wind damage & apply 6 Burn/Poison.
+sk-sylph-19,SYLPH,I,COMMON,leech,1,100,GALE APOCALYPSE,Deal 28 Wind damage & restore 10 HP.
+sk-sylph-20,SYLPH,I,COMMON,bulwark,1,100,ZEPHYR SLASH,Deal 28 Wind damage & gain 10 Armor.
+sk-sylph-21,SYLPH,I,COMMON,strike,1,100,ZEPHYR VOLLEY,Deal 33 Wind damage.
+sk-sylph-22,SYLPH,I,COMMON,burn,1,100,ZEPHYR STEP,Deal 31 Wind damage & apply 3 Burn/Poison.
+sk-sylph-23,SYLPH,I,COMMON,leech,1,100,ZEPHYR SHRIEK,Deal 31 Wind damage & restore 3 HP.
+sk-sylph-24,SYLPH,I,COMMON,bulwark,1,100,ZEPHYR SPIRAL,Deal 31 Wind damage & gain 3 Armor.
+sk-sylph-25,SYLPH,I,COMMON,strike,1,100,ZEPHYR BARRAGE,Deal 33 Wind damage.
+sk-sylph-26,SYLPH,I,COMMON,burn,1,100,ZEPHYR TALON,Deal 30 Wind damage & apply 4 Burn/Poison.
+sk-sylph-27,SYLPH,I,COMMON,leech,1,100,ZEPHYR MAELSTROM,Deal 30 Wind damage & restore 5 HP.
+sk-sylph-28,SYLPH,I,COMMON,bulwark,1,100,ZEPHYR APOCALYPSE,Deal 30 Wind damage & gain 5 Armor.
+sk-sylph-29,SYLPH,I,COMMON,strike,1,100,ZEPHYR DART,Deal 33 Wind damage.
+sk-sylph-30,SYLPH,I,COMMON,burn,1,100,CUTTING VOLLEY,Deal 28 Wind damage & apply 5 Burn/Poison.
+sk-sylph-31,SYLPH,II,RARE,leech,1,250,CUTTING STEP,Deal 31 Wind damage & restore 7 HP.
+sk-sylph-32,SYLPH,II,RARE,bulwark,1,250,CUTTING SHRIEK,Deal 31 Wind damage & gain 7 Armor.
+sk-sylph-33,SYLPH,II,RARE,strike,1,250,CUTTING SPIRAL,Deal 35 Wind damage.
+sk-sylph-34,SYLPH,II,RARE,burn,1,250,CUTTING BARRAGE,Deal 30 Wind damage & apply 5 Burn/Poison.
+sk-sylph-35,SYLPH,II,RARE,leech,1,250,CUTTING TALON,Deal 30 Wind damage & restore 9 HP.
+sk-sylph-36,SYLPH,II,RARE,bulwark,1,250,CUTTING MAELSTROM,Deal 30 Wind damage & gain 9 Armor.
+sk-sylph-37,SYLPH,II,RARE,strike,1,250,CUTTING APOCALYPSE,Deal 35 Wind damage.
+sk-sylph-38,SYLPH,II,RARE,burn,1,250,CUTTING DART,Deal 29 Wind damage & apply 6 Burn/Poison.
+sk-sylph-39,SYLPH,II,RARE,leech,1,250,HOWLING VOLLEY,Deal 29 Wind damage & restore 11 HP.
+sk-sylph-40,SYLPH,II,RARE,bulwark,1,250,HOWLING STEP,Deal 29 Wind damage & gain 11 Armor.
+sk-sylph-41,SYLPH,II,RARE,strike,1,250,HOWLING SHRIEK,Deal 35 Wind damage.
+sk-sylph-42,SYLPH,II,RARE,burn,1,250,HOWLING SPIRAL,Deal 33 Wind damage & apply 3 Burn/Poison.
+sk-sylph-43,SYLPH,II,RARE,leech,1,250,HOWLING BARRAGE,Deal 33 Wind damage & restore 4 HP.
+sk-sylph-44,SYLPH,II,RARE,bulwark,1,250,HOWLING TALON,Deal 33 Wind damage & gain 4 Armor.
+sk-sylph-45,SYLPH,II,RARE,strike,1,250,HOWLING MAELSTROM,Deal 35 Wind damage.
+sk-sylph-46,SYLPH,II,RARE,burn,1,250,HOWLING APOCALYPSE,Deal 32 Wind damage & apply 4 Burn/Poison.
+sk-sylph-47,SYLPH,II,RARE,leech,1,250,HOWLING DART,Deal 32 Wind damage & restore 5 HP.
+sk-sylph-48,SYLPH,II,RARE,bulwark,1,250,HOWLING SLASH,Deal 32 Wind damage & gain 5 Armor.
+sk-sylph-49,SYLPH,II,RARE,strike,1,250,CYCLONE STEP,Deal 35 Wind damage.
+sk-sylph-50,SYLPH,II,RARE,burn,1,250,CYCLONE SHRIEK,Deal 30 Wind damage & apply 5 Burn/Poison.
+sk-sylph-51,SYLPH,II,RARE,leech,1,250,CYCLONE SPIRAL,Deal 31 Wind damage & restore 7 HP.
+sk-sylph-52,SYLPH,II,RARE,bulwark,1,250,CYCLONE BARRAGE,Deal 31 Wind damage & gain 7 Armor.
+sk-sylph-53,SYLPH,II,RARE,strike,1,250,CYCLONE TALON,Deal 35 Wind damage.
+sk-sylph-54,SYLPH,II,RARE,burn,1,250,CYCLONE MAELSTROM,Deal 30 Wind damage & apply 5 Burn/Poison.
+sk-sylph-55,SYLPH,II,RARE,leech,1,250,CYCLONE APOCALYPSE,Deal 30 Wind damage & restore 9 HP.
+sk-sylph-56,SYLPH,III,EPIC,bulwark,2,500,CYCLONE DART,Deal 54 Wind damage & gain 10 Armor.
+sk-sylph-57,SYLPH,III,EPIC,strike,2,500,CYCLONE SLASH,Deal 59 Wind damage.
+sk-sylph-58,SYLPH,III,EPIC,burn,2,500,TEMPEST STEP,Deal 53 Wind damage & apply 6 Burn/Poison.
+sk-sylph-59,SYLPH,III,EPIC,leech,2,500,TEMPEST SHRIEK,Deal 53 Wind damage & restore 12 HP.
+sk-sylph-60,SYLPH,III,EPIC,bulwark,2,500,TEMPEST SPIRAL,Deal 53 Wind damage & gain 12 Armor.
+sk-sylph-61,SYLPH,III,EPIC,strike,2,500,TEMPEST BARRAGE,Deal 59 Wind damage.
+sk-sylph-62,SYLPH,III,EPIC,burn,2,500,TEMPEST TALON,Deal 56 Wind damage & apply 4 Burn/Poison.
+sk-sylph-63,SYLPH,III,EPIC,leech,2,500,TEMPEST MAELSTROM,Deal 56 Wind damage & restore 5 HP.
+sk-sylph-64,SYLPH,III,EPIC,bulwark,2,500,TEMPEST APOCALYPSE,Deal 56 Wind damage & gain 5 Armor.
+sk-sylph-65,SYLPH,III,EPIC,strike,2,500,TEMPEST DART,Deal 59 Wind damage.
+sk-sylph-66,SYLPH,III,EPIC,burn,2,500,TEMPEST SLASH,Deal 56 Wind damage & apply 4 Burn/Poison.
+sk-sylph-67,SYLPH,III,EPIC,leech,2,500,TEMPEST VOLLEY,Deal 56 Wind damage & restore 6 HP.
+sk-sylph-68,SYLPH,III,EPIC,bulwark,2,500,SKYBORNE SHRIEK,Deal 56 Wind damage & gain 6 Armor.
+sk-sylph-69,SYLPH,III,EPIC,strike,2,500,SKYBORNE SPIRAL,Deal 59 Wind damage.
+sk-sylph-70,SYLPH,III,EPIC,burn,2,500,SKYBORNE BARRAGE,Deal 54 Wind damage & apply 5 Burn/Poison.
+sk-sylph-71,SYLPH,III,EPIC,leech,2,500,SKYBORNE TALON,Deal 55 Wind damage & restore 8 HP.
+sk-sylph-72,SYLPH,III,EPIC,bulwark,2,500,SKYBORNE MAELSTROM,Deal 55 Wind damage & gain 8 Armor.
+sk-sylph-73,SYLPH,III,EPIC,strike,2,500,SKYBORNE APOCALYPSE,Deal 59 Wind damage.
+sk-sylph-74,SYLPH,III,EPIC,burn,2,500,SKYBORNE DART,Deal 53 Wind damage & apply 6 Burn/Poison.
+sk-sylph-75,SYLPH,III,EPIC,leech,2,500,SKYBORNE SLASH,Deal 54 Wind damage & restore 10 HP.
+sk-sylph-76,SYLPH,IV,LEGENDARY,bulwark,2,1000,SKYBORNE VOLLEY,Deal 57 Wind damage & gain 9 Armor.
+sk-sylph-77,SYLPH,IV,LEGENDARY,strike,2,1000,HURRICANE SHRIEK,Deal 62 Wind damage.
+sk-sylph-78,SYLPH,IV,LEGENDARY,burn,2,1000,HURRICANE SPIRAL,Deal 56 Wind damage & apply 6 Burn/Poison.
+sk-sylph-79,SYLPH,IV,LEGENDARY,leech,2,1000,HURRICANE BARRAGE,Deal 56 Wind damage & restore 11 HP.
+sk-sylph-80,SYLPH,IV,LEGENDARY,bulwark,2,1000,HURRICANE TALON,Deal 56 Wind damage & gain 11 Armor.
+sk-sylph-81,SYLPH,IV,LEGENDARY,strike,2,1000,HURRICANE MAELSTROM,Deal 62 Wind damage.
+sk-sylph-82,SYLPH,IV,LEGENDARY,burn,2,1000,HURRICANE APOCALYPSE,Deal 60 Wind damage & apply 3 Burn/Poison.
+sk-sylph-83,SYLPH,IV,LEGENDARY,leech,2,1000,HURRICANE DART,Deal 60 Wind damage & restore 4 HP.
+sk-sylph-84,SYLPH,IV,LEGENDARY,bulwark,2,1000,HURRICANE SLASH,Deal 60 Wind damage & gain 4 Armor.
+sk-sylph-85,SYLPH,IV,LEGENDARY,strike,2,1000,HURRICANE VOLLEY,Deal 62 Wind damage.
+sk-sylph-86,SYLPH,IV,LEGENDARY,burn,2,1000,HURRICANE STEP,Deal 59 Wind damage & apply 4 Burn/Poison.
+sk-sylph-87,SYLPH,IV,LEGENDARY,leech,2,1000,HEAVENWIND SPIRAL,Deal 59 Wind damage & restore 6 HP.
+sk-sylph-88,SYLPH,IV,LEGENDARY,bulwark,2,1000,HEAVENWIND BARRAGE,Deal 59 Wind damage & gain 6 Armor.
+sk-sylph-89,SYLPH,IV,LEGENDARY,strike,2,1000,HEAVENWIND TALON,Deal 62 Wind damage.
+sk-sylph-90,SYLPH,V,MYTHIC,burn,2,2000,HEAVENWIND MAELSTROM,Deal 61 Wind damage & apply 5 Burn/Poison.
+sk-sylph-91,SYLPH,V,MYTHIC,leech,2,2000,HEAVENWIND APOCALYPSE,Deal 62 Wind damage & restore 8 HP.
+sk-sylph-92,SYLPH,V,MYTHIC,bulwark,2,2000,HEAVENWIND DART,Deal 62 Wind damage & gain 8 Armor.
+sk-sylph-93,SYLPH,V,MYTHIC,strike,2,2000,HEAVENWIND SLASH,Deal 66 Wind damage.
+sk-sylph-94,SYLPH,V,MYTHIC,burn,2,2000,HEAVENWIND VOLLEY,Deal 60 Wind damage & apply 6 Burn/Poison.
+sk-sylph-95,SYLPH,V,MYTHIC,leech,2,2000,HEAVENWIND STEP,Deal 61 Wind damage & restore 10 HP.
+sk-valen-01,VALEN,I,COMMON,strike,1,100,IRON BASH,Deal 33 Steel damage.
+sk-valen-02,VALEN,I,COMMON,burn,1,100,IRON GUARD,Deal 31 Steel damage & apply 3 Burn/Poison.
+sk-valen-03,VALEN,I,COMMON,leech,1,100,IRON SLAM,Deal 31 Steel damage & restore 3 HP.
+sk-valen-04,VALEN,I,COMMON,bulwark,1,100,IRON WALL,Deal 31 Steel damage & gain 3 Armor.
+sk-valen-05,VALEN,I,COMMON,strike,1,100,IRON VIGIL,Deal 33 Steel damage.
+sk-valen-06,VALEN,I,COMMON,burn,1,100,IRON HAMMER,Deal 30 Steel damage & apply 4 Burn/Poison.
+sk-valen-07,VALEN,I,COMMON,leech,1,100,IRON BASTION,Deal 30 Steel damage & restore 5 HP.
+sk-valen-08,VALEN,I,COMMON,bulwark,1,100,IRON JUDGEMENT,Deal 30 Steel damage & gain 5 Armor.
+sk-valen-09,VALEN,I,COMMON,strike,1,100,IRON FORTRESS,Deal 33 Steel damage.
+sk-valen-10,VALEN,I,COMMON,burn,1,100,IRON RECKONING,Deal 28 Steel damage & apply 5 Burn/Poison.
+sk-valen-11,VALEN,I,COMMON,leech,1,100,TEMPERED GUARD,Deal 29 Steel damage & restore 7 HP.
+sk-valen-12,VALEN,I,COMMON,bulwark,1,100,TEMPERED SLAM,Deal 29 Steel damage & gain 7 Armor.
+sk-valen-13,VALEN,I,COMMON,strike,1,100,TEMPERED WALL,Deal 33 Steel damage.
+sk-valen-14,VALEN,I,COMMON,burn,1,100,TEMPERED VIGIL,Deal 28 Steel damage & apply 5 Burn/Poison.
+sk-valen-15,VALEN,I,COMMON,leech,1,100,TEMPERED HAMMER,Deal 29 Steel damage & restore 8 HP.
+sk-valen-16,VALEN,I,COMMON,bulwark,1,100,TEMPERED BASTION,Deal 29 Steel damage & gain 8 Armor.
+sk-valen-17,VALEN,I,COMMON,strike,1,100,TEMPERED JUDGEMENT,Deal 33 Steel damage.
+sk-valen-18,VALEN,I,COMMON,burn,1,100,TEMPERED FORTRESS,Deal 27 Steel damage & apply 6 Burn/Poison.
+sk-valen-19,VALEN,I,COMMON,leech,1,100,TEMPERED RECKONING,Deal 28 Steel damage & restore 10 HP.
+sk-valen-20,VALEN,I,COMMON,bulwark,1,100,WARDED GUARD,Deal 28 Steel damage & gain 10 Armor.
+sk-valen-21,VALEN,I,COMMON,strike,1,100,WARDED SLAM,Deal 33 Steel damage.
+sk-valen-22,VALEN,I,COMMON,burn,1,100,WARDED WALL,Deal 31 Steel damage & apply 3 Burn/Poison.
+sk-valen-23,VALEN,I,COMMON,leech,1,100,WARDED VIGIL,Deal 31 Steel damage & restore 3 HP.
+sk-valen-24,VALEN,I,COMMON,bulwark,1,100,WARDED HAMMER,Deal 31 Steel damage & gain 3 Armor.
+sk-valen-25,VALEN,I,COMMON,strike,1,100,WARDED BASTION,Deal 33 Steel damage.
+sk-valen-26,VALEN,I,COMMON,burn,1,100,WARDED JUDGEMENT,Deal 30 Steel damage & apply 4 Burn/Poison.
+sk-valen-27,VALEN,I,COMMON,leech,1,100,WARDED FORTRESS,Deal 30 Steel damage & restore 5 HP.
+sk-valen-28,VALEN,I,COMMON,bulwark,1,100,WARDED RECKONING,Deal 30 Steel damage & gain 5 Armor.
+sk-valen-29,VALEN,I,COMMON,strike,1,100,WARDED BASH,Deal 33 Steel damage.
+sk-valen-30,VALEN,I,COMMON,burn,1,100,BULWARK SLAM,Deal 28 Steel damage & apply 5 Burn/Poison.
+sk-valen-31,VALEN,II,RARE,leech,1,250,BULWARK WALL,Deal 31 Steel damage & restore 7 HP.
+sk-valen-32,VALEN,II,RARE,bulwark,1,250,BULWARK VIGIL,Deal 31 Steel damage & gain 7 Armor.
+sk-valen-33,VALEN,II,RARE,strike,1,250,BULWARK HAMMER,Deal 35 Steel damage.
+sk-valen-34,VALEN,II,RARE,burn,1,250,BULWARK BASTION,Deal 30 Steel damage & apply 5 Burn/Poison.
+sk-valen-35,VALEN,II,RARE,leech,1,250,BULWARK JUDGEMENT,Deal 30 Steel damage & restore 9 HP.
+sk-valen-36,VALEN,II,RARE,bulwark,1,250,BULWARK FORTRESS,Deal 30 Steel damage & gain 9 Armor.
+sk-valen-37,VALEN,II,RARE,strike,1,250,BULWARK RECKONING,Deal 35 Steel damage.
+sk-valen-38,VALEN,II,RARE,burn,1,250,BULWARK BASH,Deal 29 Steel damage & apply 6 Burn/Poison.
+sk-valen-39,VALEN,II,RARE,leech,1,250,ADAMANT SLAM,Deal 29 Steel damage & restore 11 HP.
+sk-valen-40,VALEN,II,RARE,bulwark,1,250,ADAMANT WALL,Deal 29 Steel damage & gain 11 Armor.
+sk-valen-41,VALEN,II,RARE,strike,1,250,ADAMANT VIGIL,Deal 35 Steel damage.
+sk-valen-42,VALEN,II,RARE,burn,1,250,ADAMANT HAMMER,Deal 33 Steel damage & apply 3 Burn/Poison.
+sk-valen-43,VALEN,II,RARE,leech,1,250,ADAMANT BASTION,Deal 33 Steel damage & restore 4 HP.
+sk-valen-44,VALEN,II,RARE,bulwark,1,250,ADAMANT JUDGEMENT,Deal 33 Steel damage & gain 4 Armor.
+sk-valen-45,VALEN,II,RARE,strike,1,250,ADAMANT FORTRESS,Deal 35 Steel damage.
+sk-valen-46,VALEN,II,RARE,burn,1,250,ADAMANT RECKONING,Deal 32 Steel damage & apply 4 Burn/Poison.
+sk-valen-47,VALEN,II,RARE,leech,1,250,ADAMANT BASH,Deal 32 Steel damage & restore 5 HP.
+sk-valen-48,VALEN,II,RARE,bulwark,1,250,ADAMANT GUARD,Deal 32 Steel damage & gain 5 Armor.
+sk-valen-49,VALEN,II,RARE,strike,1,250,SANCTUM WALL,Deal 35 Steel damage.
+sk-valen-50,VALEN,II,RARE,burn,1,250,SANCTUM VIGIL,Deal 30 Steel damage & apply 5 Burn/Poison.
+sk-valen-51,VALEN,II,RARE,leech,1,250,SANCTUM HAMMER,Deal 31 Steel damage & restore 7 HP.
+sk-valen-52,VALEN,II,RARE,bulwark,1,250,SANCTUM BASTION,Deal 31 Steel damage & gain 7 Armor.
+sk-valen-53,VALEN,II,RARE,strike,1,250,SANCTUM JUDGEMENT,Deal 35 Steel damage.
+sk-valen-54,VALEN,II,RARE,burn,1,250,SANCTUM FORTRESS,Deal 30 Steel damage & apply 5 Burn/Poison.
+sk-valen-55,VALEN,II,RARE,leech,1,250,SANCTUM RECKONING,Deal 30 Steel damage & restore 9 HP.
+sk-valen-56,VALEN,III,EPIC,bulwark,2,500,SANCTUM BASH,Deal 54 Steel damage & gain 10 Armor.
+sk-valen-57,VALEN,III,EPIC,strike,2,500,SANCTUM GUARD,Deal 59 Steel damage.
+sk-valen-58,VALEN,III,EPIC,burn,2,500,OATHBOUND WALL,Deal 53 Steel damage & apply 6 Burn/Poison.
+sk-valen-59,VALEN,III,EPIC,leech,2,500,OATHBOUND VIGIL,Deal 53 Steel damage & restore 12 HP.
+sk-valen-60,VALEN,III,EPIC,bulwark,2,500,OATHBOUND HAMMER,Deal 53 Steel damage & gain 12 Armor.
+sk-valen-61,VALEN,III,EPIC,strike,2,500,OATHBOUND BASTION,Deal 59 Steel damage.
+sk-valen-62,VALEN,III,EPIC,burn,2,500,OATHBOUND JUDGEMENT,Deal 56 Steel damage & apply 4 Burn/Poison.
+sk-valen-63,VALEN,III,EPIC,leech,2,500,OATHBOUND FORTRESS,Deal 56 Steel damage & restore 5 HP.
+sk-valen-64,VALEN,III,EPIC,bulwark,2,500,OATHBOUND RECKONING,Deal 56 Steel damage & gain 5 Armor.
+sk-valen-65,VALEN,III,EPIC,strike,2,500,OATHBOUND BASH,Deal 59 Steel damage.
+sk-valen-66,VALEN,III,EPIC,burn,2,500,OATHBOUND GUARD,Deal 56 Steel damage & apply 4 Burn/Poison.
+sk-valen-67,VALEN,III,EPIC,leech,2,500,OATHBOUND SLAM,Deal 56 Steel damage & restore 6 HP.
+sk-valen-68,VALEN,III,EPIC,bulwark,2,500,RADIANT VIGIL,Deal 56 Steel damage & gain 6 Armor.
+sk-valen-69,VALEN,III,EPIC,strike,2,500,RADIANT HAMMER,Deal 59 Steel damage.
+sk-valen-70,VALEN,III,EPIC,burn,2,500,RADIANT BASTION,Deal 54 Steel damage & apply 5 Burn/Poison.
+sk-valen-71,VALEN,III,EPIC,leech,2,500,RADIANT JUDGEMENT,Deal 55 Steel damage & restore 8 HP.
+sk-valen-72,VALEN,III,EPIC,bulwark,2,500,RADIANT FORTRESS,Deal 55 Steel damage & gain 8 Armor.
+sk-valen-73,VALEN,III,EPIC,strike,2,500,RADIANT RECKONING,Deal 59 Steel damage.
+sk-valen-74,VALEN,III,EPIC,burn,2,500,RADIANT BASH,Deal 53 Steel damage & apply 6 Burn/Poison.
+sk-valen-75,VALEN,III,EPIC,leech,2,500,RADIANT GUARD,Deal 54 Steel damage & restore 10 HP.
+sk-valen-76,VALEN,IV,LEGENDARY,bulwark,2,1000,RADIANT SLAM,Deal 57 Steel damage & gain 9 Armor.
+sk-valen-77,VALEN,IV,LEGENDARY,strike,2,1000,AEGIS VIGIL,Deal 62 Steel damage.
+sk-valen-78,VALEN,IV,LEGENDARY,burn,2,1000,AEGIS HAMMER,Deal 56 Steel damage & apply 6 Burn/Poison.
+sk-valen-79,VALEN,IV,LEGENDARY,leech,2,1000,AEGIS BASTION,Deal 56 Steel damage & restore 11 HP.
+sk-valen-80,VALEN,IV,LEGENDARY,bulwark,2,1000,AEGIS JUDGEMENT,Deal 56 Steel damage & gain 11 Armor.
+sk-valen-81,VALEN,IV,LEGENDARY,strike,2,1000,AEGIS FORTRESS,Deal 62 Steel damage.
+sk-valen-82,VALEN,IV,LEGENDARY,burn,2,1000,AEGIS RECKONING,Deal 60 Steel damage & apply 3 Burn/Poison.
+sk-valen-83,VALEN,IV,LEGENDARY,leech,2,1000,AEGIS BASH,Deal 60 Steel damage & restore 4 HP.
+sk-valen-84,VALEN,IV,LEGENDARY,bulwark,2,1000,AEGIS GUARD,Deal 60 Steel damage & gain 4 Armor.
+sk-valen-85,VALEN,IV,LEGENDARY,strike,2,1000,AEGIS SLAM,Deal 62 Steel damage.
+sk-valen-86,VALEN,IV,LEGENDARY,burn,2,1000,AEGIS WALL,Deal 59 Steel damage & apply 4 Burn/Poison.
+sk-valen-87,VALEN,IV,LEGENDARY,leech,2,1000,INVICTUS HAMMER,Deal 59 Steel damage & restore 6 HP.
+sk-valen-88,VALEN,IV,LEGENDARY,bulwark,2,1000,INVICTUS BASTION,Deal 59 Steel damage & gain 6 Armor.
+sk-valen-89,VALEN,IV,LEGENDARY,strike,2,1000,INVICTUS JUDGEMENT,Deal 62 Steel damage.
+sk-valen-90,VALEN,V,MYTHIC,burn,2,2000,INVICTUS FORTRESS,Deal 61 Steel damage & apply 5 Burn/Poison.
+sk-valen-91,VALEN,V,MYTHIC,leech,2,2000,INVICTUS RECKONING,Deal 62 Steel damage & restore 8 HP.
+sk-valen-92,VALEN,V,MYTHIC,bulwark,2,2000,INVICTUS BASH,Deal 62 Steel damage & gain 8 Armor.
+sk-valen-93,VALEN,V,MYTHIC,strike,2,2000,INVICTUS GUARD,Deal 66 Steel damage.
+sk-valen-94,VALEN,V,MYTHIC,burn,2,2000,INVICTUS SLAM,Deal 60 Steel damage & apply 6 Burn/Poison.
+sk-valen-95,VALEN,V,MYTHIC,leech,2,2000,INVICTUS WALL,Deal 61 Steel damage & restore 10 HP.
+sk-nyx-01,NYX,I,COMMON,strike,1,100,SHADOW STAB,Deal 33 Shadow damage.
+sk-nyx-02,NYX,I,COMMON,burn,1,100,SHADOW CLOAK,Deal 31 Shadow damage & apply 3 Burn/Poison.
+sk-nyx-03,NYX,I,COMMON,leech,1,100,SHADOW FANG,Deal 31 Shadow damage & restore 3 HP.
+sk-nyx-04,NYX,I,COMMON,bulwark,1,100,SHADOW WHISPER,Deal 31 Shadow damage & gain 3 Armor.
+sk-nyx-05,NYX,I,COMMON,strike,1,100,SHADOW GARROTE,Deal 33 Shadow damage.
+sk-nyx-06,NYX,I,COMMON,burn,1,100,SHADOW VENOM,Deal 30 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-07,NYX,I,COMMON,leech,1,100,SHADOW ASSASSINATION,Deal 30 Shadow damage & restore 5 HP.
+sk-nyx-08,NYX,I,COMMON,bulwark,1,100,SHADOW SHROUD,Deal 30 Shadow damage & gain 5 Armor.
+sk-nyx-09,NYX,I,COMMON,strike,1,100,SHADOW ECLIPSE,Deal 33 Shadow damage.
+sk-nyx-10,NYX,I,COMMON,burn,1,100,SHADOW ANNIHILATION,Deal 28 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-11,NYX,I,COMMON,leech,1,100,VEILED CLOAK,Deal 29 Shadow damage & restore 7 HP.
+sk-nyx-12,NYX,I,COMMON,bulwark,1,100,VEILED FANG,Deal 29 Shadow damage & gain 7 Armor.
+sk-nyx-13,NYX,I,COMMON,strike,1,100,VEILED WHISPER,Deal 33 Shadow damage.
+sk-nyx-14,NYX,I,COMMON,burn,1,100,VEILED GARROTE,Deal 28 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-15,NYX,I,COMMON,leech,1,100,VEILED VENOM,Deal 29 Shadow damage & restore 8 HP.
+sk-nyx-16,NYX,I,COMMON,bulwark,1,100,VEILED ASSASSINATION,Deal 29 Shadow damage & gain 8 Armor.
+sk-nyx-17,NYX,I,COMMON,strike,1,100,VEILED SHROUD,Deal 33 Shadow damage.
+sk-nyx-18,NYX,I,COMMON,burn,1,100,VEILED ECLIPSE,Deal 27 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-19,NYX,I,COMMON,leech,1,100,VEILED ANNIHILATION,Deal 28 Shadow damage & restore 10 HP.
+sk-nyx-20,NYX,I,COMMON,bulwark,1,100,CREEPING CLOAK,Deal 28 Shadow damage & gain 10 Armor.
+sk-nyx-21,NYX,I,COMMON,strike,1,100,CREEPING FANG,Deal 33 Shadow damage.
+sk-nyx-22,NYX,I,COMMON,burn,1,100,CREEPING WHISPER,Deal 31 Shadow damage & apply 3 Burn/Poison.
+sk-nyx-23,NYX,I,COMMON,leech,1,100,CREEPING GARROTE,Deal 31 Shadow damage & restore 3 HP.
+sk-nyx-24,NYX,I,COMMON,bulwark,1,100,CREEPING VENOM,Deal 31 Shadow damage & gain 3 Armor.
+sk-nyx-25,NYX,I,COMMON,strike,1,100,CREEPING ASSASSINATION,Deal 33 Shadow damage.
+sk-nyx-26,NYX,I,COMMON,burn,1,100,CREEPING SHROUD,Deal 30 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-27,NYX,I,COMMON,leech,1,100,CREEPING ECLIPSE,Deal 30 Shadow damage & restore 5 HP.
+sk-nyx-28,NYX,I,COMMON,bulwark,1,100,CREEPING ANNIHILATION,Deal 30 Shadow damage & gain 5 Armor.
+sk-nyx-29,NYX,I,COMMON,strike,1,100,CREEPING STAB,Deal 33 Shadow damage.
+sk-nyx-30,NYX,I,COMMON,burn,1,100,SILENT FANG,Deal 28 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-31,NYX,II,RARE,leech,1,250,SILENT WHISPER,Deal 31 Shadow damage & restore 7 HP.
+sk-nyx-32,NYX,II,RARE,bulwark,1,250,SILENT GARROTE,Deal 31 Shadow damage & gain 7 Armor.
+sk-nyx-33,NYX,II,RARE,strike,1,250,SILENT VENOM,Deal 35 Shadow damage.
+sk-nyx-34,NYX,II,RARE,burn,1,250,SILENT ASSASSINATION,Deal 30 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-35,NYX,II,RARE,leech,1,250,SILENT SHROUD,Deal 30 Shadow damage & restore 9 HP.
+sk-nyx-36,NYX,II,RARE,bulwark,1,250,SILENT ECLIPSE,Deal 30 Shadow damage & gain 9 Armor.
+sk-nyx-37,NYX,II,RARE,strike,1,250,SILENT ANNIHILATION,Deal 35 Shadow damage.
+sk-nyx-38,NYX,II,RARE,burn,1,250,SILENT STAB,Deal 29 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-39,NYX,II,RARE,leech,1,250,UMBRAL FANG,Deal 29 Shadow damage & restore 11 HP.
+sk-nyx-40,NYX,II,RARE,bulwark,1,250,UMBRAL WHISPER,Deal 29 Shadow damage & gain 11 Armor.
+sk-nyx-41,NYX,II,RARE,strike,1,250,UMBRAL GARROTE,Deal 35 Shadow damage.
+sk-nyx-42,NYX,II,RARE,burn,1,250,UMBRAL VENOM,Deal 33 Shadow damage & apply 3 Burn/Poison.
+sk-nyx-43,NYX,II,RARE,leech,1,250,UMBRAL ASSASSINATION,Deal 33 Shadow damage & restore 4 HP.
+sk-nyx-44,NYX,II,RARE,bulwark,1,250,UMBRAL SHROUD,Deal 33 Shadow damage & gain 4 Armor.
+sk-nyx-45,NYX,II,RARE,strike,1,250,UMBRAL ECLIPSE,Deal 35 Shadow damage.
+sk-nyx-46,NYX,II,RARE,burn,1,250,UMBRAL ANNIHILATION,Deal 32 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-47,NYX,II,RARE,leech,1,250,UMBRAL STAB,Deal 32 Shadow damage & restore 5 HP.
+sk-nyx-48,NYX,II,RARE,bulwark,1,250,UMBRAL CLOAK,Deal 32 Shadow damage & gain 5 Armor.
+sk-nyx-49,NYX,II,RARE,strike,1,250,NIGHTFALL WHISPER,Deal 35 Shadow damage.
+sk-nyx-50,NYX,II,RARE,burn,1,250,NIGHTFALL GARROTE,Deal 30 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-51,NYX,II,RARE,leech,1,250,NIGHTFALL VENOM,Deal 31 Shadow damage & restore 7 HP.
+sk-nyx-52,NYX,II,RARE,bulwark,1,250,NIGHTFALL ASSASSINATION,Deal 31 Shadow damage & gain 7 Armor.
+sk-nyx-53,NYX,II,RARE,strike,1,250,NIGHTFALL SHROUD,Deal 35 Shadow damage.
+sk-nyx-54,NYX,II,RARE,burn,1,250,NIGHTFALL ECLIPSE,Deal 30 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-55,NYX,II,RARE,leech,1,250,NIGHTFALL ANNIHILATION,Deal 30 Shadow damage & restore 9 HP.
+sk-nyx-56,NYX,III,EPIC,bulwark,2,500,NIGHTFALL STAB,Deal 54 Shadow damage & gain 10 Armor.
+sk-nyx-57,NYX,III,EPIC,strike,2,500,NIGHTFALL CLOAK,Deal 59 Shadow damage.
+sk-nyx-58,NYX,III,EPIC,burn,2,500,ECLIPSING WHISPER,Deal 53 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-59,NYX,III,EPIC,leech,2,500,ECLIPSING GARROTE,Deal 53 Shadow damage & restore 12 HP.
+sk-nyx-60,NYX,III,EPIC,bulwark,2,500,ECLIPSING VENOM,Deal 53 Shadow damage & gain 12 Armor.
+sk-nyx-61,NYX,III,EPIC,strike,2,500,ECLIPSING ASSASSINATION,Deal 59 Shadow damage.
+sk-nyx-62,NYX,III,EPIC,burn,2,500,ECLIPSING SHROUD,Deal 56 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-63,NYX,III,EPIC,leech,2,500,ECLIPSING ECLIPSE,Deal 56 Shadow damage & restore 5 HP.
+sk-nyx-64,NYX,III,EPIC,bulwark,2,500,ECLIPSING ANNIHILATION,Deal 56 Shadow damage & gain 5 Armor.
+sk-nyx-65,NYX,III,EPIC,strike,2,500,ECLIPSING STAB,Deal 59 Shadow damage.
+sk-nyx-66,NYX,III,EPIC,burn,2,500,ECLIPSING CLOAK,Deal 56 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-67,NYX,III,EPIC,leech,2,500,ECLIPSING FANG,Deal 56 Shadow damage & restore 6 HP.
+sk-nyx-68,NYX,III,EPIC,bulwark,2,500,DREAD GARROTE,Deal 56 Shadow damage & gain 6 Armor.
+sk-nyx-69,NYX,III,EPIC,strike,2,500,DREAD VENOM,Deal 59 Shadow damage.
+sk-nyx-70,NYX,III,EPIC,burn,2,500,DREAD ASSASSINATION,Deal 54 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-71,NYX,III,EPIC,leech,2,500,DREAD SHROUD,Deal 55 Shadow damage & restore 8 HP.
+sk-nyx-72,NYX,III,EPIC,bulwark,2,500,DREAD ECLIPSE,Deal 55 Shadow damage & gain 8 Armor.
+sk-nyx-73,NYX,III,EPIC,strike,2,500,DREAD ANNIHILATION,Deal 59 Shadow damage.
+sk-nyx-74,NYX,III,EPIC,burn,2,500,DREAD STAB,Deal 53 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-75,NYX,III,EPIC,leech,2,500,DREAD CLOAK,Deal 54 Shadow damage & restore 10 HP.
+sk-nyx-76,NYX,IV,LEGENDARY,bulwark,2,1000,DREAD FANG,Deal 57 Shadow damage & gain 9 Armor.
+sk-nyx-77,NYX,IV,LEGENDARY,strike,2,1000,ABYSSAL GARROTE,Deal 62 Shadow damage.
+sk-nyx-78,NYX,IV,LEGENDARY,burn,2,1000,ABYSSAL VENOM,Deal 56 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-79,NYX,IV,LEGENDARY,leech,2,1000,ABYSSAL ASSASSINATION,Deal 56 Shadow damage & restore 11 HP.
+sk-nyx-80,NYX,IV,LEGENDARY,bulwark,2,1000,ABYSSAL SHROUD,Deal 56 Shadow damage & gain 11 Armor.
+sk-nyx-81,NYX,IV,LEGENDARY,strike,2,1000,ABYSSAL ECLIPSE,Deal 62 Shadow damage.
+sk-nyx-82,NYX,IV,LEGENDARY,burn,2,1000,ABYSSAL ANNIHILATION,Deal 60 Shadow damage & apply 3 Burn/Poison.
+sk-nyx-83,NYX,IV,LEGENDARY,leech,2,1000,ABYSSAL STAB,Deal 60 Shadow damage & restore 4 HP.
+sk-nyx-84,NYX,IV,LEGENDARY,bulwark,2,1000,ABYSSAL CLOAK,Deal 60 Shadow damage & gain 4 Armor.
+sk-nyx-85,NYX,IV,LEGENDARY,strike,2,1000,ABYSSAL FANG,Deal 62 Shadow damage.
+sk-nyx-86,NYX,IV,LEGENDARY,burn,2,1000,ABYSSAL WHISPER,Deal 59 Shadow damage & apply 4 Burn/Poison.
+sk-nyx-87,NYX,IV,LEGENDARY,leech,2,1000,VOIDBORN VENOM,Deal 59 Shadow damage & restore 6 HP.
+sk-nyx-88,NYX,IV,LEGENDARY,bulwark,2,1000,VOIDBORN ASSASSINATION,Deal 59 Shadow damage & gain 6 Armor.
+sk-nyx-89,NYX,IV,LEGENDARY,strike,2,1000,VOIDBORN SHROUD,Deal 62 Shadow damage.
+sk-nyx-90,NYX,V,MYTHIC,burn,2,2000,VOIDBORN ECLIPSE,Deal 61 Shadow damage & apply 5 Burn/Poison.
+sk-nyx-91,NYX,V,MYTHIC,leech,2,2000,VOIDBORN ANNIHILATION,Deal 62 Shadow damage & restore 8 HP.
+sk-nyx-92,NYX,V,MYTHIC,bulwark,2,2000,VOIDBORN STAB,Deal 62 Shadow damage & gain 8 Armor.
+sk-nyx-93,NYX,V,MYTHIC,strike,2,2000,VOIDBORN CLOAK,Deal 66 Shadow damage.
+sk-nyx-94,NYX,V,MYTHIC,burn,2,2000,VOIDBORN FANG,Deal 60 Shadow damage & apply 6 Burn/Poison.
+sk-nyx-95,NYX,V,MYTHIC,leech,2,2000,VOIDBORN WHISPER,Deal 61 Shadow damage & restore 10 HP.
+sk-storm-01,STORM KNIGHT,I,COMMON,strike,1,100,STATIC JOLT,Deal 38 Lightning damage.
+sk-storm-02,STORM KNIGHT,I,COMMON,burn,1,100,STATIC GUARD,Deal 36 Lightning damage & apply 3 Burn/Poison.
+sk-storm-03,STORM KNIGHT,I,COMMON,leech,1,100,STATIC LANCE,Deal 36 Lightning damage & restore 4 HP.
+sk-storm-04,STORM KNIGHT,I,COMMON,bulwark,1,100,STATIC CHAIN,Deal 36 Lightning damage & gain 4 Armor.
+sk-storm-05,STORM KNIGHT,I,COMMON,strike,1,100,STATIC SURGE,Deal 38 Lightning damage.
+sk-storm-06,STORM KNIGHT,I,COMMON,burn,1,100,STATIC PEAL,Deal 35 Lightning damage & apply 4 Burn/Poison.
+sk-storm-07,STORM KNIGHT,I,COMMON,leech,1,100,STATIC BOLT,Deal 35 Lightning damage & restore 6 HP.
+sk-storm-08,STORM KNIGHT,I,COMMON,bulwark,1,100,STATIC MANTLE,Deal 35 Lightning damage & gain 6 Armor.
+sk-storm-09,STORM KNIGHT,I,COMMON,strike,1,100,STATIC THUNDERHEAD,Deal 38 Lightning damage.
+sk-storm-10,STORM KNIGHT,I,COMMON,burn,1,100,STATIC WRATH,Deal 33 Lightning damage & apply 5 Burn/Poison.
+sk-storm-11,STORM KNIGHT,I,COMMON,leech,1,100,CHARGED GUARD,Deal 34 Lightning damage & restore 8 HP.
+sk-storm-12,STORM KNIGHT,I,COMMON,bulwark,1,100,CHARGED LANCE,Deal 34 Lightning damage & gain 8 Armor.
+sk-storm-13,STORM KNIGHT,I,COMMON,strike,1,100,CHARGED CHAIN,Deal 38 Lightning damage.
+sk-storm-14,STORM KNIGHT,I,COMMON,burn,1,100,CHARGED SURGE,Deal 32 Lightning damage & apply 6 Burn/Poison.
+sk-storm-15,STORM KNIGHT,I,COMMON,leech,1,100,CHARGED PEAL,Deal 33 Lightning damage & restore 10 HP.
+sk-storm-16,STORM KNIGHT,I,COMMON,bulwark,1,100,CHARGED BOLT,Deal 33 Lightning damage & gain 10 Armor.
+sk-storm-17,STORM KNIGHT,I,COMMON,strike,1,100,CHARGED MANTLE,Deal 38 Lightning damage.
+sk-storm-18,STORM KNIGHT,I,COMMON,burn,1,100,CHARGED THUNDERHEAD,Deal 32 Lightning damage & apply 6 Burn/Poison.
+sk-storm-19,STORM KNIGHT,I,COMMON,leech,1,100,CHARGED WRATH,Deal 32 Lightning damage & restore 11 HP.
+sk-storm-20,STORM KNIGHT,I,COMMON,bulwark,1,100,ARCING GUARD,Deal 32 Lightning damage & gain 11 Armor.
+sk-storm-21,STORM KNIGHT,I,COMMON,strike,1,100,ARCING LANCE,Deal 38 Lightning damage.
+sk-storm-22,STORM KNIGHT,I,COMMON,burn,1,100,ARCING CHAIN,Deal 36 Lightning damage & apply 3 Burn/Poison.
+sk-storm-23,STORM KNIGHT,I,COMMON,leech,1,100,ARCING SURGE,Deal 36 Lightning damage & restore 4 HP.
+sk-storm-24,STORM KNIGHT,I,COMMON,bulwark,1,100,ARCING PEAL,Deal 36 Lightning damage & gain 4 Armor.
+sk-storm-25,STORM KNIGHT,I,COMMON,strike,1,100,ARCING BOLT,Deal 38 Lightning damage.
+sk-storm-26,STORM KNIGHT,I,COMMON,burn,1,100,ARCING MANTLE,Deal 35 Lightning damage & apply 4 Burn/Poison.
+sk-storm-27,STORM KNIGHT,I,COMMON,leech,1,100,ARCING THUNDERHEAD,Deal 35 Lightning damage & restore 6 HP.
+sk-storm-28,STORM KNIGHT,I,COMMON,bulwark,1,100,ARCING WRATH,Deal 35 Lightning damage & gain 6 Armor.
+sk-storm-29,STORM KNIGHT,I,COMMON,strike,1,100,ARCING JOLT,Deal 38 Lightning damage.
+sk-storm-30,STORM KNIGHT,I,COMMON,burn,1,100,CRACKLING LANCE,Deal 33 Lightning damage & apply 5 Burn/Poison.
+sk-storm-31,STORM KNIGHT,II,RARE,leech,1,250,CRACKLING CHAIN,Deal 36 Lightning damage & restore 8 HP.
+sk-storm-32,STORM KNIGHT,II,RARE,bulwark,1,250,CRACKLING SURGE,Deal 36 Lightning damage & gain 8 Armor.
+sk-storm-33,STORM KNIGHT,II,RARE,strike,1,250,CRACKLING PEAL,Deal 40 Lightning damage.
+sk-storm-34,STORM KNIGHT,II,RARE,burn,1,250,CRACKLING BOLT,Deal 34 Lightning damage & apply 6 Burn/Poison.
+sk-storm-35,STORM KNIGHT,II,RARE,leech,1,250,CRACKLING MANTLE,Deal 35 Lightning damage & restore 10 HP.
+sk-storm-36,STORM KNIGHT,II,RARE,bulwark,1,250,CRACKLING THUNDERHEAD,Deal 35 Lightning damage & gain 10 Armor.
+sk-storm-37,STORM KNIGHT,II,RARE,strike,1,250,CRACKLING WRATH,Deal 40 Lightning damage.
+sk-storm-38,STORM KNIGHT,II,RARE,burn,1,250,CRACKLING JOLT,Deal 34 Lightning damage & apply 6 Burn/Poison.
+sk-storm-39,STORM KNIGHT,II,RARE,leech,1,250,VOLTAIC LANCE,Deal 34 Lightning damage & restore 12 HP.
+sk-storm-40,STORM KNIGHT,II,RARE,bulwark,1,250,VOLTAIC CHAIN,Deal 34 Lightning damage & gain 12 Armor.
+sk-storm-41,STORM KNIGHT,II,RARE,strike,1,250,VOLTAIC SURGE,Deal 40 Lightning damage.
+sk-storm-42,STORM KNIGHT,II,RARE,burn,1,250,VOLTAIC PEAL,Deal 38 Lightning damage & apply 3 Burn/Poison.
+sk-storm-43,STORM KNIGHT,II,RARE,leech,1,250,VOLTAIC BOLT,Deal 38 Lightning damage & restore 4 HP.
+sk-storm-44,STORM KNIGHT,II,RARE,bulwark,1,250,VOLTAIC MANTLE,Deal 38 Lightning damage & gain 4 Armor.
+sk-storm-45,STORM KNIGHT,II,RARE,strike,1,250,VOLTAIC THUNDERHEAD,Deal 40 Lightning damage.
+sk-storm-46,STORM KNIGHT,II,RARE,burn,1,250,VOLTAIC WRATH,Deal 37 Lightning damage & apply 4 Burn/Poison.
+sk-storm-47,STORM KNIGHT,II,RARE,leech,1,250,VOLTAIC JOLT,Deal 37 Lightning damage & restore 6 HP.
+sk-storm-48,STORM KNIGHT,II,RARE,bulwark,1,250,VOLTAIC GUARD,Deal 37 Lightning damage & gain 6 Armor.
+sk-storm-49,STORM KNIGHT,II,RARE,strike,1,250,THUNDERING CHAIN,Deal 40 Lightning damage.
+sk-storm-50,STORM KNIGHT,II,RARE,burn,1,250,THUNDERING SURGE,Deal 35 Lightning damage & apply 5 Burn/Poison.
+sk-storm-51,STORM KNIGHT,II,RARE,leech,1,250,THUNDERING PEAL,Deal 36 Lightning damage & restore 8 HP.
+sk-storm-52,STORM KNIGHT,II,RARE,bulwark,1,250,THUNDERING BOLT,Deal 36 Lightning damage & gain 8 Armor.
+sk-storm-53,STORM KNIGHT,II,RARE,strike,1,250,THUNDERING MANTLE,Deal 40 Lightning damage.
+sk-storm-54,STORM KNIGHT,II,RARE,burn,1,250,THUNDERING THUNDERHEAD,Deal 34 Lightning damage & apply 6 Burn/Poison.
+sk-storm-55,STORM KNIGHT,II,RARE,leech,1,250,THUNDERING WRATH,Deal 35 Lightning damage & restore 10 HP.
+sk-storm-56,STORM KNIGHT,III,EPIC,bulwark,2,500,THUNDERING JOLT,Deal 62 Lightning damage & gain 12 Armor.
+sk-storm-57,STORM KNIGHT,III,EPIC,strike,2,500,THUNDERING GUARD,Deal 68 Lightning damage.
+sk-storm-58,STORM KNIGHT,III,EPIC,burn,2,500,TEMPESTUOUS CHAIN,Deal 60 Lightning damage & apply 7 Burn/Poison.
+sk-storm-59,STORM KNIGHT,III,EPIC,leech,2,500,TEMPESTUOUS SURGE,Deal 61 Lightning damage & restore 14 HP.
+sk-storm-60,STORM KNIGHT,III,EPIC,bulwark,2,500,TEMPESTUOUS PEAL,Deal 61 Lightning damage & gain 14 Armor.
+sk-storm-61,STORM KNIGHT,III,EPIC,strike,2,500,TEMPESTUOUS BOLT,Deal 68 Lightning damage.
+sk-storm-62,STORM KNIGHT,III,EPIC,burn,2,500,TEMPESTUOUS MANTLE,Deal 65 Lightning damage & apply 4 Burn/Poison.
+sk-storm-63,STORM KNIGHT,III,EPIC,leech,2,500,TEMPESTUOUS THUNDERHEAD,Deal 65 Lightning damage & restore 5 HP.
+sk-storm-64,STORM KNIGHT,III,EPIC,bulwark,2,500,TEMPESTUOUS WRATH,Deal 65 Lightning damage & gain 5 Armor.
+sk-storm-65,STORM KNIGHT,III,EPIC,strike,2,500,TEMPESTUOUS JOLT,Deal 68 Lightning damage.
+sk-storm-66,STORM KNIGHT,III,EPIC,burn,2,500,TEMPESTUOUS GUARD,Deal 63 Lightning damage & apply 5 Burn/Poison.
+sk-storm-67,STORM KNIGHT,III,EPIC,leech,2,500,TEMPESTUOUS LANCE,Deal 64 Lightning damage & restore 7 HP.
+sk-storm-68,STORM KNIGHT,III,EPIC,bulwark,2,500,STORMCLAD SURGE,Deal 64 Lightning damage & gain 7 Armor.
+sk-storm-69,STORM KNIGHT,III,EPIC,strike,2,500,STORMCLAD PEAL,Deal 68 Lightning damage.
+sk-storm-70,STORM KNIGHT,III,EPIC,burn,2,500,STORMCLAD BOLT,Deal 62 Lightning damage & apply 6 Burn/Poison.
+sk-storm-71,STORM KNIGHT,III,EPIC,leech,2,500,STORMCLAD MANTLE,Deal 63 Lightning damage & restore 10 HP.
+sk-storm-72,STORM KNIGHT,III,EPIC,bulwark,2,500,STORMCLAD THUNDERHEAD,Deal 63 Lightning damage & gain 10 Armor.
+sk-storm-73,STORM KNIGHT,III,EPIC,strike,2,500,STORMCLAD WRATH,Deal 68 Lightning damage.
+sk-storm-74,STORM KNIGHT,III,EPIC,burn,2,500,STORMCLAD JOLT,Deal 62 Lightning damage & apply 6 Burn/Poison.
+sk-storm-75,STORM KNIGHT,III,EPIC,leech,2,500,STORMCLAD GUARD,Deal 62 Lightning damage & restore 12 HP.
+sk-storm-76,STORM KNIGHT,IV,LEGENDARY,bulwark,2,1000,STORMCLAD LANCE,Deal 67 Lightning damage & gain 11 Armor.
+sk-storm-77,STORM KNIGHT,IV,LEGENDARY,strike,2,1000,LEVIN SURGE,Deal 73 Lightning damage.
+sk-storm-78,STORM KNIGHT,IV,LEGENDARY,burn,2,1000,LEVIN PEAL,Deal 65 Lightning damage & apply 7 Burn/Poison.
+sk-storm-79,STORM KNIGHT,IV,LEGENDARY,leech,2,1000,LEVIN BOLT,Deal 66 Lightning damage & restore 13 HP.
+sk-storm-80,STORM KNIGHT,IV,LEGENDARY,bulwark,2,1000,LEVIN MANTLE,Deal 66 Lightning damage & gain 13 Armor.
+sk-storm-81,STORM KNIGHT,IV,LEGENDARY,strike,2,1000,LEVIN THUNDERHEAD,Deal 73 Lightning damage.
+sk-storm-82,STORM KNIGHT,IV,LEGENDARY,burn,2,1000,LEVIN WRATH,Deal 71 Lightning damage & apply 3 Burn/Poison.
+sk-storm-83,STORM KNIGHT,IV,LEGENDARY,leech,2,1000,LEVIN JOLT,Deal 71 Lightning damage & restore 4 HP.
+sk-storm-84,STORM KNIGHT,IV,LEGENDARY,bulwark,2,1000,LEVIN GUARD,Deal 71 Lightning damage & gain 4 Armor.
+sk-storm-85,STORM KNIGHT,IV,LEGENDARY,strike,2,1000,LEVIN LANCE,Deal 73 Lightning damage.
+sk-storm-86,STORM KNIGHT,IV,LEGENDARY,burn,2,1000,LEVIN CHAIN,Deal 68 Lightning damage & apply 5 Burn/Poison.
+sk-storm-87,STORM KNIGHT,IV,LEGENDARY,leech,2,1000,ZEUSBORN PEAL,Deal 69 Lightning damage & restore 7 HP.
+sk-storm-88,STORM KNIGHT,IV,LEGENDARY,bulwark,2,1000,ZEUSBORN BOLT,Deal 69 Lightning damage & gain 7 Armor.
+sk-storm-89,STORM KNIGHT,IV,LEGENDARY,strike,2,1000,ZEUSBORN MANTLE,Deal 73 Lightning damage.
+sk-storm-90,STORM KNIGHT,V,MYTHIC,burn,2,2000,ZEUSBORN THUNDERHEAD,Deal 72 Lightning damage & apply 5 Burn/Poison.
+sk-storm-91,STORM KNIGHT,V,MYTHIC,leech,2,2000,ZEUSBORN WRATH,Deal 72 Lightning damage & restore 9 HP.
+sk-storm-92,STORM KNIGHT,V,MYTHIC,bulwark,2,2000,ZEUSBORN JOLT,Deal 72 Lightning damage & gain 9 Armor.
+sk-storm-93,STORM KNIGHT,V,MYTHIC,strike,2,2000,ZEUSBORN GUARD,Deal 77 Lightning damage.
+sk-storm-94,STORM KNIGHT,V,MYTHIC,burn,2,2000,ZEUSBORN LANCE,Deal 71 Lightning damage & apply 6 Burn/Poison.
+sk-storm-95,STORM KNIGHT,V,MYTHIC,leech,2,2000,ZEUSBORN CHAIN,Deal 71 Lightning damage & restore 12 HP.
+sk-titan-01,IRONCLAD TITAN,I,COMMON,strike,1,100,STONE SMASH,Deal 42 Earth damage.
+sk-titan-02,IRONCLAD TITAN,I,COMMON,burn,1,100,STONE BLOCK,Deal 40 Earth damage & apply 3 Burn/Poison.
+sk-titan-03,IRONCLAD TITAN,I,COMMON,leech,1,100,STONE FIST,Deal 40 Earth damage & restore 4 HP.
+sk-titan-04,IRONCLAD TITAN,I,COMMON,bulwark,1,100,STONE FAULT,Deal 40 Earth damage & gain 4 Armor.
+sk-titan-05,IRONCLAD TITAN,I,COMMON,strike,1,100,STONE TREMOR,Deal 42 Earth damage.
+sk-titan-06,IRONCLAD TITAN,I,COMMON,burn,1,100,STONE QUAKE,Deal 39 Earth damage & apply 4 Burn/Poison.
+sk-titan-07,IRONCLAD TITAN,I,COMMON,leech,1,100,STONE AVALANCHE,Deal 39 Earth damage & restore 6 HP.
+sk-titan-08,IRONCLAD TITAN,I,COMMON,bulwark,1,100,STONE MONOLITH,Deal 39 Earth damage & gain 6 Armor.
+sk-titan-09,IRONCLAD TITAN,I,COMMON,strike,1,100,STONE UPHEAVAL,Deal 42 Earth damage.
+sk-titan-10,IRONCLAD TITAN,I,COMMON,burn,1,100,STONE METEOR,Deal 37 Earth damage & apply 5 Burn/Poison.
+sk-titan-11,IRONCLAD TITAN,I,COMMON,leech,1,100,GRANITE BLOCK,Deal 38 Earth damage & restore 8 HP.
+sk-titan-12,IRONCLAD TITAN,I,COMMON,bulwark,1,100,GRANITE FIST,Deal 38 Earth damage & gain 8 Armor.
+sk-titan-13,IRONCLAD TITAN,I,COMMON,strike,1,100,GRANITE FAULT,Deal 42 Earth damage.
+sk-titan-14,IRONCLAD TITAN,I,COMMON,burn,1,100,GRANITE TREMOR,Deal 36 Earth damage & apply 6 Burn/Poison.
+sk-titan-15,IRONCLAD TITAN,I,COMMON,leech,1,100,GRANITE QUAKE,Deal 36 Earth damage & restore 11 HP.
+sk-titan-16,IRONCLAD TITAN,I,COMMON,bulwark,1,100,GRANITE AVALANCHE,Deal 36 Earth damage & gain 11 Armor.
+sk-titan-17,IRONCLAD TITAN,I,COMMON,strike,1,100,GRANITE MONOLITH,Deal 42 Earth damage.
+sk-titan-18,IRONCLAD TITAN,I,COMMON,burn,1,100,GRANITE UPHEAVAL,Deal 34 Earth damage & apply 7 Burn/Poison.
+sk-titan-19,IRONCLAD TITAN,I,COMMON,leech,1,100,GRANITE METEOR,Deal 35 Earth damage & restore 13 HP.
+sk-titan-20,IRONCLAD TITAN,I,COMMON,bulwark,1,100,TECTONIC BLOCK,Deal 35 Earth damage & gain 13 Armor.
+sk-titan-21,IRONCLAD TITAN,I,COMMON,strike,1,100,TECTONIC FIST,Deal 42 Earth damage.
+sk-titan-22,IRONCLAD TITAN,I,COMMON,burn,1,100,TECTONIC FAULT,Deal 40 Earth damage & apply 3 Burn/Poison.
+sk-titan-23,IRONCLAD TITAN,I,COMMON,leech,1,100,TECTONIC TREMOR,Deal 40 Earth damage & restore 4 HP.
+sk-titan-24,IRONCLAD TITAN,I,COMMON,bulwark,1,100,TECTONIC QUAKE,Deal 40 Earth damage & gain 4 Armor.
+sk-titan-25,IRONCLAD TITAN,I,COMMON,strike,1,100,TECTONIC AVALANCHE,Deal 42 Earth damage.
+sk-titan-26,IRONCLAD TITAN,I,COMMON,burn,1,100,TECTONIC MONOLITH,Deal 39 Earth damage & apply 4 Burn/Poison.
+sk-titan-27,IRONCLAD TITAN,I,COMMON,leech,1,100,TECTONIC UPHEAVAL,Deal 39 Earth damage & restore 6 HP.
+sk-titan-28,IRONCLAD TITAN,I,COMMON,bulwark,1,100,TECTONIC METEOR,Deal 39 Earth damage & gain 6 Armor.
+sk-titan-29,IRONCLAD TITAN,I,COMMON,strike,1,100,TECTONIC SMASH,Deal 42 Earth damage.
+sk-titan-30,IRONCLAD TITAN,I,COMMON,burn,1,100,CRUSHING FIST,Deal 37 Earth damage & apply 5 Burn/Poison.
+sk-titan-31,IRONCLAD TITAN,II,RARE,leech,1,250,CRUSHING FAULT,Deal 40 Earth damage & restore 9 HP.
+sk-titan-32,IRONCLAD TITAN,II,RARE,bulwark,1,250,CRUSHING TREMOR,Deal 40 Earth damage & gain 9 Armor.
+sk-titan-33,IRONCLAD TITAN,II,RARE,strike,1,250,CRUSHING QUAKE,Deal 45 Earth damage.
+sk-titan-34,IRONCLAD TITAN,II,RARE,burn,1,250,CRUSHING AVALANCHE,Deal 39 Earth damage & apply 6 Burn/Poison.
+sk-titan-35,IRONCLAD TITAN,II,RARE,leech,1,250,CRUSHING MONOLITH,Deal 39 Earth damage & restore 11 HP.
+sk-titan-36,IRONCLAD TITAN,II,RARE,bulwark,1,250,CRUSHING UPHEAVAL,Deal 39 Earth damage & gain 11 Armor.
+sk-titan-37,IRONCLAD TITAN,II,RARE,strike,1,250,CRUSHING METEOR,Deal 45 Earth damage.
+sk-titan-38,IRONCLAD TITAN,II,RARE,burn,1,250,CRUSHING SMASH,Deal 37 Earth damage & apply 7 Burn/Poison.
+sk-titan-39,IRONCLAD TITAN,II,RARE,leech,1,250,SEISMIC FIST,Deal 38 Earth damage & restore 14 HP.
+sk-titan-40,IRONCLAD TITAN,II,RARE,bulwark,1,250,SEISMIC FAULT,Deal 38 Earth damage & gain 14 Armor.
+sk-titan-41,IRONCLAD TITAN,II,RARE,strike,1,250,SEISMIC TREMOR,Deal 45 Earth damage.
+sk-titan-42,IRONCLAD TITAN,II,RARE,burn,1,250,SEISMIC QUAKE,Deal 42 Earth damage & apply 4 Burn/Poison.
+sk-titan-43,IRONCLAD TITAN,II,RARE,leech,1,250,SEISMIC AVALANCHE,Deal 42 Earth damage & restore 5 HP.
+sk-titan-44,IRONCLAD TITAN,II,RARE,bulwark,1,250,SEISMIC MONOLITH,Deal 42 Earth damage & gain 5 Armor.
+sk-titan-45,IRONCLAD TITAN,II,RARE,strike,1,250,SEISMIC UPHEAVAL,Deal 45 Earth damage.
+sk-titan-46,IRONCLAD TITAN,II,RARE,burn,1,250,SEISMIC METEOR,Deal 40 Earth damage & apply 5 Burn/Poison.
+sk-titan-47,IRONCLAD TITAN,II,RARE,leech,1,250,SEISMIC SMASH,Deal 41 Earth damage & restore 7 HP.
+sk-titan-48,IRONCLAD TITAN,II,RARE,bulwark,1,250,SEISMIC BLOCK,Deal 41 Earth damage & gain 7 Armor.
+sk-titan-49,IRONCLAD TITAN,II,RARE,strike,1,250,MOUNTAINOUS FAULT,Deal 45 Earth damage.
+sk-titan-50,IRONCLAD TITAN,II,RARE,burn,1,250,MOUNTAINOUS TREMOR,Deal 40 Earth damage & apply 5 Burn/Poison.
+sk-titan-51,IRONCLAD TITAN,II,RARE,leech,1,250,MOUNTAINOUS QUAKE,Deal 40 Earth damage & restore 9 HP.
+sk-titan-52,IRONCLAD TITAN,II,RARE,bulwark,1,250,MOUNTAINOUS AVALANCHE,Deal 40 Earth damage & gain 9 Armor.
+sk-titan-53,IRONCLAD TITAN,II,RARE,strike,1,250,MOUNTAINOUS MONOLITH,Deal 45 Earth damage.
+sk-titan-54,IRONCLAD TITAN,II,RARE,burn,1,250,MOUNTAINOUS UPHEAVAL,Deal 39 Earth damage & apply 6 Burn/Poison.
+sk-titan-55,IRONCLAD TITAN,II,RARE,leech,1,250,MOUNTAINOUS METEOR,Deal 39 Earth damage & restore 11 HP.
+sk-titan-56,IRONCLAD TITAN,III,EPIC,bulwark,2,500,MOUNTAINOUS SMASH,Deal 69 Earth damage & gain 13 Armor.
+sk-titan-57,IRONCLAD TITAN,III,EPIC,strike,2,500,MOUNTAINOUS BLOCK,Deal 76 Earth damage.
+sk-titan-58,IRONCLAD TITAN,III,EPIC,burn,2,500,COLOSSAL FAULT,Deal 68 Earth damage & apply 7 Burn/Poison.
+sk-titan-59,IRONCLAD TITAN,III,EPIC,leech,2,500,COLOSSAL TREMOR,Deal 68 Earth damage & restore 15 HP.
+sk-titan-60,IRONCLAD TITAN,III,EPIC,bulwark,2,500,COLOSSAL QUAKE,Deal 68 Earth damage & gain 15 Armor.
+sk-titan-61,IRONCLAD TITAN,III,EPIC,strike,2,500,COLOSSAL AVALANCHE,Deal 76 Earth damage.
+sk-titan-62,IRONCLAD TITAN,III,EPIC,burn,2,500,COLOSSAL MONOLITH,Deal 73 Earth damage & apply 4 Burn/Poison.
+sk-titan-63,IRONCLAD TITAN,III,EPIC,leech,2,500,COLOSSAL UPHEAVAL,Deal 73 Earth damage & restore 6 HP.
+sk-titan-64,IRONCLAD TITAN,III,EPIC,bulwark,2,500,COLOSSAL METEOR,Deal 73 Earth damage & gain 6 Armor.
+sk-titan-65,IRONCLAD TITAN,III,EPIC,strike,2,500,COLOSSAL SMASH,Deal 76 Earth damage.
+sk-titan-66,IRONCLAD TITAN,III,EPIC,burn,2,500,COLOSSAL BLOCK,Deal 71 Earth damage & apply 5 Burn/Poison.
+sk-titan-67,IRONCLAD TITAN,III,EPIC,leech,2,500,COLOSSAL FIST,Deal 72 Earth damage & restore 8 HP.
+sk-titan-68,IRONCLAD TITAN,III,EPIC,bulwark,2,500,TITANIC TREMOR,Deal 72 Earth damage & gain 8 Armor.
+sk-titan-69,IRONCLAD TITAN,III,EPIC,strike,2,500,TITANIC QUAKE,Deal 76 Earth damage.
+sk-titan-70,IRONCLAD TITAN,III,EPIC,burn,2,500,TITANIC AVALANCHE,Deal 70 Earth damage & apply 6 Burn/Poison.
+sk-titan-71,IRONCLAD TITAN,III,EPIC,leech,2,500,TITANIC MONOLITH,Deal 70 Earth damage & restore 11 HP.
+sk-titan-72,IRONCLAD TITAN,III,EPIC,bulwark,2,500,TITANIC UPHEAVAL,Deal 70 Earth damage & gain 11 Armor.
+sk-titan-73,IRONCLAD TITAN,III,EPIC,strike,2,500,TITANIC METEOR,Deal 76 Earth damage.
+sk-titan-74,IRONCLAD TITAN,III,EPIC,burn,2,500,TITANIC SMASH,Deal 68 Earth damage & apply 7 Burn/Poison.
+sk-titan-75,IRONCLAD TITAN,III,EPIC,leech,2,500,TITANIC BLOCK,Deal 69 Earth damage & restore 13 HP.
+sk-titan-76,IRONCLAD TITAN,IV,LEGENDARY,bulwark,2,1000,TITANIC FIST,Deal 75 Earth damage & gain 12 Armor.
+sk-titan-77,IRONCLAD TITAN,IV,LEGENDARY,strike,2,1000,CONTINENTAL TREMOR,Deal 81 Earth damage.
+sk-titan-78,IRONCLAD TITAN,IV,LEGENDARY,burn,2,1000,CONTINENTAL QUAKE,Deal 73 Earth damage & apply 7 Burn/Poison.
+sk-titan-79,IRONCLAD TITAN,IV,LEGENDARY,leech,2,1000,CONTINENTAL AVALANCHE,Deal 73 Earth damage & restore 15 HP.
+sk-titan-80,IRONCLAD TITAN,IV,LEGENDARY,bulwark,2,1000,CONTINENTAL MONOLITH,Deal 73 Earth damage & gain 15 Armor.
+sk-titan-81,IRONCLAD TITAN,IV,LEGENDARY,strike,2,1000,CONTINENTAL UPHEAVAL,Deal 81 Earth damage.
+sk-titan-82,IRONCLAD TITAN,IV,LEGENDARY,burn,2,1000,CONTINENTAL METEOR,Deal 78 Earth damage & apply 4 Burn/Poison.
+sk-titan-83,IRONCLAD TITAN,IV,LEGENDARY,leech,2,1000,CONTINENTAL SMASH,Deal 78 Earth damage & restore 5 HP.
+sk-titan-84,IRONCLAD TITAN,IV,LEGENDARY,bulwark,2,1000,CONTINENTAL BLOCK,Deal 78 Earth damage & gain 5 Armor.
+sk-titan-85,IRONCLAD TITAN,IV,LEGENDARY,strike,2,1000,CONTINENTAL FIST,Deal 81 Earth damage.
+sk-titan-86,IRONCLAD TITAN,IV,LEGENDARY,burn,2,1000,CONTINENTAL FAULT,Deal 76 Earth damage & apply 5 Burn/Poison.
+sk-titan-87,IRONCLAD TITAN,IV,LEGENDARY,leech,2,1000,WORLDBREAKER QUAKE,Deal 77 Earth damage & restore 7 HP.
+sk-titan-88,IRONCLAD TITAN,IV,LEGENDARY,bulwark,2,1000,WORLDBREAKER AVALANCHE,Deal 77 Earth damage & gain 7 Armor.
+sk-titan-89,IRONCLAD TITAN,IV,LEGENDARY,strike,2,1000,WORLDBREAKER MONOLITH,Deal 81 Earth damage.
+sk-titan-90,IRONCLAD TITAN,V,MYTHIC,burn,2,2000,WORLDBREAKER UPHEAVAL,Deal 80 Earth damage & apply 6 Burn/Poison.
+sk-titan-91,IRONCLAD TITAN,V,MYTHIC,leech,2,2000,WORLDBREAKER METEOR,Deal 81 Earth damage & restore 10 HP.
+sk-titan-92,IRONCLAD TITAN,V,MYTHIC,bulwark,2,2000,WORLDBREAKER SMASH,Deal 81 Earth damage & gain 10 Armor.
+sk-titan-93,IRONCLAD TITAN,V,MYTHIC,strike,2,2000,WORLDBREAKER BLOCK,Deal 86 Earth damage.
+sk-titan-94,IRONCLAD TITAN,V,MYTHIC,burn,2,2000,WORLDBREAKER FIST,Deal 78 Earth damage & apply 7 Burn/Poison.
+sk-titan-95,IRONCLAD TITAN,V,MYTHIC,leech,2,2000,WORLDBREAKER FAULT,Deal 79 Earth damage & restore 13 HP.
+sk-chrono-01,CHRONO WARDEN,I,COMMON,strike,1,100,FLEETING TICK,Deal 46 Temporal damage.
+sk-chrono-02,CHRONO WARDEN,I,COMMON,burn,1,100,FLEETING WARD,Deal 43 Temporal damage & apply 4 Burn/Poison.
+sk-chrono-03,CHRONO WARDEN,I,COMMON,leech,1,100,FLEETING SLASH,Deal 43 Temporal damage & restore 5 HP.
+sk-chrono-04,CHRONO WARDEN,I,COMMON,bulwark,1,100,FLEETING ECHO,Deal 43 Temporal damage & gain 5 Armor.
+sk-chrono-05,CHRONO WARDEN,I,COMMON,strike,1,100,FLEETING RECALL,Deal 46 Temporal damage.
+sk-chrono-06,CHRONO WARDEN,I,COMMON,burn,1,100,FLEETING REWIND,Deal 41 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-07,CHRONO WARDEN,I,COMMON,leech,1,100,FLEETING HOURGLASS,Deal 42 Temporal damage & restore 7 HP.
+sk-chrono-08,CHRONO WARDEN,I,COMMON,bulwark,1,100,FLEETING STASIS,Deal 42 Temporal damage & gain 7 Armor.
+sk-chrono-09,CHRONO WARDEN,I,COMMON,strike,1,100,FLEETING COLLAPSE,Deal 46 Temporal damage.
+sk-chrono-10,CHRONO WARDEN,I,COMMON,burn,1,100,FLEETING ZEROHOUR,Deal 41 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-11,CHRONO WARDEN,I,COMMON,leech,1,100,WOUND WARD,Deal 41 Temporal damage & restore 9 HP.
+sk-chrono-12,CHRONO WARDEN,I,COMMON,bulwark,1,100,WOUND SLASH,Deal 41 Temporal damage & gain 9 Armor.
+sk-chrono-13,CHRONO WARDEN,I,COMMON,strike,1,100,WOUND ECHO,Deal 46 Temporal damage.
+sk-chrono-14,CHRONO WARDEN,I,COMMON,burn,1,100,WOUND RECALL,Deal 40 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-15,CHRONO WARDEN,I,COMMON,leech,1,100,WOUND REWIND,Deal 40 Temporal damage & restore 12 HP.
+sk-chrono-16,CHRONO WARDEN,I,COMMON,bulwark,1,100,WOUND HOURGLASS,Deal 40 Temporal damage & gain 12 Armor.
+sk-chrono-17,CHRONO WARDEN,I,COMMON,strike,1,100,WOUND STASIS,Deal 46 Temporal damage.
+sk-chrono-18,CHRONO WARDEN,I,COMMON,burn,1,100,WOUND COLLAPSE,Deal 38 Temporal damage & apply 7 Burn/Poison.
+sk-chrono-19,CHRONO WARDEN,I,COMMON,leech,1,100,WOUND ZEROHOUR,Deal 39 Temporal damage & restore 14 HP.
+sk-chrono-20,CHRONO WARDEN,I,COMMON,bulwark,1,100,SHIFTING WARD,Deal 39 Temporal damage & gain 14 Armor.
+sk-chrono-21,CHRONO WARDEN,I,COMMON,strike,1,100,SHIFTING SLASH,Deal 46 Temporal damage.
+sk-chrono-22,CHRONO WARDEN,I,COMMON,burn,1,100,SHIFTING ECHO,Deal 43 Temporal damage & apply 4 Burn/Poison.
+sk-chrono-23,CHRONO WARDEN,I,COMMON,leech,1,100,SHIFTING RECALL,Deal 43 Temporal damage & restore 5 HP.
+sk-chrono-24,CHRONO WARDEN,I,COMMON,bulwark,1,100,SHIFTING REWIND,Deal 43 Temporal damage & gain 5 Armor.
+sk-chrono-25,CHRONO WARDEN,I,COMMON,strike,1,100,SHIFTING HOURGLASS,Deal 46 Temporal damage.
+sk-chrono-26,CHRONO WARDEN,I,COMMON,burn,1,100,SHIFTING STASIS,Deal 41 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-27,CHRONO WARDEN,I,COMMON,leech,1,100,SHIFTING COLLAPSE,Deal 42 Temporal damage & restore 7 HP.
+sk-chrono-28,CHRONO WARDEN,I,COMMON,bulwark,1,100,SHIFTING ZEROHOUR,Deal 42 Temporal damage & gain 7 Armor.
+sk-chrono-29,CHRONO WARDEN,I,COMMON,strike,1,100,SHIFTING TICK,Deal 46 Temporal damage.
+sk-chrono-30,CHRONO WARDEN,I,COMMON,burn,1,100,STILLED SLASH,Deal 41 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-31,CHRONO WARDEN,II,RARE,leech,1,250,STILLED ECHO,Deal 44 Temporal damage & restore 10 HP.
+sk-chrono-32,CHRONO WARDEN,II,RARE,bulwark,1,250,STILLED RECALL,Deal 44 Temporal damage & gain 10 Armor.
+sk-chrono-33,CHRONO WARDEN,II,RARE,strike,1,250,STILLED REWIND,Deal 49 Temporal damage.
+sk-chrono-34,CHRONO WARDEN,II,RARE,burn,1,250,STILLED HOURGLASS,Deal 43 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-35,CHRONO WARDEN,II,RARE,leech,1,250,STILLED STASIS,Deal 43 Temporal damage & restore 12 HP.
+sk-chrono-36,CHRONO WARDEN,II,RARE,bulwark,1,250,STILLED COLLAPSE,Deal 43 Temporal damage & gain 12 Armor.
+sk-chrono-37,CHRONO WARDEN,II,RARE,strike,1,250,STILLED ZEROHOUR,Deal 49 Temporal damage.
+sk-chrono-38,CHRONO WARDEN,II,RARE,burn,1,250,STILLED TICK,Deal 41 Temporal damage & apply 7 Burn/Poison.
+sk-chrono-39,CHRONO WARDEN,II,RARE,leech,1,250,LOOPING SLASH,Deal 41 Temporal damage & restore 15 HP.
+sk-chrono-40,CHRONO WARDEN,II,RARE,bulwark,1,250,LOOPING ECHO,Deal 41 Temporal damage & gain 15 Armor.
+sk-chrono-41,CHRONO WARDEN,II,RARE,strike,1,250,LOOPING RECALL,Deal 49 Temporal damage.
+sk-chrono-42,CHRONO WARDEN,II,RARE,burn,1,250,LOOPING REWIND,Deal 46 Temporal damage & apply 4 Burn/Poison.
+sk-chrono-43,CHRONO WARDEN,II,RARE,leech,1,250,LOOPING HOURGLASS,Deal 46 Temporal damage & restore 5 HP.
+sk-chrono-44,CHRONO WARDEN,II,RARE,bulwark,1,250,LOOPING STASIS,Deal 46 Temporal damage & gain 5 Armor.
+sk-chrono-45,CHRONO WARDEN,II,RARE,strike,1,250,LOOPING COLLAPSE,Deal 49 Temporal damage.
+sk-chrono-46,CHRONO WARDEN,II,RARE,burn,1,250,LOOPING ZEROHOUR,Deal 44 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-47,CHRONO WARDEN,II,RARE,leech,1,250,LOOPING TICK,Deal 45 Temporal damage & restore 7 HP.
+sk-chrono-48,CHRONO WARDEN,II,RARE,bulwark,1,250,LOOPING WARD,Deal 45 Temporal damage & gain 7 Armor.
+sk-chrono-49,CHRONO WARDEN,II,RARE,strike,1,250,PARADOX ECHO,Deal 49 Temporal damage.
+sk-chrono-50,CHRONO WARDEN,II,RARE,burn,1,250,PARADOX RECALL,Deal 43 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-51,CHRONO WARDEN,II,RARE,leech,1,250,PARADOX REWIND,Deal 44 Temporal damage & restore 10 HP.
+sk-chrono-52,CHRONO WARDEN,II,RARE,bulwark,1,250,PARADOX HOURGLASS,Deal 44 Temporal damage & gain 10 Armor.
+sk-chrono-53,CHRONO WARDEN,II,RARE,strike,1,250,PARADOX STASIS,Deal 49 Temporal damage.
+sk-chrono-54,CHRONO WARDEN,II,RARE,burn,1,250,PARADOX COLLAPSE,Deal 43 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-55,CHRONO WARDEN,II,RARE,leech,1,250,PARADOX ZEROHOUR,Deal 43 Temporal damage & restore 12 HP.
+sk-chrono-56,CHRONO WARDEN,III,EPIC,bulwark,2,500,PARADOX TICK,Deal 76 Temporal damage & gain 14 Armor.
+sk-chrono-57,CHRONO WARDEN,III,EPIC,strike,2,500,PARADOX WARD,Deal 83 Temporal damage.
+sk-chrono-58,CHRONO WARDEN,III,EPIC,burn,2,500,TIMELESS ECHO,Deal 73 Temporal damage & apply 8 Burn/Poison.
+sk-chrono-59,CHRONO WARDEN,III,EPIC,leech,2,500,TIMELESS RECALL,Deal 74 Temporal damage & restore 17 HP.
+sk-chrono-60,CHRONO WARDEN,III,EPIC,bulwark,2,500,TIMELESS REWIND,Deal 74 Temporal damage & gain 17 Armor.
+sk-chrono-61,CHRONO WARDEN,III,EPIC,strike,2,500,TIMELESS HOURGLASS,Deal 83 Temporal damage.
+sk-chrono-62,CHRONO WARDEN,III,EPIC,burn,2,500,TIMELESS STASIS,Deal 78 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-63,CHRONO WARDEN,III,EPIC,leech,2,500,TIMELESS COLLAPSE,Deal 79 Temporal damage & restore 7 HP.
+sk-chrono-64,CHRONO WARDEN,III,EPIC,bulwark,2,500,TIMELESS ZEROHOUR,Deal 79 Temporal damage & gain 7 Armor.
+sk-chrono-65,CHRONO WARDEN,III,EPIC,strike,2,500,TIMELESS TICK,Deal 83 Temporal damage.
+sk-chrono-66,CHRONO WARDEN,III,EPIC,burn,2,500,TIMELESS WARD,Deal 78 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-67,CHRONO WARDEN,III,EPIC,leech,2,500,TIMELESS SLASH,Deal 78 Temporal damage & restore 9 HP.
+sk-chrono-68,CHRONO WARDEN,III,EPIC,bulwark,2,500,ETERNAL RECALL,Deal 78 Temporal damage & gain 9 Armor.
+sk-chrono-69,CHRONO WARDEN,III,EPIC,strike,2,500,ETERNAL REWIND,Deal 83 Temporal damage.
+sk-chrono-70,CHRONO WARDEN,III,EPIC,burn,2,500,ETERNAL HOURGLASS,Deal 77 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-71,CHRONO WARDEN,III,EPIC,leech,2,500,ETERNAL STASIS,Deal 77 Temporal damage & restore 12 HP.
+sk-chrono-72,CHRONO WARDEN,III,EPIC,bulwark,2,500,ETERNAL COLLAPSE,Deal 77 Temporal damage & gain 12 Armor.
+sk-chrono-73,CHRONO WARDEN,III,EPIC,strike,2,500,ETERNAL ZEROHOUR,Deal 83 Temporal damage.
+sk-chrono-74,CHRONO WARDEN,III,EPIC,burn,2,500,ETERNAL TICK,Deal 75 Temporal damage & apply 7 Burn/Poison.
+sk-chrono-75,CHRONO WARDEN,III,EPIC,leech,2,500,ETERNAL WARD,Deal 76 Temporal damage & restore 14 HP.
+sk-chrono-76,CHRONO WARDEN,IV,LEGENDARY,bulwark,2,1000,ETERNAL SLASH,Deal 82 Temporal damage & gain 13 Armor.
+sk-chrono-77,CHRONO WARDEN,IV,LEGENDARY,strike,2,1000,AEONIC RECALL,Deal 89 Temporal damage.
+sk-chrono-78,CHRONO WARDEN,IV,LEGENDARY,burn,2,1000,AEONIC REWIND,Deal 81 Temporal damage & apply 7 Burn/Poison.
+sk-chrono-79,CHRONO WARDEN,IV,LEGENDARY,leech,2,1000,AEONIC HOURGLASS,Deal 81 Temporal damage & restore 16 HP.
+sk-chrono-80,CHRONO WARDEN,IV,LEGENDARY,bulwark,2,1000,AEONIC STASIS,Deal 81 Temporal damage & gain 16 Armor.
+sk-chrono-81,CHRONO WARDEN,IV,LEGENDARY,strike,2,1000,AEONIC COLLAPSE,Deal 89 Temporal damage.
+sk-chrono-82,CHRONO WARDEN,IV,LEGENDARY,burn,2,1000,AEONIC ZEROHOUR,Deal 86 Temporal damage & apply 4 Burn/Poison.
+sk-chrono-83,CHRONO WARDEN,IV,LEGENDARY,leech,2,1000,AEONIC TICK,Deal 86 Temporal damage & restore 5 HP.
+sk-chrono-84,CHRONO WARDEN,IV,LEGENDARY,bulwark,2,1000,AEONIC WARD,Deal 86 Temporal damage & gain 5 Armor.
+sk-chrono-85,CHRONO WARDEN,IV,LEGENDARY,strike,2,1000,AEONIC SLASH,Deal 89 Temporal damage.
+sk-chrono-86,CHRONO WARDEN,IV,LEGENDARY,burn,2,1000,AEONIC ECHO,Deal 84 Temporal damage & apply 5 Burn/Poison.
+sk-chrono-87,CHRONO WARDEN,IV,LEGENDARY,leech,2,1000,ENTROPIC REWIND,Deal 85 Temporal damage & restore 8 HP.
+sk-chrono-88,CHRONO WARDEN,IV,LEGENDARY,bulwark,2,1000,ENTROPIC HOURGLASS,Deal 85 Temporal damage & gain 8 Armor.
+sk-chrono-89,CHRONO WARDEN,IV,LEGENDARY,strike,2,1000,ENTROPIC STASIS,Deal 89 Temporal damage.
+sk-chrono-90,CHRONO WARDEN,V,MYTHIC,burn,2,2000,ENTROPIC COLLAPSE,Deal 88 Temporal damage & apply 6 Burn/Poison.
+sk-chrono-91,CHRONO WARDEN,V,MYTHIC,leech,2,2000,ENTROPIC ZEROHOUR,Deal 88 Temporal damage & restore 11 HP.
+sk-chrono-92,CHRONO WARDEN,V,MYTHIC,bulwark,2,2000,ENTROPIC TICK,Deal 88 Temporal damage & gain 11 Armor.
+sk-chrono-93,CHRONO WARDEN,V,MYTHIC,strike,2,2000,ENTROPIC WARD,Deal 94 Temporal damage.
+sk-chrono-94,CHRONO WARDEN,V,MYTHIC,burn,2,2000,ENTROPIC SLASH,Deal 86 Temporal damage & apply 7 Burn/Poison.
+sk-chrono-95,CHRONO WARDEN,V,MYTHIC,leech,2,2000,ENTROPIC ECHO,Deal 87 Temporal damage & restore 14 HP.
+sk-valkyrie-01,SKY VALKYRIE,I,COMMON,strike,1,100,FEATHERED SPEAR,Deal 50 Holy damage.
+sk-valkyrie-02,SKY VALKYRIE,I,COMMON,burn,1,100,FEATHERED SHIELD,Deal 47 Holy damage & apply 4 Burn/Poison.
+sk-valkyrie-03,SKY VALKYRIE,I,COMMON,leech,1,100,FEATHERED DIVE,Deal 47 Holy damage & restore 5 HP.
+sk-valkyrie-04,SKY VALKYRIE,I,COMMON,bulwark,1,100,FEATHERED HYMN,Deal 47 Holy damage & gain 5 Armor.
+sk-valkyrie-05,SKY VALKYRIE,I,COMMON,strike,1,100,FEATHERED PINION,Deal 50 Holy damage.
+sk-valkyrie-06,SKY VALKYRIE,I,COMMON,burn,1,100,FEATHERED VERDICT,Deal 45 Holy damage & apply 5 Burn/Poison.
+sk-valkyrie-07,SKY VALKYRIE,I,COMMON,leech,1,100,FEATHERED JUDGEMENT,Deal 46 Holy damage & restore 8 HP.
+sk-valkyrie-08,SKY VALKYRIE,I,COMMON,bulwark,1,100,FEATHERED CHOIR,Deal 46 Holy damage & gain 8 Armor.
+sk-valkyrie-09,SKY VALKYRIE,I,COMMON,strike,1,100,FEATHERED RAGNAROK,Deal 50 Holy damage.
+sk-valkyrie-10,SKY VALKYRIE,I,COMMON,burn,1,100,FEATHERED ASCENSION,Deal 44 Holy damage & apply 6 Burn/Poison.
+sk-valkyrie-11,SKY VALKYRIE,I,COMMON,leech,1,100,GILDED SHIELD,Deal 45 Holy damage & restore 10 HP.
+sk-valkyrie-12,SKY VALKYRIE,I,COMMON,bulwark,1,100,GILDED DIVE,Deal 45 Holy damage & gain 10 Armor.
+sk-valkyrie-13,SKY VALKYRIE,I,COMMON,strike,1,100,GILDED HYMN,Deal 50 Holy damage.
+sk-valkyrie-14,SKY VALKYRIE,I,COMMON,burn,1,100,GILDED PINION,Deal 42 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-15,SKY VALKYRIE,I,COMMON,leech,1,100,GILDED VERDICT,Deal 43 Holy damage & restore 13 HP.
+sk-valkyrie-16,SKY VALKYRIE,I,COMMON,bulwark,1,100,GILDED JUDGEMENT,Deal 43 Holy damage & gain 13 Armor.
+sk-valkyrie-17,SKY VALKYRIE,I,COMMON,strike,1,100,GILDED CHOIR,Deal 50 Holy damage.
+sk-valkyrie-18,SKY VALKYRIE,I,COMMON,burn,1,100,GILDED RAGNAROK,Deal 42 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-19,SKY VALKYRIE,I,COMMON,leech,1,100,GILDED ASCENSION,Deal 42 Holy damage & restore 15 HP.
+sk-valkyrie-20,SKY VALKYRIE,I,COMMON,bulwark,1,100,SOARING SHIELD,Deal 42 Holy damage & gain 15 Armor.
+sk-valkyrie-21,SKY VALKYRIE,I,COMMON,strike,1,100,SOARING DIVE,Deal 50 Holy damage.
+sk-valkyrie-22,SKY VALKYRIE,I,COMMON,burn,1,100,SOARING HYMN,Deal 47 Holy damage & apply 4 Burn/Poison.
+sk-valkyrie-23,SKY VALKYRIE,I,COMMON,leech,1,100,SOARING PINION,Deal 47 Holy damage & restore 5 HP.
+sk-valkyrie-24,SKY VALKYRIE,I,COMMON,bulwark,1,100,SOARING VERDICT,Deal 47 Holy damage & gain 5 Armor.
+sk-valkyrie-25,SKY VALKYRIE,I,COMMON,strike,1,100,SOARING JUDGEMENT,Deal 50 Holy damage.
+sk-valkyrie-26,SKY VALKYRIE,I,COMMON,burn,1,100,SOARING CHOIR,Deal 45 Holy damage & apply 5 Burn/Poison.
+sk-valkyrie-27,SKY VALKYRIE,I,COMMON,leech,1,100,SOARING RAGNAROK,Deal 46 Holy damage & restore 8 HP.
+sk-valkyrie-28,SKY VALKYRIE,I,COMMON,bulwark,1,100,SOARING ASCENSION,Deal 46 Holy damage & gain 8 Armor.
+sk-valkyrie-29,SKY VALKYRIE,I,COMMON,strike,1,100,SOARING SPEAR,Deal 50 Holy damage.
+sk-valkyrie-30,SKY VALKYRIE,I,COMMON,burn,1,100,HALLOWED DIVE,Deal 44 Holy damage & apply 6 Burn/Poison.
+sk-valkyrie-31,SKY VALKYRIE,II,RARE,leech,1,250,HALLOWED HYMN,Deal 48 Holy damage & restore 11 HP.
+sk-valkyrie-32,SKY VALKYRIE,II,RARE,bulwark,1,250,HALLOWED PINION,Deal 48 Holy damage & gain 11 Armor.
+sk-valkyrie-33,SKY VALKYRIE,II,RARE,strike,1,250,HALLOWED VERDICT,Deal 54 Holy damage.
+sk-valkyrie-34,SKY VALKYRIE,II,RARE,burn,1,250,HALLOWED JUDGEMENT,Deal 46 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-35,SKY VALKYRIE,II,RARE,leech,1,250,HALLOWED CHOIR,Deal 47 Holy damage & restore 14 HP.
+sk-valkyrie-36,SKY VALKYRIE,II,RARE,bulwark,1,250,HALLOWED RAGNAROK,Deal 47 Holy damage & gain 14 Armor.
+sk-valkyrie-37,SKY VALKYRIE,II,RARE,strike,1,250,HALLOWED ASCENSION,Deal 54 Holy damage.
+sk-valkyrie-38,SKY VALKYRIE,II,RARE,burn,1,250,HALLOWED SPEAR,Deal 46 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-39,SKY VALKYRIE,II,RARE,leech,1,250,SERAPHIC DIVE,Deal 46 Holy damage & restore 16 HP.
+sk-valkyrie-40,SKY VALKYRIE,II,RARE,bulwark,1,250,SERAPHIC HYMN,Deal 46 Holy damage & gain 16 Armor.
+sk-valkyrie-41,SKY VALKYRIE,II,RARE,strike,1,250,SERAPHIC PINION,Deal 54 Holy damage.
+sk-valkyrie-42,SKY VALKYRIE,II,RARE,burn,1,250,SERAPHIC VERDICT,Deal 51 Holy damage & apply 4 Burn/Poison.
+sk-valkyrie-43,SKY VALKYRIE,II,RARE,leech,1,250,SERAPHIC JUDGEMENT,Deal 51 Holy damage & restore 5 HP.
+sk-valkyrie-44,SKY VALKYRIE,II,RARE,bulwark,1,250,SERAPHIC CHOIR,Deal 51 Holy damage & gain 5 Armor.
+sk-valkyrie-45,SKY VALKYRIE,II,RARE,strike,1,250,SERAPHIC RAGNAROK,Deal 54 Holy damage.
+sk-valkyrie-46,SKY VALKYRIE,II,RARE,burn,1,250,SERAPHIC ASCENSION,Deal 49 Holy damage & apply 5 Burn/Poison.
+sk-valkyrie-47,SKY VALKYRIE,II,RARE,leech,1,250,SERAPHIC SPEAR,Deal 50 Holy damage & restore 8 HP.
+sk-valkyrie-48,SKY VALKYRIE,II,RARE,bulwark,1,250,SERAPHIC SHIELD,Deal 50 Holy damage & gain 8 Armor.
+sk-valkyrie-49,SKY VALKYRIE,II,RARE,strike,1,250,EMPYREAN HYMN,Deal 54 Holy damage.
+sk-valkyrie-50,SKY VALKYRIE,II,RARE,burn,1,250,EMPYREAN PINION,Deal 48 Holy damage & apply 6 Burn/Poison.
+sk-valkyrie-51,SKY VALKYRIE,II,RARE,leech,1,250,EMPYREAN VERDICT,Deal 48 Holy damage & restore 11 HP.
+sk-valkyrie-52,SKY VALKYRIE,II,RARE,bulwark,1,250,EMPYREAN JUDGEMENT,Deal 48 Holy damage & gain 11 Armor.
+sk-valkyrie-53,SKY VALKYRIE,II,RARE,strike,1,250,EMPYREAN CHOIR,Deal 54 Holy damage.
+sk-valkyrie-54,SKY VALKYRIE,II,RARE,burn,1,250,EMPYREAN RAGNAROK,Deal 46 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-55,SKY VALKYRIE,II,RARE,leech,1,250,EMPYREAN ASCENSION,Deal 47 Holy damage & restore 14 HP.
+sk-valkyrie-56,SKY VALKYRIE,III,EPIC,bulwark,2,500,EMPYREAN SPEAR,Deal 83 Holy damage & gain 15 Armor.
+sk-valkyrie-57,SKY VALKYRIE,III,EPIC,strike,2,500,EMPYREAN SHIELD,Deal 91 Holy damage.
+sk-valkyrie-58,SKY VALKYRIE,III,EPIC,burn,2,500,CELESTIAL HYMN,Deal 81 Holy damage & apply 8 Burn/Poison.
+sk-valkyrie-59,SKY VALKYRIE,III,EPIC,leech,2,500,CELESTIAL PINION,Deal 82 Holy damage & restore 18 HP.
+sk-valkyrie-60,SKY VALKYRIE,III,EPIC,bulwark,2,500,CELESTIAL VERDICT,Deal 82 Holy damage & gain 18 Armor.
+sk-valkyrie-61,SKY VALKYRIE,III,EPIC,strike,2,500,CELESTIAL JUDGEMENT,Deal 91 Holy damage.
+sk-valkyrie-62,SKY VALKYRIE,III,EPIC,burn,2,500,CELESTIAL CHOIR,Deal 86 Holy damage & apply 5 Burn/Poison.
+sk-valkyrie-63,SKY VALKYRIE,III,EPIC,leech,2,500,CELESTIAL RAGNAROK,Deal 87 Holy damage & restore 7 HP.
+sk-valkyrie-64,SKY VALKYRIE,III,EPIC,bulwark,2,500,CELESTIAL ASCENSION,Deal 87 Holy damage & gain 7 Armor.
+sk-valkyrie-65,SKY VALKYRIE,III,EPIC,strike,2,500,CELESTIAL SPEAR,Deal 91 Holy damage.
+sk-valkyrie-66,SKY VALKYRIE,III,EPIC,burn,2,500,CELESTIAL SHIELD,Deal 85 Holy damage & apply 6 Burn/Poison.
+sk-valkyrie-67,SKY VALKYRIE,III,EPIC,leech,2,500,CELESTIAL DIVE,Deal 86 Holy damage & restore 10 HP.
+sk-valkyrie-68,SKY VALKYRIE,III,EPIC,bulwark,2,500,DIVINE PINION,Deal 86 Holy damage & gain 10 Armor.
+sk-valkyrie-69,SKY VALKYRIE,III,EPIC,strike,2,500,DIVINE VERDICT,Deal 91 Holy damage.
+sk-valkyrie-70,SKY VALKYRIE,III,EPIC,burn,2,500,DIVINE JUDGEMENT,Deal 83 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-71,SKY VALKYRIE,III,EPIC,leech,2,500,DIVINE CHOIR,Deal 84 Holy damage & restore 13 HP.
+sk-valkyrie-72,SKY VALKYRIE,III,EPIC,bulwark,2,500,DIVINE RAGNAROK,Deal 84 Holy damage & gain 13 Armor.
+sk-valkyrie-73,SKY VALKYRIE,III,EPIC,strike,2,500,DIVINE ASCENSION,Deal 91 Holy damage.
+sk-valkyrie-74,SKY VALKYRIE,III,EPIC,burn,2,500,DIVINE SPEAR,Deal 83 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-75,SKY VALKYRIE,III,EPIC,leech,2,500,DIVINE SHIELD,Deal 83 Holy damage & restore 15 HP.
+sk-valkyrie-76,SKY VALKYRIE,IV,LEGENDARY,bulwark,2,1000,DIVINE DIVE,Deal 89 Holy damage & gain 15 Armor.
+sk-valkyrie-77,SKY VALKYRIE,IV,LEGENDARY,strike,2,1000,HEAVENLY PINION,Deal 97 Holy damage.
+sk-valkyrie-78,SKY VALKYRIE,IV,LEGENDARY,burn,2,1000,HEAVENLY VERDICT,Deal 87 Holy damage & apply 8 Burn/Poison.
+sk-valkyrie-79,SKY VALKYRIE,IV,LEGENDARY,leech,2,1000,HEAVENLY JUDGEMENT,Deal 88 Holy damage & restore 17 HP.
+sk-valkyrie-80,SKY VALKYRIE,IV,LEGENDARY,bulwark,2,1000,HEAVENLY CHOIR,Deal 88 Holy damage & gain 17 Armor.
+sk-valkyrie-81,SKY VALKYRIE,IV,LEGENDARY,strike,2,1000,HEAVENLY RAGNAROK,Deal 97 Holy damage.
+sk-valkyrie-82,SKY VALKYRIE,IV,LEGENDARY,burn,2,1000,HEAVENLY ASCENSION,Deal 94 Holy damage & apply 4 Burn/Poison.
+sk-valkyrie-83,SKY VALKYRIE,IV,LEGENDARY,leech,2,1000,HEAVENLY SPEAR,Deal 94 Holy damage & restore 6 HP.
+sk-valkyrie-84,SKY VALKYRIE,IV,LEGENDARY,bulwark,2,1000,HEAVENLY SHIELD,Deal 94 Holy damage & gain 6 Armor.
+sk-valkyrie-85,SKY VALKYRIE,IV,LEGENDARY,strike,2,1000,HEAVENLY DIVE,Deal 97 Holy damage.
+sk-valkyrie-86,SKY VALKYRIE,IV,LEGENDARY,burn,2,1000,HEAVENLY HYMN,Deal 92 Holy damage & apply 5 Burn/Poison.
+sk-valkyrie-87,SKY VALKYRIE,IV,LEGENDARY,leech,2,1000,VALHALLAN VERDICT,Deal 92 Holy damage & restore 9 HP.
+sk-valkyrie-88,SKY VALKYRIE,IV,LEGENDARY,bulwark,2,1000,VALHALLAN JUDGEMENT,Deal 92 Holy damage & gain 9 Armor.
+sk-valkyrie-89,SKY VALKYRIE,IV,LEGENDARY,strike,2,1000,VALHALLAN CHOIR,Deal 97 Holy damage.
+sk-valkyrie-90,SKY VALKYRIE,V,MYTHIC,burn,2,2000,VALHALLAN RAGNAROK,Deal 97 Holy damage & apply 6 Burn/Poison.
+sk-valkyrie-91,SKY VALKYRIE,V,MYTHIC,leech,2,2000,VALHALLAN ASCENSION,Deal 97 Holy damage & restore 12 HP.
+sk-valkyrie-92,SKY VALKYRIE,V,MYTHIC,bulwark,2,2000,VALHALLAN SPEAR,Deal 97 Holy damage & gain 12 Armor.
+sk-valkyrie-93,SKY VALKYRIE,V,MYTHIC,strike,2,2000,VALHALLAN SHIELD,Deal 103 Holy damage.
+sk-valkyrie-94,SKY VALKYRIE,V,MYTHIC,burn,2,2000,VALHALLAN DIVE,Deal 95 Holy damage & apply 7 Burn/Poison.
+sk-valkyrie-95,SKY VALKYRIE,V,MYTHIC,leech,2,2000,VALHALLAN HYMN,Deal 95 Holy damage & restore 15 HP.
+sk-void-01,VOID NECROMANCER,I,COMMON,strike,1,100,HOLLOW BOLT,Deal 55 Necrotic damage.
+sk-void-02,VOID NECROMANCER,I,COMMON,burn,1,100,HOLLOW BARRIER,Deal 52 Necrotic damage & apply 4 Burn/Poison.
+sk-void-03,VOID NECROMANCER,I,COMMON,leech,1,100,HOLLOW GRASP,Deal 52 Necrotic damage & restore 6 HP.
+sk-void-04,VOID NECROMANCER,I,COMMON,bulwark,1,100,HOLLOW ROT,Deal 52 Necrotic damage & gain 6 Armor.
+sk-void-05,VOID NECROMANCER,I,COMMON,strike,1,100,HOLLOW TOLL,Deal 55 Necrotic damage.
+sk-void-06,VOID NECROMANCER,I,COMMON,burn,1,100,HOLLOW HARVEST,Deal 50 Necrotic damage & apply 5 Burn/Poison.
+sk-void-07,VOID NECROMANCER,I,COMMON,leech,1,100,HOLLOW PLAGUE,Deal 51 Necrotic damage & restore 8 HP.
+sk-void-08,VOID NECROMANCER,I,COMMON,bulwark,1,100,HOLLOW OSSUARY,Deal 51 Necrotic damage & gain 8 Armor.
+sk-void-09,VOID NECROMANCER,I,COMMON,strike,1,100,HOLLOW UNMAKING,Deal 55 Necrotic damage.
+sk-void-10,VOID NECROMANCER,I,COMMON,burn,1,100,HOLLOW ANNULMENT,Deal 49 Necrotic damage & apply 6 Burn/Poison.
+sk-void-11,VOID NECROMANCER,I,COMMON,leech,1,100,WITHERED BARRIER,Deal 49 Necrotic damage & restore 11 HP.
+sk-void-12,VOID NECROMANCER,I,COMMON,bulwark,1,100,WITHERED GRASP,Deal 49 Necrotic damage & gain 11 Armor.
+sk-void-13,VOID NECROMANCER,I,COMMON,strike,1,100,WITHERED ROT,Deal 55 Necrotic damage.
+sk-void-14,VOID NECROMANCER,I,COMMON,burn,1,100,WITHERED TOLL,Deal 47 Necrotic damage & apply 7 Burn/Poison.
+sk-void-15,VOID NECROMANCER,I,COMMON,leech,1,100,WITHERED HARVEST,Deal 48 Necrotic damage & restore 14 HP.
+sk-void-16,VOID NECROMANCER,I,COMMON,bulwark,1,100,WITHERED PLAGUE,Deal 48 Necrotic damage & gain 14 Armor.
+sk-void-17,VOID NECROMANCER,I,COMMON,strike,1,100,WITHERED OSSUARY,Deal 55 Necrotic damage.
+sk-void-18,VOID NECROMANCER,I,COMMON,burn,1,100,WITHERED UNMAKING,Deal 45 Necrotic damage & apply 8 Burn/Poison.
+sk-void-19,VOID NECROMANCER,I,COMMON,leech,1,100,WITHERED ANNULMENT,Deal 46 Necrotic damage & restore 17 HP.
+sk-void-20,VOID NECROMANCER,I,COMMON,bulwark,1,100,CREEPING BARRIER,Deal 46 Necrotic damage & gain 17 Armor.
+sk-void-21,VOID NECROMANCER,I,COMMON,strike,1,100,CREEPING GRASP,Deal 55 Necrotic damage.
+sk-void-22,VOID NECROMANCER,I,COMMON,burn,1,100,CREEPING ROT,Deal 52 Necrotic damage & apply 4 Burn/Poison.
+sk-void-23,VOID NECROMANCER,I,COMMON,leech,1,100,CREEPING TOLL,Deal 52 Necrotic damage & restore 6 HP.
+sk-void-24,VOID NECROMANCER,I,COMMON,bulwark,1,100,CREEPING HARVEST,Deal 52 Necrotic damage & gain 6 Armor.
+sk-void-25,VOID NECROMANCER,I,COMMON,strike,1,100,CREEPING PLAGUE,Deal 55 Necrotic damage.
+sk-void-26,VOID NECROMANCER,I,COMMON,burn,1,100,CREEPING OSSUARY,Deal 50 Necrotic damage & apply 5 Burn/Poison.
+sk-void-27,VOID NECROMANCER,I,COMMON,leech,1,100,CREEPING UNMAKING,Deal 51 Necrotic damage & restore 8 HP.
+sk-void-28,VOID NECROMANCER,I,COMMON,bulwark,1,100,CREEPING ANNULMENT,Deal 51 Necrotic damage & gain 8 Armor.
+sk-void-29,VOID NECROMANCER,I,COMMON,strike,1,100,CREEPING BOLT,Deal 55 Necrotic damage.
+sk-void-30,VOID NECROMANCER,I,COMMON,burn,1,100,SEPULCHRAL GRASP,Deal 49 Necrotic damage & apply 6 Burn/Poison.
+sk-void-31,VOID NECROMANCER,II,RARE,leech,1,250,SEPULCHRAL ROT,Deal 52 Necrotic damage & restore 12 HP.
+sk-void-32,VOID NECROMANCER,II,RARE,bulwark,1,250,SEPULCHRAL TOLL,Deal 52 Necrotic damage & gain 12 Armor.
+sk-void-33,VOID NECROMANCER,II,RARE,strike,1,250,SEPULCHRAL HARVEST,Deal 58 Necrotic damage.
+sk-void-34,VOID NECROMANCER,II,RARE,burn,1,250,SEPULCHRAL PLAGUE,Deal 50 Necrotic damage & apply 7 Burn/Poison.
+sk-void-35,VOID NECROMANCER,II,RARE,leech,1,250,SEPULCHRAL OSSUARY,Deal 50 Necrotic damage & restore 15 HP.
+sk-void-36,VOID NECROMANCER,II,RARE,bulwark,1,250,SEPULCHRAL UNMAKING,Deal 50 Necrotic damage & gain 15 Armor.
+sk-void-37,VOID NECROMANCER,II,RARE,strike,1,250,SEPULCHRAL ANNULMENT,Deal 58 Necrotic damage.
+sk-void-38,VOID NECROMANCER,II,RARE,burn,1,250,SEPULCHRAL BOLT,Deal 48 Necrotic damage & apply 8 Burn/Poison.
+sk-void-39,VOID NECROMANCER,II,RARE,leech,1,250,PLAGUED GRASP,Deal 49 Necrotic damage & restore 17 HP.
+sk-void-40,VOID NECROMANCER,II,RARE,bulwark,1,250,PLAGUED ROT,Deal 49 Necrotic damage & gain 17 Armor.
+sk-void-41,VOID NECROMANCER,II,RARE,strike,1,250,PLAGUED TOLL,Deal 58 Necrotic damage.
+sk-void-42,VOID NECROMANCER,II,RARE,burn,1,250,PLAGUED HARVEST,Deal 55 Necrotic damage & apply 4 Burn/Poison.
+sk-void-43,VOID NECROMANCER,II,RARE,leech,1,250,PLAGUED PLAGUE,Deal 55 Necrotic damage & restore 6 HP.
+sk-void-44,VOID NECROMANCER,II,RARE,bulwark,1,250,PLAGUED OSSUARY,Deal 55 Necrotic damage & gain 6 Armor.
+sk-void-45,VOID NECROMANCER,II,RARE,strike,1,250,PLAGUED UNMAKING,Deal 58 Necrotic damage.
+sk-void-46,VOID NECROMANCER,II,RARE,burn,1,250,PLAGUED ANNULMENT,Deal 53 Necrotic damage & apply 5 Burn/Poison.
+sk-void-47,VOID NECROMANCER,II,RARE,leech,1,250,PLAGUED BOLT,Deal 53 Necrotic damage & restore 9 HP.
+sk-void-48,VOID NECROMANCER,II,RARE,bulwark,1,250,PLAGUED BARRIER,Deal 53 Necrotic damage & gain 9 Armor.
+sk-void-49,VOID NECROMANCER,II,RARE,strike,1,250,GRAVEBORN ROT,Deal 58 Necrotic damage.
+sk-void-50,VOID NECROMANCER,II,RARE,burn,1,250,GRAVEBORN TOLL,Deal 52 Necrotic damage & apply 6 Burn/Poison.
+sk-void-51,VOID NECROMANCER,II,RARE,leech,1,250,GRAVEBORN HARVEST,Deal 52 Necrotic damage & restore 12 HP.
+sk-void-52,VOID NECROMANCER,II,RARE,bulwark,1,250,GRAVEBORN PLAGUE,Deal 52 Necrotic damage & gain 12 Armor.
+sk-void-53,VOID NECROMANCER,II,RARE,strike,1,250,GRAVEBORN OSSUARY,Deal 58 Necrotic damage.
+sk-void-54,VOID NECROMANCER,II,RARE,burn,1,250,GRAVEBORN UNMAKING,Deal 50 Necrotic damage & apply 7 Burn/Poison.
+sk-void-55,VOID NECROMANCER,II,RARE,leech,1,250,GRAVEBORN ANNULMENT,Deal 50 Necrotic damage & restore 15 HP.
+sk-void-56,VOID NECROMANCER,III,EPIC,bulwark,2,500,GRAVEBORN BOLT,Deal 89 Necrotic damage & gain 17 Armor.
+sk-void-57,VOID NECROMANCER,III,EPIC,strike,2,500,GRAVEBORN BARRIER,Deal 98 Necrotic damage.
+sk-void-58,VOID NECROMANCER,III,EPIC,burn,2,500,SOULRENT ROT,Deal 88 Necrotic damage & apply 8 Burn/Poison.
+sk-void-59,VOID NECROMANCER,III,EPIC,leech,2,500,SOULRENT TOLL,Deal 88 Necrotic damage & restore 20 HP.
+sk-void-60,VOID NECROMANCER,III,EPIC,bulwark,2,500,SOULRENT HARVEST,Deal 88 Necrotic damage & gain 20 Armor.
+sk-void-61,VOID NECROMANCER,III,EPIC,strike,2,500,SOULRENT PLAGUE,Deal 98 Necrotic damage.
+sk-void-62,VOID NECROMANCER,III,EPIC,burn,2,500,SOULRENT OSSUARY,Deal 93 Necrotic damage & apply 5 Burn/Poison.
+sk-void-63,VOID NECROMANCER,III,EPIC,leech,2,500,SOULRENT UNMAKING,Deal 94 Necrotic damage & restore 8 HP.
+sk-void-64,VOID NECROMANCER,III,EPIC,bulwark,2,500,SOULRENT ANNULMENT,Deal 94 Necrotic damage & gain 8 Armor.
+sk-void-65,VOID NECROMANCER,III,EPIC,strike,2,500,SOULRENT BOLT,Deal 98 Necrotic damage.
+sk-void-66,VOID NECROMANCER,III,EPIC,burn,2,500,SOULRENT BARRIER,Deal 92 Necrotic damage & apply 6 Burn/Poison.
+sk-void-67,VOID NECROMANCER,III,EPIC,leech,2,500,SOULRENT GRASP,Deal 92 Necrotic damage & restore 11 HP.
+sk-void-68,VOID NECROMANCER,III,EPIC,bulwark,2,500,ENTROPIC TOLL,Deal 92 Necrotic damage & gain 11 Armor.
+sk-void-69,VOID NECROMANCER,III,EPIC,strike,2,500,ENTROPIC HARVEST,Deal 98 Necrotic damage.
+sk-void-70,VOID NECROMANCER,III,EPIC,burn,2,500,ENTROPIC PLAGUE,Deal 90 Necrotic damage & apply 7 Burn/Poison.
+sk-void-71,VOID NECROMANCER,III,EPIC,leech,2,500,ENTROPIC OSSUARY,Deal 91 Necrotic damage & restore 14 HP.
+sk-void-72,VOID NECROMANCER,III,EPIC,bulwark,2,500,ENTROPIC UNMAKING,Deal 91 Necrotic damage & gain 14 Armor.
+sk-void-73,VOID NECROMANCER,III,EPIC,strike,2,500,ENTROPIC ANNULMENT,Deal 98 Necrotic damage.
+sk-void-74,VOID NECROMANCER,III,EPIC,burn,2,500,ENTROPIC BOLT,Deal 88 Necrotic damage & apply 8 Burn/Poison.
+sk-void-75,VOID NECROMANCER,III,EPIC,leech,2,500,ENTROPIC BARRIER,Deal 89 Necrotic damage & restore 17 HP.
+sk-void-76,VOID NECROMANCER,IV,LEGENDARY,bulwark,2,1000,ENTROPIC GRASP,Deal 97 Necrotic damage & gain 16 Armor.
+sk-void-77,VOID NECROMANCER,IV,LEGENDARY,strike,2,1000,VOIDWROUGHT TOLL,Deal 105 Necrotic damage.
+sk-void-78,VOID NECROMANCER,IV,LEGENDARY,burn,2,1000,VOIDWROUGHT HARVEST,Deal 95 Necrotic damage & apply 8 Burn/Poison.
+sk-void-79,VOID NECROMANCER,IV,LEGENDARY,leech,2,1000,VOIDWROUGHT PLAGUE,Deal 95 Necrotic damage & restore 19 HP.
+sk-void-80,VOID NECROMANCER,IV,LEGENDARY,bulwark,2,1000,VOIDWROUGHT OSSUARY,Deal 95 Necrotic damage & gain 19 Armor.
+sk-void-81,VOID NECROMANCER,IV,LEGENDARY,strike,2,1000,VOIDWROUGHT UNMAKING,Deal 105 Necrotic damage.
+sk-void-82,VOID NECROMANCER,IV,LEGENDARY,burn,2,1000,VOIDWROUGHT ANNULMENT,Deal 102 Necrotic damage & apply 4 Burn/Poison.
+sk-void-83,VOID NECROMANCER,IV,LEGENDARY,leech,2,1000,VOIDWROUGHT BOLT,Deal 102 Necrotic damage & restore 6 HP.
+sk-void-84,VOID NECROMANCER,IV,LEGENDARY,bulwark,2,1000,VOIDWROUGHT BARRIER,Deal 102 Necrotic damage & gain 6 Armor.
+sk-void-85,VOID NECROMANCER,IV,LEGENDARY,strike,2,1000,VOIDWROUGHT GRASP,Deal 105 Necrotic damage.
+sk-void-86,VOID NECROMANCER,IV,LEGENDARY,burn,2,1000,VOIDWROUGHT ROT,Deal 100 Necrotic damage & apply 5 Burn/Poison.
+sk-void-87,VOID NECROMANCER,IV,LEGENDARY,leech,2,1000,OBLIVION HARVEST,Deal 100 Necrotic damage & restore 9 HP.
+sk-void-88,VOID NECROMANCER,IV,LEGENDARY,bulwark,2,1000,OBLIVION PLAGUE,Deal 100 Necrotic damage & gain 9 Armor.
+sk-void-89,VOID NECROMANCER,IV,LEGENDARY,strike,2,1000,OBLIVION OSSUARY,Deal 105 Necrotic damage.
+sk-void-90,VOID NECROMANCER,V,MYTHIC,burn,2,2000,OBLIVION UNMAKING,Deal 103 Necrotic damage & apply 7 Burn/Poison.
+sk-void-91,VOID NECROMANCER,V,MYTHIC,leech,2,2000,OBLIVION ANNULMENT,Deal 104 Necrotic damage & restore 13 HP.
+sk-void-92,VOID NECROMANCER,V,MYTHIC,bulwark,2,2000,OBLIVION BOLT,Deal 104 Necrotic damage & gain 13 Armor.
+sk-void-93,VOID NECROMANCER,V,MYTHIC,strike,2,2000,OBLIVION BARRIER,Deal 111 Necrotic damage.
+sk-void-94,VOID NECROMANCER,V,MYTHIC,burn,2,2000,OBLIVION GRASP,Deal 101 Necrotic damage & apply 8 Burn/Poison.
+sk-void-95,VOID NECROMANCER,V,MYTHIC,leech,2,2000,OBLIVION ROT,Deal 102 Necrotic damage & restore 17 HP.
+sk-berserk-01,BLOOD BERSERKER,I,COMMON,strike,1,100,RAGGED AXE,Deal 60 Brutal damage.
+sk-berserk-02,BLOOD BERSERKER,I,COMMON,burn,1,100,RAGGED BLOCK,Deal 57 Brutal damage & apply 4 Burn/Poison.
+sk-berserk-03,BLOOD BERSERKER,I,COMMON,leech,1,100,RAGGED CLEAVE,Deal 57 Brutal damage & restore 6 HP.
+sk-berserk-04,BLOOD BERSERKER,I,COMMON,bulwark,1,100,RAGGED HOWL,Deal 57 Brutal damage & gain 6 Armor.
+sk-berserk-05,BLOOD BERSERKER,I,COMMON,strike,1,100,RAGGED GORGE,Deal 60 Brutal damage.
+sk-berserk-06,BLOOD BERSERKER,I,COMMON,burn,1,100,RAGGED RAMPAGE,Deal 55 Brutal damage & apply 5 Burn/Poison.
+sk-berserk-07,BLOOD BERSERKER,I,COMMON,leech,1,100,RAGGED FEAST,Deal 55 Brutal damage & restore 9 HP.
+sk-berserk-08,BLOOD BERSERKER,I,COMMON,bulwark,1,100,RAGGED SLAUGHTER,Deal 55 Brutal damage & gain 9 Armor.
+sk-berserk-09,BLOOD BERSERKER,I,COMMON,strike,1,100,RAGGED BLOODTIDE,Deal 60 Brutal damage.
+sk-berserk-10,BLOOD BERSERKER,I,COMMON,burn,1,100,RAGGED EXECUTION,Deal 54 Brutal damage & apply 6 Burn/Poison.
+sk-berserk-11,BLOOD BERSERKER,I,COMMON,leech,1,100,BLOODY BLOCK,Deal 54 Brutal damage & restore 12 HP.
+sk-berserk-12,BLOOD BERSERKER,I,COMMON,bulwark,1,100,BLOODY CLEAVE,Deal 54 Brutal damage & gain 12 Armor.
+sk-berserk-13,BLOOD BERSERKER,I,COMMON,strike,1,100,BLOODY HOWL,Deal 60 Brutal damage.
+sk-berserk-14,BLOOD BERSERKER,I,COMMON,burn,1,100,BLOODY GORGE,Deal 52 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-15,BLOOD BERSERKER,I,COMMON,leech,1,100,BLOODY RAMPAGE,Deal 52 Brutal damage & restore 15 HP.
+sk-berserk-16,BLOOD BERSERKER,I,COMMON,bulwark,1,100,BLOODY FEAST,Deal 52 Brutal damage & gain 15 Armor.
+sk-berserk-17,BLOOD BERSERKER,I,COMMON,strike,1,100,BLOODY SLAUGHTER,Deal 60 Brutal damage.
+sk-berserk-18,BLOOD BERSERKER,I,COMMON,burn,1,100,BLOODY BLOODTIDE,Deal 50 Brutal damage & apply 8 Burn/Poison.
+sk-berserk-19,BLOOD BERSERKER,I,COMMON,leech,1,100,BLOODY EXECUTION,Deal 51 Brutal damage & restore 18 HP.
+sk-berserk-20,BLOOD BERSERKER,I,COMMON,bulwark,1,100,SAVAGE BLOCK,Deal 51 Brutal damage & gain 18 Armor.
+sk-berserk-21,BLOOD BERSERKER,I,COMMON,strike,1,100,SAVAGE CLEAVE,Deal 60 Brutal damage.
+sk-berserk-22,BLOOD BERSERKER,I,COMMON,burn,1,100,SAVAGE HOWL,Deal 57 Brutal damage & apply 4 Burn/Poison.
+sk-berserk-23,BLOOD BERSERKER,I,COMMON,leech,1,100,SAVAGE GORGE,Deal 57 Brutal damage & restore 6 HP.
+sk-berserk-24,BLOOD BERSERKER,I,COMMON,bulwark,1,100,SAVAGE RAMPAGE,Deal 57 Brutal damage & gain 6 Armor.
+sk-berserk-25,BLOOD BERSERKER,I,COMMON,strike,1,100,SAVAGE FEAST,Deal 60 Brutal damage.
+sk-berserk-26,BLOOD BERSERKER,I,COMMON,burn,1,100,SAVAGE SLAUGHTER,Deal 55 Brutal damage & apply 5 Burn/Poison.
+sk-berserk-27,BLOOD BERSERKER,I,COMMON,leech,1,100,SAVAGE BLOODTIDE,Deal 55 Brutal damage & restore 9 HP.
+sk-berserk-28,BLOOD BERSERKER,I,COMMON,bulwark,1,100,SAVAGE EXECUTION,Deal 55 Brutal damage & gain 9 Armor.
+sk-berserk-29,BLOOD BERSERKER,I,COMMON,strike,1,100,SAVAGE AXE,Deal 60 Brutal damage.
+sk-berserk-30,BLOOD BERSERKER,I,COMMON,burn,1,100,FRENZIED CLEAVE,Deal 54 Brutal damage & apply 6 Burn/Poison.
+sk-berserk-31,BLOOD BERSERKER,II,RARE,leech,1,250,FRENZIED HOWL,Deal 57 Brutal damage & restore 13 HP.
+sk-berserk-32,BLOOD BERSERKER,II,RARE,bulwark,1,250,FRENZIED GORGE,Deal 57 Brutal damage & gain 13 Armor.
+sk-berserk-33,BLOOD BERSERKER,II,RARE,strike,1,250,FRENZIED RAMPAGE,Deal 64 Brutal damage.
+sk-berserk-34,BLOOD BERSERKER,II,RARE,burn,1,250,FRENZIED FEAST,Deal 56 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-35,BLOOD BERSERKER,II,RARE,leech,1,250,FRENZIED SLAUGHTER,Deal 56 Brutal damage & restore 16 HP.
+sk-berserk-36,BLOOD BERSERKER,II,RARE,bulwark,1,250,FRENZIED BLOODTIDE,Deal 56 Brutal damage & gain 16 Armor.
+sk-berserk-37,BLOOD BERSERKER,II,RARE,strike,1,250,FRENZIED EXECUTION,Deal 64 Brutal damage.
+sk-berserk-38,BLOOD BERSERKER,II,RARE,burn,1,250,FRENZIED AXE,Deal 54 Brutal damage & apply 8 Burn/Poison.
+sk-berserk-39,BLOOD BERSERKER,II,RARE,leech,1,250,RAVENOUS CLEAVE,Deal 54 Brutal damage & restore 19 HP.
+sk-berserk-40,BLOOD BERSERKER,II,RARE,bulwark,1,250,RAVENOUS HOWL,Deal 54 Brutal damage & gain 19 Armor.
+sk-berserk-41,BLOOD BERSERKER,II,RARE,strike,1,250,RAVENOUS GORGE,Deal 64 Brutal damage.
+sk-berserk-42,BLOOD BERSERKER,II,RARE,burn,1,250,RAVENOUS RAMPAGE,Deal 61 Brutal damage & apply 4 Burn/Poison.
+sk-berserk-43,BLOOD BERSERKER,II,RARE,leech,1,250,RAVENOUS FEAST,Deal 61 Brutal damage & restore 6 HP.
+sk-berserk-44,BLOOD BERSERKER,II,RARE,bulwark,1,250,RAVENOUS SLAUGHTER,Deal 61 Brutal damage & gain 6 Armor.
+sk-berserk-45,BLOOD BERSERKER,II,RARE,strike,1,250,RAVENOUS BLOODTIDE,Deal 64 Brutal damage.
+sk-berserk-46,BLOOD BERSERKER,II,RARE,burn,1,250,RAVENOUS EXECUTION,Deal 58 Brutal damage & apply 6 Burn/Poison.
+sk-berserk-47,BLOOD BERSERKER,II,RARE,leech,1,250,RAVENOUS AXE,Deal 59 Brutal damage & restore 10 HP.
+sk-berserk-48,BLOOD BERSERKER,II,RARE,bulwark,1,250,RAVENOUS BLOCK,Deal 59 Brutal damage & gain 10 Armor.
+sk-berserk-49,BLOOD BERSERKER,II,RARE,strike,1,250,BERSERK HOWL,Deal 64 Brutal damage.
+sk-berserk-50,BLOOD BERSERKER,II,RARE,burn,1,250,BERSERK GORGE,Deal 56 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-51,BLOOD BERSERKER,II,RARE,leech,1,250,BERSERK RAMPAGE,Deal 57 Brutal damage & restore 13 HP.
+sk-berserk-52,BLOOD BERSERKER,II,RARE,bulwark,1,250,BERSERK FEAST,Deal 57 Brutal damage & gain 13 Armor.
+sk-berserk-53,BLOOD BERSERKER,II,RARE,strike,1,250,BERSERK SLAUGHTER,Deal 64 Brutal damage.
+sk-berserk-54,BLOOD BERSERKER,II,RARE,burn,1,250,BERSERK BLOODTIDE,Deal 56 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-55,BLOOD BERSERKER,II,RARE,leech,1,250,BERSERK EXECUTION,Deal 56 Brutal damage & restore 16 HP.
+sk-berserk-56,BLOOD BERSERKER,III,EPIC,bulwark,2,500,BERSERK AXE,Deal 99 Brutal damage & gain 18 Armor.
+sk-berserk-57,BLOOD BERSERKER,III,EPIC,strike,2,500,BERSERK BLOCK,Deal 108 Brutal damage.
+sk-berserk-58,BLOOD BERSERKER,III,EPIC,burn,2,500,CARNAGE HOWL,Deal 95 Brutal damage & apply 9 Burn/Poison.
+sk-berserk-59,BLOOD BERSERKER,III,EPIC,leech,2,500,CARNAGE GORGE,Deal 97 Brutal damage & restore 22 HP.
+sk-berserk-60,BLOOD BERSERKER,III,EPIC,bulwark,2,500,CARNAGE RAMPAGE,Deal 97 Brutal damage & gain 22 Armor.
+sk-berserk-61,BLOOD BERSERKER,III,EPIC,strike,2,500,CARNAGE FEAST,Deal 108 Brutal damage.
+sk-berserk-62,BLOOD BERSERKER,III,EPIC,burn,2,500,CARNAGE SLAUGHTER,Deal 103 Brutal damage & apply 5 Burn/Poison.
+sk-berserk-63,BLOOD BERSERKER,III,EPIC,leech,2,500,CARNAGE BLOODTIDE,Deal 103 Brutal damage & restore 9 HP.
+sk-berserk-64,BLOOD BERSERKER,III,EPIC,bulwark,2,500,CARNAGE EXECUTION,Deal 103 Brutal damage & gain 9 Armor.
+sk-berserk-65,BLOOD BERSERKER,III,EPIC,strike,2,500,CARNAGE AXE,Deal 108 Brutal damage.
+sk-berserk-66,BLOOD BERSERKER,III,EPIC,burn,2,500,CARNAGE BLOCK,Deal 102 Brutal damage & apply 6 Burn/Poison.
+sk-berserk-67,BLOOD BERSERKER,III,EPIC,leech,2,500,CARNAGE CLEAVE,Deal 102 Brutal damage & restore 12 HP.
+sk-berserk-68,BLOOD BERSERKER,III,EPIC,bulwark,2,500,WARBORN GORGE,Deal 102 Brutal damage & gain 12 Armor.
+sk-berserk-69,BLOOD BERSERKER,III,EPIC,strike,2,500,WARBORN RAMPAGE,Deal 108 Brutal damage.
+sk-berserk-70,BLOOD BERSERKER,III,EPIC,burn,2,500,WARBORN FEAST,Deal 100 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-71,BLOOD BERSERKER,III,EPIC,leech,2,500,WARBORN SLAUGHTER,Deal 100 Brutal damage & restore 15 HP.
+sk-berserk-72,BLOOD BERSERKER,III,EPIC,bulwark,2,500,WARBORN BLOODTIDE,Deal 100 Brutal damage & gain 15 Armor.
+sk-berserk-73,BLOOD BERSERKER,III,EPIC,strike,2,500,WARBORN EXECUTION,Deal 108 Brutal damage.
+sk-berserk-74,BLOOD BERSERKER,III,EPIC,burn,2,500,WARBORN AXE,Deal 98 Brutal damage & apply 8 Burn/Poison.
+sk-berserk-75,BLOOD BERSERKER,III,EPIC,leech,2,500,WARBORN BLOCK,Deal 99 Brutal damage & restore 18 HP.
+sk-berserk-76,BLOOD BERSERKER,IV,LEGENDARY,bulwark,2,1000,WARBORN CLEAVE,Deal 106 Brutal damage & gain 17 Armor.
+sk-berserk-77,BLOOD BERSERKER,IV,LEGENDARY,strike,2,1000,APOCALYPTIC GORGE,Deal 115 Brutal damage.
+sk-berserk-78,BLOOD BERSERKER,IV,LEGENDARY,burn,2,1000,APOCALYPTIC RAMPAGE,Deal 102 Brutal damage & apply 9 Burn/Poison.
+sk-berserk-79,BLOOD BERSERKER,IV,LEGENDARY,leech,2,1000,APOCALYPTIC FEAST,Deal 104 Brutal damage & restore 21 HP.
+sk-berserk-80,BLOOD BERSERKER,IV,LEGENDARY,bulwark,2,1000,APOCALYPTIC SLAUGHTER,Deal 104 Brutal damage & gain 21 Armor.
+sk-berserk-81,BLOOD BERSERKER,IV,LEGENDARY,strike,2,1000,APOCALYPTIC BLOODTIDE,Deal 115 Brutal damage.
+sk-berserk-82,BLOOD BERSERKER,IV,LEGENDARY,burn,2,1000,APOCALYPTIC EXECUTION,Deal 110 Brutal damage & apply 5 Burn/Poison.
+sk-berserk-83,BLOOD BERSERKER,IV,LEGENDARY,leech,2,1000,APOCALYPTIC AXE,Deal 111 Brutal damage & restore 7 HP.
+sk-berserk-84,BLOOD BERSERKER,IV,LEGENDARY,bulwark,2,1000,APOCALYPTIC BLOCK,Deal 111 Brutal damage & gain 7 Armor.
+sk-berserk-85,BLOOD BERSERKER,IV,LEGENDARY,strike,2,1000,APOCALYPTIC CLEAVE,Deal 115 Brutal damage.
+sk-berserk-86,BLOOD BERSERKER,IV,LEGENDARY,burn,2,1000,APOCALYPTIC HOWL,Deal 109 Brutal damage & apply 6 Burn/Poison.
+sk-berserk-87,BLOOD BERSERKER,IV,LEGENDARY,leech,2,1000,GODSLAYER RAMPAGE,Deal 110 Brutal damage & restore 10 HP.
+sk-berserk-88,BLOOD BERSERKER,IV,LEGENDARY,bulwark,2,1000,GODSLAYER FEAST,Deal 110 Brutal damage & gain 10 Armor.
+sk-berserk-89,BLOOD BERSERKER,IV,LEGENDARY,strike,2,1000,GODSLAYER SLAUGHTER,Deal 115 Brutal damage.
+sk-berserk-90,BLOOD BERSERKER,V,MYTHIC,burn,2,2000,GODSLAYER BLOODTIDE,Deal 114 Brutal damage & apply 7 Burn/Poison.
+sk-berserk-91,BLOOD BERSERKER,V,MYTHIC,leech,2,2000,GODSLAYER EXECUTION,Deal 114 Brutal damage & restore 15 HP.
+sk-berserk-92,BLOOD BERSERKER,V,MYTHIC,bulwark,2,2000,GODSLAYER AXE,Deal 114 Brutal damage & gain 15 Armor.
+sk-berserk-93,BLOOD BERSERKER,V,MYTHIC,strike,2,2000,GODSLAYER BLOCK,Deal 122 Brutal damage.
+sk-berserk-94,BLOOD BERSERKER,V,MYTHIC,burn,2,2000,GODSLAYER CLEAVE,Deal 112 Brutal damage & apply 8 Burn/Poison.
+sk-berserk-95,BLOOD BERSERKER,V,MYTHIC,leech,2,2000,GODSLAYER HOWL,Deal 113 Brutal damage & restore 18 HP.
+sk-astral-01,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,FADED RAY,Deal 63 Cosmic damage.
+sk-astral-02,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,FADED BARRIER,Deal 60 Cosmic damage & apply 4 Burn/Poison.
+sk-astral-03,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,FADED ARC,Deal 60 Cosmic damage & restore 6 HP.
+sk-astral-04,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,FADED SIGIL,Deal 60 Cosmic damage & gain 6 Armor.
+sk-astral-05,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,FADED ORBIT,Deal 63 Cosmic damage.
+sk-astral-06,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,FADED FLARE,Deal 58 Cosmic damage & apply 5 Burn/Poison.
+sk-astral-07,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,FADED SUPERNOVA,Deal 58 Cosmic damage & restore 9 HP.
+sk-astral-08,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,FADED CONSTELLATION,Deal 58 Cosmic damage & gain 9 Armor.
+sk-astral-09,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,FADED BIGBANG,Deal 63 Cosmic damage.
+sk-astral-10,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,FADED GENESIS,Deal 55 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-11,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,GLIMMERING BARRIER,Deal 56 Cosmic damage & restore 13 HP.
+sk-astral-12,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,GLIMMERING ARC,Deal 56 Cosmic damage & gain 13 Armor.
+sk-astral-13,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,GLIMMERING SIGIL,Deal 63 Cosmic damage.
+sk-astral-14,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,GLIMMERING ORBIT,Deal 55 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-15,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,GLIMMERING FLARE,Deal 55 Cosmic damage & restore 16 HP.
+sk-astral-16,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,GLIMMERING SUPERNOVA,Deal 55 Cosmic damage & gain 16 Armor.
+sk-astral-17,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,GLIMMERING CONSTELLATION,Deal 63 Cosmic damage.
+sk-astral-18,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,GLIMMERING BIGBANG,Deal 53 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-19,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,GLIMMERING GENESIS,Deal 53 Cosmic damage & restore 19 HP.
+sk-astral-20,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,STELLAR BARRIER,Deal 53 Cosmic damage & gain 19 Armor.
+sk-astral-21,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,STELLAR ARC,Deal 63 Cosmic damage.
+sk-astral-22,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,STELLAR SIGIL,Deal 60 Cosmic damage & apply 4 Burn/Poison.
+sk-astral-23,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,STELLAR ORBIT,Deal 60 Cosmic damage & restore 6 HP.
+sk-astral-24,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,STELLAR FLARE,Deal 60 Cosmic damage & gain 6 Armor.
+sk-astral-25,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,STELLAR SUPERNOVA,Deal 63 Cosmic damage.
+sk-astral-26,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,STELLAR CONSTELLATION,Deal 58 Cosmic damage & apply 5 Burn/Poison.
+sk-astral-27,ASTRAL ARCHMAGE,I,COMMON,leech,1,100,STELLAR BIGBANG,Deal 58 Cosmic damage & restore 9 HP.
+sk-astral-28,ASTRAL ARCHMAGE,I,COMMON,bulwark,1,100,STELLAR GENESIS,Deal 58 Cosmic damage & gain 9 Armor.
+sk-astral-29,ASTRAL ARCHMAGE,I,COMMON,strike,1,100,STELLAR RAY,Deal 63 Cosmic damage.
+sk-astral-30,ASTRAL ARCHMAGE,I,COMMON,burn,1,100,COSMIC ARC,Deal 55 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-31,ASTRAL ARCHMAGE,II,RARE,leech,1,250,COSMIC SIGIL,Deal 60 Cosmic damage & restore 13 HP.
+sk-astral-32,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,COSMIC ORBIT,Deal 60 Cosmic damage & gain 13 Armor.
+sk-astral-33,ASTRAL ARCHMAGE,II,RARE,strike,1,250,COSMIC FLARE,Deal 67 Cosmic damage.
+sk-astral-34,ASTRAL ARCHMAGE,II,RARE,burn,1,250,COSMIC SUPERNOVA,Deal 57 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-35,ASTRAL ARCHMAGE,II,RARE,leech,1,250,COSMIC CONSTELLATION,Deal 58 Cosmic damage & restore 17 HP.
+sk-astral-36,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,COSMIC BIGBANG,Deal 58 Cosmic damage & gain 17 Armor.
+sk-astral-37,ASTRAL ARCHMAGE,II,RARE,strike,1,250,COSMIC GENESIS,Deal 67 Cosmic damage.
+sk-astral-38,ASTRAL ARCHMAGE,II,RARE,burn,1,250,COSMIC RAY,Deal 57 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-39,ASTRAL ARCHMAGE,II,RARE,leech,1,250,NEBULAR ARC,Deal 57 Cosmic damage & restore 20 HP.
+sk-astral-40,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,NEBULAR SIGIL,Deal 57 Cosmic damage & gain 20 Armor.
+sk-astral-41,ASTRAL ARCHMAGE,II,RARE,strike,1,250,NEBULAR ORBIT,Deal 67 Cosmic damage.
+sk-astral-42,ASTRAL ARCHMAGE,II,RARE,burn,1,250,NEBULAR FLARE,Deal 62 Cosmic damage & apply 5 Burn/Poison.
+sk-astral-43,ASTRAL ARCHMAGE,II,RARE,leech,1,250,NEBULAR SUPERNOVA,Deal 63 Cosmic damage & restore 7 HP.
+sk-astral-44,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,NEBULAR CONSTELLATION,Deal 63 Cosmic damage & gain 7 Armor.
+sk-astral-45,ASTRAL ARCHMAGE,II,RARE,strike,1,250,NEBULAR BIGBANG,Deal 67 Cosmic damage.
+sk-astral-46,ASTRAL ARCHMAGE,II,RARE,burn,1,250,NEBULAR GENESIS,Deal 61 Cosmic damage & apply 6 Burn/Poison.
+sk-astral-47,ASTRAL ARCHMAGE,II,RARE,leech,1,250,NEBULAR RAY,Deal 62 Cosmic damage & restore 10 HP.
+sk-astral-48,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,NEBULAR BARRIER,Deal 62 Cosmic damage & gain 10 Armor.
+sk-astral-49,ASTRAL ARCHMAGE,II,RARE,strike,1,250,GALACTIC SIGIL,Deal 67 Cosmic damage.
+sk-astral-50,ASTRAL ARCHMAGE,II,RARE,burn,1,250,GALACTIC ORBIT,Deal 59 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-51,ASTRAL ARCHMAGE,II,RARE,leech,1,250,GALACTIC FLARE,Deal 60 Cosmic damage & restore 13 HP.
+sk-astral-52,ASTRAL ARCHMAGE,II,RARE,bulwark,1,250,GALACTIC SUPERNOVA,Deal 60 Cosmic damage & gain 13 Armor.
+sk-astral-53,ASTRAL ARCHMAGE,II,RARE,strike,1,250,GALACTIC CONSTELLATION,Deal 67 Cosmic damage.
+sk-astral-54,ASTRAL ARCHMAGE,II,RARE,burn,1,250,GALACTIC BIGBANG,Deal 57 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-55,ASTRAL ARCHMAGE,II,RARE,leech,1,250,GALACTIC GENESIS,Deal 58 Cosmic damage & restore 17 HP.
+sk-astral-56,ASTRAL ARCHMAGE,III,EPIC,bulwark,2,500,GALACTIC RAY,Deal 103 Cosmic damage & gain 19 Armor.
+sk-astral-57,ASTRAL ARCHMAGE,III,EPIC,strike,2,500,GALACTIC BARRIER,Deal 113 Cosmic damage.
+sk-astral-58,ASTRAL ARCHMAGE,III,EPIC,burn,2,500,ASTRAL SIGIL,Deal 100 Cosmic damage & apply 9 Burn/Poison.
+sk-astral-59,ASTRAL ARCHMAGE,III,EPIC,leech,2,500,ASTRAL ORBIT,Deal 101 Cosmic damage & restore 23 HP.
+sk-astral-60,ASTRAL ARCHMAGE,III,EPIC,bulwark,2,500,ASTRAL FLARE,Deal 101 Cosmic damage & gain 23 Armor.
+sk-astral-61,ASTRAL ARCHMAGE,III,EPIC,strike,2,500,ASTRAL SUPERNOVA,Deal 113 Cosmic damage.
+sk-astral-62,ASTRAL ARCHMAGE,III,EPIC,burn,2,500,ASTRAL CONSTELLATION,Deal 108 Cosmic damage & apply 5 Burn/Poison.
+sk-astral-63,ASTRAL ARCHMAGE,III,EPIC,leech,2,500,ASTRAL BIGBANG,Deal 108 Cosmic damage & restore 9 HP.
+sk-astral-64,ASTRAL ARCHMAGE,III,EPIC,bulwark,2,500,ASTRAL GENESIS,Deal 108 Cosmic damage & gain 9 Armor.
+sk-astral-65,ASTRAL ARCHMAGE,III,EPIC,strike,2,500,ASTRAL RAY,Deal 113 Cosmic damage.
+sk-astral-66,ASTRAL ARCHMAGE,III,EPIC,burn,2,500,ASTRAL BARRIER,Deal 107 Cosmic damage & apply 6 Burn/Poison.
+sk-astral-67,ASTRAL ARCHMAGE,III,EPIC,leech,2,500,ASTRAL ARC,Deal 107 Cosmic damage & restore 12 HP.
+sk-astral-68,ASTRAL ARCHMAGE,III,EPIC,bulwark,2,500,INFINITE ORBIT,Deal 107 Cosmic damage & gain 12 Armor.
+sk-astral-69,ASTRAL ARCHMAGE,III,EPIC,strike,2,500,INFINITE FLARE,Deal 113 Cosmic damage.
+sk-astral-70,ASTRAL ARCHMAGE,III,EPIC,burn,2,500,INFINITE SUPERNOVA,Deal 105 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-71,ASTRAL ARCHMAGE,III,EPIC,leech,2,500,INFINITE CONSTELLATION,Deal 105 Cosmic damage & restore 16 HP.
+sk-astral-72,ASTRAL ARCHMAGE,III,EPIC,bulwark,2,500,INFINITE BIGBANG,Deal 105 Cosmic damage & gain 16 Armor.
+sk-astral-73,ASTRAL ARCHMAGE,III,EPIC,strike,2,500,INFINITE GENESIS,Deal 113 Cosmic damage.
+sk-astral-74,ASTRAL ARCHMAGE,III,EPIC,burn,2,500,INFINITE RAY,Deal 103 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-75,ASTRAL ARCHMAGE,III,EPIC,leech,2,500,INFINITE BARRIER,Deal 103 Cosmic damage & restore 19 HP.
+sk-astral-76,ASTRAL ARCHMAGE,IV,LEGENDARY,bulwark,2,1000,INFINITE ARC,Deal 112 Cosmic damage & gain 18 Armor.
+sk-astral-77,ASTRAL ARCHMAGE,IV,LEGENDARY,strike,2,1000,UNIVERSAL ORBIT,Deal 121 Cosmic damage.
+sk-astral-78,ASTRAL ARCHMAGE,IV,LEGENDARY,burn,2,1000,UNIVERSAL FLARE,Deal 108 Cosmic damage & apply 9 Burn/Poison.
+sk-astral-79,ASTRAL ARCHMAGE,IV,LEGENDARY,leech,2,1000,UNIVERSAL SUPERNOVA,Deal 110 Cosmic damage & restore 22 HP.
+sk-astral-80,ASTRAL ARCHMAGE,IV,LEGENDARY,bulwark,2,1000,UNIVERSAL CONSTELLATION,Deal 110 Cosmic damage & gain 22 Armor.
+sk-astral-81,ASTRAL ARCHMAGE,IV,LEGENDARY,strike,2,1000,UNIVERSAL BIGBANG,Deal 121 Cosmic damage.
+sk-astral-82,ASTRAL ARCHMAGE,IV,LEGENDARY,burn,2,1000,UNIVERSAL GENESIS,Deal 116 Cosmic damage & apply 5 Burn/Poison.
+sk-astral-83,ASTRAL ARCHMAGE,IV,LEGENDARY,leech,2,1000,UNIVERSAL RAY,Deal 117 Cosmic damage & restore 7 HP.
+sk-astral-84,ASTRAL ARCHMAGE,IV,LEGENDARY,bulwark,2,1000,UNIVERSAL BARRIER,Deal 117 Cosmic damage & gain 7 Armor.
+sk-astral-85,ASTRAL ARCHMAGE,IV,LEGENDARY,strike,2,1000,UNIVERSAL ARC,Deal 121 Cosmic damage.
+sk-astral-86,ASTRAL ARCHMAGE,IV,LEGENDARY,burn,2,1000,UNIVERSAL SIGIL,Deal 115 Cosmic damage & apply 6 Burn/Poison.
+sk-astral-87,ASTRAL ARCHMAGE,IV,LEGENDARY,leech,2,1000,SINGULAR FLARE,Deal 115 Cosmic damage & restore 11 HP.
+sk-astral-88,ASTRAL ARCHMAGE,IV,LEGENDARY,bulwark,2,1000,SINGULAR SUPERNOVA,Deal 115 Cosmic damage & gain 11 Armor.
+sk-astral-89,ASTRAL ARCHMAGE,IV,LEGENDARY,strike,2,1000,SINGULAR CONSTELLATION,Deal 121 Cosmic damage.
+sk-astral-90,ASTRAL ARCHMAGE,V,MYTHIC,burn,2,2000,SINGULAR BIGBANG,Deal 121 Cosmic damage & apply 7 Burn/Poison.
+sk-astral-91,ASTRAL ARCHMAGE,V,MYTHIC,leech,2,2000,SINGULAR GENESIS,Deal 121 Cosmic damage & restore 15 HP.
+sk-astral-92,ASTRAL ARCHMAGE,V,MYTHIC,bulwark,2,2000,SINGULAR RAY,Deal 121 Cosmic damage & gain 15 Armor.
+sk-astral-93,ASTRAL ARCHMAGE,V,MYTHIC,strike,2,2000,SINGULAR BARRIER,Deal 129 Cosmic damage.
+sk-astral-94,ASTRAL ARCHMAGE,V,MYTHIC,burn,2,2000,SINGULAR ARC,Deal 119 Cosmic damage & apply 8 Burn/Poison.
+sk-astral-95,ASTRAL ARCHMAGE,V,MYTHIC,leech,2,2000,SINGULAR SIGIL,Deal 119 Cosmic damage & restore 19 HP.
