@@ -3582,6 +3582,29 @@
             }
             paintPrefillStatus('gcash');
             paintPrefillStatus('maya');
+
+            // Repaint the PLAYER-facing QR targets too, not just the owner's
+            // previews.
+            //
+            // On DOMContentLoaded the session is restored first, which switches
+            // to the hub and paints player-active-qr - and that runs BEFORE
+            // pullRemoteSettings() has fetched merchant_config, so it paints an
+            // empty config and shows "No GCash QR". This function runs straight
+            // after that fetch, so it is where the QR has to be put back.
+            // Without these lines nothing repaints it and a player who
+            // refreshes has no way to pay at all.
+            if (document.getElementById('player-active-qr')) {
+                const m = currentHubMethod === 'maya' ? 'maya' : 'gcash';
+                paintQrInto('player-active-qr', m, m === 'maya' ? 'No Maya QR' : 'No GCash QR');
+            }
+            if (document.getElementById('reg-active-qr')) {
+                const m = currentRegMethod === 'maya' ? 'maya' : 'gcash';
+                paintQrInto('reg-active-qr', m, m === 'maya' ? 'No Maya QR' : 'No GCash QR');
+            }
+            // The top-up modal bakes the amount into its QR, so it needs a
+            // rebuild rather than a plain repaint - and only while it is open.
+            const topupModal = document.getElementById('modal-topup');
+            if (topupModal && !topupModal.classList.contains('hidden')) paintTopupQr();
         }
 
         // Says, per channel, whether a top-up QR can be built with the amount in
