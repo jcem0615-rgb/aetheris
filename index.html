@@ -4372,7 +4372,15 @@
             const unlockedList = currentUser.unlocked_heroes || ['pyra'];
 
             container.innerHTML = heroes.map(h => {
-                const isUnlocked = h.isStarter || unlockedList.includes(h.id);
+                // Ownership decides this, nothing else. `h.isStarter ||` used to
+                // sit in front of the list check, which handed every player all
+                // four starters for free: the roster offered "Select Hero" on
+                // three heroes they had never bought. The server always knew
+                // better - duel refuses an active_hero that is not in
+                // unlocked_heroes - so the buttons led to a refusal rather than
+                // to free heroes, but the shop was giving away its own stock on
+                // screen. Pick one at the start; the rest are bought.
+                const isUnlocked = unlockedList.includes(h.id);
                 const meetsReq = playerWins >= h.requiredWins && playerXp >= h.requiredXp;
                 const isActive = currentUser.active_hero === h.id;
 
